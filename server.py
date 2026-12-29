@@ -10,6 +10,8 @@ MAX_GAMES = 60   # сколько самых наигранных и новых 
 PORT = int(os.environ.get("PORT", 8000))
 SITE = os.environ.get("RENDER_EXTERNAL_URL", f"http://localhost:{PORT}")
 OPENID = "https://steamcommunity.com/openid/login"   # вход через Steam
+# тестовые и пробные версии, которые Steam тоже кладёт в библиотеку
+NOT_GAMES = re.compile(r"test server|public test|sneak peek|playtest|dedicated server|soundtrack|\bdemo\b|\bbeta\b", re.I)
 
 
 def login_address():
@@ -72,20 +74,33 @@ def load_cache():
 
 
 def game_info(appid, cache):
-    """Жанры игры и есть ли в ней игра с другими людьми."""
-    if str(appid) not in cache:
+    """Жанры и категории из магазина Steam, метки игроков из SteamSpy."""
+    info = cache.get(str(appid))
+    if info is None or "image" not in info:
         try:
             answer = get_json("https://store.steampowered.com/api/appdetails",
                               {"appids": appid, "l": "english"})[str(appid)]
         except Exception:
             return None   # Steam не ответил: попробуем в следующий раз
         data = answer.get("data", {})
-        cache[str(appid)] = {
+        ids = [c["id"] for c in data.get("categories", [])]
+        info = cache[str(appid)] = {
+            "type": data.get("type", ""),
+            "image": data.get("header_image", ""),   # обложка
             "genres": [g["description"] for g in data.get("genres", [])],
-            "multi": any(c["id"] in (1, 9, 38) for c in data.get("categories", [])),
+            "multi": any(i in (1, 9, 38) for i in ids),
+            "single": 2 in ids,
         }
         time.sleep(0.3)   # не заваливаем Steam запросами
-    return cache[str(appid)]
+    if info["type"] == "game" and "tags" not in info:
+        try:
+            tags = get_json("https://steamspy.com/api.php",
+                            {"request": "appdetails", "appid": appid}).get("tags")
+            info["tags"] = tags if isinstance(tags, dict) else {}
+            time.sleep(1)   # SteamSpy разрешает один запрос в секунду
+        except Exception as error:
+            print("SteamSpy не ответил:", type(error).__name__)
+    return info
 
 
 def load_library(profile):
@@ -105,11 +120,11 @@ def load_library(profile):
 
     cache, result, seen = load_cache(), [], set()
     for game in chosen:
-        if game["appid"] in seen:
+        if game["appid"] in seen or NOT_GAMES.search(game["name"]):
             continue
         info = game_info(game["appid"], cache)
         seen.add(game["appid"])
-        if info and info["genres"]:
+        if info and info["type"] == "game" and info["genres"]:
             result.append({"name": game["name"], "minutes": game.get("playtime_forever", 0), **info})
         if len(result) >= MAX_GAMES:
             break

@@ -33,6 +33,13 @@
   .add{display:grid;gap:8px;margin-top:10px}
   #result{background:var(--hi)}
   #result h2{font-size:1.6rem}
+  #cover{display:block;width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:10px;margin-bottom:12px}
+  #cover[hidden]{display:none}
+  #result.spinning h2,#result.spinning #cover{opacity:.7}
+  #result.done{animation:appear .5s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes appear{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
+  button:active{transform:scale(.97)}
+  @media (prefers-reduced-motion:reduce){#result.done{animation:none}}
 </style>
 </head>
 <body>
@@ -65,6 +72,7 @@
   </section>
 
   <section id="result" aria-live="polite" hidden>
+    <img id="cover" alt="" hidden>
     <h2 id="resultName"></h2>
     <p id="resultWhy"></p>
     <button id="again" class="second">Другой вариант</button>
@@ -90,7 +98,7 @@ const steamGenres = {
 const demoGames = [
   { name: "Stardew Valley", genres: ["Simulation", "RPG"], multi: true, minutes: 2400 },
   { name: "Portal 2", genres: ["Action", "Adventure"], multi: true, minutes: 600 },
-  { name: "Counter-Strike 2", genres: ["Action"], multi: true, minutes: 5400 },
+  { name: "Counter-Strike 2", genres: ["Action"], multi: true, single: false, minutes: 5400 },
   { name: "The Witcher 3", genres: ["RPG"], multi: false, minutes: 0 },
   { name: "Civilization VI", genres: ["Strategy"], multi: true, minutes: 900 },
   { name: "Life is Strange", genres: ["Adventure"], multi: false, minutes: 0 }
@@ -105,11 +113,49 @@ function known(game) {
   return game.genres.map(g => steamGenres[g]).filter(Boolean);
 }
 const genresOf = game => known(game).map(k => k[0]);
-const timeOf = game => known(game).length ? Math.min(...known(game).map(k => k[1])) : 30;
+
+// Метки ставят сами игроки. Считаем метку заметной, если за неё
+// хотя бы четверть голосов от самой популярной метки игры
+const votes = (game, names) => Math.max(0, ...names.map(n => (game.tags || {})[n] || 0));
+function tagged(game, names) {
+  const top = Math.max(0, ...Object.values(game.tags || {}));
+  return top > 0 && votes(game, names) >= top / 4;
+}
+
+// Сколько примерно длится один заход
+function timeOf(game) {
+  if (game.genres.includes("Racing") || game.genres.includes("Sports")) return 30;
+  if (genresOf(game).some(g => ["RPG", "стратегия", "приключение"].includes(g))) return 60;
+  return 30;
+}
+
+// «С друзьями» — только если игру чаще считают совместной, чем одиночной
+function forFriends(game) {
+  if (!game.multi) return false;
+  const together = votes(game, ["Multiplayer", "Co-op", "Online Co-Op", "PvP"]);
+  if (together) return together >= votes(game, ["Singleplayer"]);
+  return !game.single;
+}
+
 function moodsOf(game) {
-  const moods = known(game).map(k => k[2]);
-  if (game.multi) moods.push("с друзьями");
-  return moods;
+  const has = name => game.genres.includes(name);
+  const tags = Object.keys(game.tags || {}).length > 0;
+  const rules = {
+    "расслабиться": tags
+      ? tagged(game, ["Relaxing", "Cozy", "Casual", "Farming Sim", "City Builder", "Walking Simulator"])
+      : has("Casual") || has("Simulation"),
+    "азарт": tags
+      ? tagged(game, ["Action", "Shooter", "FPS", "Racing", "PvP", "Sports"])
+      : has("Action") || has("Racing") || has("Sports"),
+    "сюжет": tags
+      ? tagged(game, ["Story Rich"])
+      : (has("RPG") || has("Adventure")) && !has("Racing") && !has("Sports"),
+    "подумать": tags
+      ? tagged(game, ["Puzzle", "Strategy", "Turn-Based Strategy", "Tactical", "Logic"])
+      : has("Strategy"),
+    "с друзьями": forFriends(game)
+  };
+  return moodNames.filter(m => rules[m]);
 }
 
 // ---------- Автоматическое определение ----------
@@ -130,8 +176,9 @@ function favouriteGenre() {
   return best && best[1] > 0 ? best[0] : "";
 }
 
-const timeText = { 20: "20 минут", 30: "полчаса", 60: "час", 999: "весь вечер" };
+const timeText = { 30: "полчаса", 60: "час", 999: "весь вечер" };
 let reason = "";
+let genreChosen = false;   // жанр выбран вручную, а не угадан
 
 function selected(group) {
   return document.querySelector(`input[name=${group}]:checked`).value;
@@ -147,24 +194,74 @@ function autoFill() {
   document.querySelector(`input[name=time][value="${guess.time}"]`).checked = true;
   $("genre").value = favouriteGenre();
   reason = guess.why;
+  genreChosen = false;
   describe();
 }
 
-// ---------- Подбор: считаем баллы ----------
-function score(game, wish) {
-  let points = 0;
-  if (moodsOf(game).includes(wish.mood)) points += 3;
+// ---------- Подбор ----------
+// Чем больше вес, тем чаще игра выпадает
+function weight(game, wish) {
+  let points = 1;
   if (genresOf(game).includes(wish.genre)) points += 2;
   if (game.minutes === 0) points += 1;   // ещё не пробовал
   return points;
 }
 
-function show(title, text, canRepeat) {
+function randomByWeight(list, wish) {
+  let number = Math.random() * list.reduce((sum, g) => sum + weight(g, wish), 0);
+  return list.find(g => (number -= weight(g, wish)) < 0) || list[0];
+}
+
+let timer = 0;   // идущая «рулетка»
+
+function setCover(game) {
+  const cover = $("cover");
+  cover.hidden = !(game && game.image);
+  if (!cover.hidden) {
+    cover.alt = "Обложка игры " + game.name;
+    cover.src = game.image;
+  }
+}
+$("cover").onerror = () => $("cover").hidden = true;
+
+function stopSpin() {
+  clearTimeout(timer);
+  $("result").classList.remove("spinning", "done");
+  $("pick").disabled = $("again").disabled = false;
+}
+
+function show(title, text, canRepeat, game) {
+  stopSpin();
+  setCover(game);
   $("resultName").textContent = title;
   $("resultWhy").textContent = text;
   $("again").hidden = !canRepeat;
   $("result").hidden = false;
+  void $("result").offsetWidth;   // чтобы анимация запустилась заново
+  $("result").classList.add("done");
   $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Перелистывает игры всё медленнее, потом вызывает finish
+function spin(list, finish) {
+  stopSpin();
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm || list.length < 2) return finish();
+  list.forEach(g => { if (g.image) new Image().src = g.image; });
+  $("pick").disabled = $("again").disabled = true;
+  $("result").classList.add("spinning");
+  $("result").hidden = false;
+  $("resultWhy").textContent = "Выбираю…";
+  $("again").hidden = true;
+  let step = 0;
+  (function next() {
+    const game = list[step % list.length];
+    setCover(game);
+    $("resultName").textContent = game.name;
+    step++;
+    if (step === 1) $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    timer = setTimeout(step < 14 ? next : finish, 60 + step * step);
+  })();
 }
 
 function pick() {
@@ -173,29 +270,42 @@ function pick() {
     return;
   }
   const wish = { mood: selected("mood"), time: Number(selected("time")), genre: $("genre").value };
-  const suitable = games.filter(g => timeOf(g) <= wish.time);
+  const matching = games.filter(g =>
+    moodsOf(g).includes(wish.mood) &&
+    (!genreChosen || !wish.genre || genresOf(g).includes(wish.genre)));
+  let suitable = matching.filter(g => timeOf(g) <= wish.time);
+  let note = "";
+  if (!suitable.length && matching.length) {
+    suitable = matching;
+    note = " Коротких игр под это настроение нет, поэтому эта займёт больше времени.";
+  }
   if (!suitable.length) {
-    show("Ничего не нашлось", "Выбери больше свободного времени.", false);
+    show("Ничего не нашлось", "Под такие условия игр нет. Попробуй другое настроение или любой жанр.", false);
     return;
   }
+  // не повторяемся, пока не покажем все подходящие
   let left = suitable.filter(g => !shown.includes(g.name));
-  if (!left.length) { shown = []; left = suitable; }
-
-  const best = Math.max(...left.map(g => score(g, wish)));
-  const top = left.filter(g => score(g, wish) === best);
-  const game = top[Math.floor(Math.random() * top.length)];
+  if (!left.length) {
+    const last = shown[shown.length - 1];
+    shown = [];
+    left = suitable.length > 1 ? suitable.filter(g => g.name !== last) : suitable;
+  }
+  const game = randomByWeight(left, wish);
   shown.push(game.name);
 
-  const parts = [`жанр — ${genresOf(game).join(", ") || "другой"}`, `на заход около ${timeOf(game)} мин.`];
-  if (moodsOf(game).includes(wish.mood)) parts.unshift(`подходит под настроение «${wish.mood}»`);
+  const parts = [`подходит под настроение «${wish.mood}»`,
+                 `жанр — ${genresOf(game).join(", ") || "другой"}`,
+                 `на заход около ${timeOf(game)} мин.`];
   parts.push(game.minutes ? `ты играл в неё ${Math.round(game.minutes / 60)} ч.` : "ты её ещё не пробовал");
-  show(game.name, "Почему: " + parts.join("; ") + (reason ? ` (учтено: ${reason})` : ""), suitable.length > 1);
+  spin(suitable, () => show(game.name, "Почему: " + parts.join("; ") + (reason ? ` (учтено: ${reason})` : "") +
+    `. Всего подходящих игр: ${suitable.length}.` + note, suitable.length > 1, game));
 }
 
 // ---------- Загрузка ----------
 function useGames(list, message) {
   games = list;
   shown = [];
+  stopSpin();
   $("result").hidden = true;
   $("status").textContent = message;
   autoFill();
@@ -204,7 +314,7 @@ function useGames(list, message) {
 $("steamForm").onsubmit = async event => {
   event.preventDefault();
   const profile = $("profile").value.trim();
-  $("status").textContent = "Загружаю, в первый раз это может занять минуту…";
+  $("status").textContent = "Загружаю, в первый раз это может занять две минуты…";
   try {
     const answer = await fetch("/api/library?profile=" + encodeURIComponent(profile));
     const data = await answer.json();
@@ -235,10 +345,12 @@ Object.values(steamGenres).forEach(g => $("genre").add(new Option(g[0], g[0])));
 autoFill();
 
 ["moods", "times", "genre"].forEach(id => $(id).addEventListener("change", () => {
-  reason = ""; shown = []; $("result").hidden = true; describe();
+  if (id === "genre") genreChosen = true;
+  reason = ""; shown = []; stopSpin();
+  $("result").hidden = true; describe();
 }));
 $("demo").onclick = () => useGames(demoGames, "Это пример, а не твоя библиотека.");
-$("pick").onclick = () => { shown = []; pick(); };
+$("pick").onclick = pick;
 $("again").onclick = pick;
 $("login").onclick = () => {
   if (location.protocol === "file:" || /claude/.test(location.hostname)) {
