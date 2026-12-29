@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Во что поиграть</title>
-<meta name="claude:search" content="Сайт для подбора компьютерной игры из своей библиотеки Steam. Настроение, время и жанр он предлагает сам, их можно поменять. В ответ показывает одну игру с объяснением.">
+<meta name="claude:search" content="Сайт для подбора компьютерной игры из своей библиотеки Steam. Нужно выбрать из пар обложек, к чему сейчас ближе, и дёрнуть рычаг: сайт покажет похожую игру и объяснит, чем она похожа.">
 <style>
   :root{--bg:#f3f1fb;--card:#fff;--text:#1d1933;--soft:#625d7c;--line:#dcd8ee;--accent:#5b3df0;--on:#fff;--hi:#e9e4ff}
   @media (prefers-color-scheme:dark){:root{--bg:#131022;--card:#1d1933;--text:#f0eefa;--soft:#aaa4c6;--line:#363055;--accent:#9d88ff;--on:#14102a;--hi:#2c2554}}
@@ -72,13 +72,18 @@
   #summary b{margin-right:auto}
   #summary button{padding:6px 12px}
   #rate button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+  #duel[hidden]{display:none}
+  #pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  #pair button{background:var(--hi);color:var(--text);border-color:var(--line);padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:.9rem}
+  #pair button:hover{border-color:var(--accent)}
+  #pair img{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:6px}
 </style>
 </head>
 <body>
 <div class="layout">
 <main>
   <h1>Во что поиграть?</h1>
-  <p class="soft">Подключи Steam, а настроение, время и жанр сайт предложит сам.</p>
+  <p class="soft">Подключи Steam, выбери, к чему сейчас ближе, и дёрни рычаг.</p>
 
   <section id="library">
     <div id="summary" class="actions" hidden>
@@ -99,6 +104,15 @@
     <p id="status" class="soft" aria-live="polite" style="margin:8px 0 0"></p>
   </section>
 
+  <section id="duel" hidden>
+    <h2>К чему сейчас ближе?</h2>
+    <p id="round" class="soft"></p>
+    <div id="pair"></div>
+    <div class="actions">
+      <button id="neither" class="second">Ни то, ни другое</button>
+      <button id="restart" class="second">Начать заново</button>
+    </div>
+  </section>
   <section>
     <h2>Дёрни рычаг</h2>
     <div class="machine">
@@ -118,20 +132,8 @@
     <p id="score" class="soft"></p>
     <div class="actions">
       <button id="more">Подробнее об игре</button>
-      <button id="fix" class="second" hidden></button>
     </div>
   </section>
-  <section>
-    <h2>Похоже, сейчас тебе подойдёт</h2>
-    <p id="guess"></p>
-    <details>
-      <summary>Не угадал? Поменять</summary>
-      <div class="field" style="margin-top:12px"><b>Настроение</b><div id="moods" class="chips"></div></div>
-      <div class="field"><b>Свободное время</b><div id="times" class="chips"></div></div>
-      <div class="field"><b>Жанр</b><select id="genre" aria-label="Жанр"></select></div>
-    </details>
-  </section>
-
 </main>
 <aside id="details" aria-label="Об игре" hidden>
   <button id="close" class="second">Закрыть</button>
@@ -140,133 +142,134 @@
 </div>
 
 <script>
-// ---------- Словари ----------
-const moodNames = ["расслабиться", "азарт", "сюжет", "подумать", "с друзьями"];
-// жанр Steam: [по-русски, минут на заход, настроение]
-const steamGenres = {
-  "Action":     ["экшен", 30, "азарт"],
-  "Adventure":  ["приключение", 60, "сюжет"],
-  "RPG":        ["RPG", 60, "сюжет"],
-  "Strategy":   ["стратегия", 60, "подумать"],
-  "Simulation": ["симулятор", 30, "расслабиться"],
-  "Casual":     ["казуальная", 20, "расслабиться"],
-  "Racing":     ["гонки", 20, "азарт"],
-  "Sports":     ["спорт", 20, "азарт"]
-};
-
-// Пример, чтобы показать сайт без Steam (часы выдуманные)
+// Пример, чтобы показать сайт без Steam (часы и метки выдуманные)
+function demo(name, minutes, list) {
+  const tags = {};
+  list.forEach((tag, i) => tags[tag] = 100 - i * 10);
+  return { name, minutes, tags, genres: [] };
+}
 const demoGames = [
-  { name: "Stardew Valley", genres: ["Simulation", "RPG"], multi: true, minutes: 2400 },
-  { name: "Portal 2", genres: ["Action", "Adventure"], multi: true, minutes: 600 },
-  { name: "Counter-Strike 2", genres: ["Action"], multi: true, single: false, minutes: 5400 },
-  { name: "The Witcher 3", genres: ["RPG"], multi: false, minutes: 0 },
-  { name: "Civilization VI", genres: ["Strategy"], multi: true, minutes: 900 },
-  { name: "Life is Strange", genres: ["Adventure"], multi: false, minutes: 0 }
+  demo("Forza Horizon 5", 2200, ["Racing", "Driving", "Open World", "Multiplayer"]),
+  demo("Wreckfest", 0, ["Racing", "Driving", "Destruction", "Multiplayer"]),
+  demo("Euro Truck Simulator 2", 900, ["Driving", "Simulation", "Relaxing", "Open World"]),
+  demo("Counter-Strike 2", 5400, ["FPS", "Shooter", "Competitive", "Multiplayer"]),
+  demo("PAYDAY 2", 300, ["Co-op", "FPS", "Shooter", "Heist"]),
+  demo("Phasmophobia", 800, ["Horror", "Co-op", "Investigation", "Multiplayer"]),
+  demo("Stardew Valley", 2400, ["Farming Sim", "Relaxing", "Pixel Graphics", "RPG"]),
+  demo("The Witcher 3", 0, ["RPG", "Open World", "Story Rich", "Fantasy"]),
+  demo("Life is Strange", 0, ["Story Rich", "Choices Matter", "Adventure"]),
+  demo("Portal 2", 600, ["Puzzle", "Co-op", "First-Person", "Story Rich"]),
+  demo("Civilization VI", 900, ["Strategy", "Turn-Based Strategy", "Historical"])
 ];
 
 let games = [];
 let shown = [];
 const $ = id => document.getElementById(id);
 
-// ---------- Что понятно о каждой игре ----------
-function known(game) {
-  return game.genres.map(g => steamGenres[g]).filter(Boolean);
-}
-const genresOf = game => known(game).map(k => k[0]);
+// ---------- Похожесть игр ----------
+// Метки, которые ничего не говорят о том, каково в игру играть
+const useless = ["Singleplayer", "Great Soundtrack", "Atmospheric", "Free to Play",
+                 "Masterpiece", "Classic", "Moddable", "Indie", "Action"];
+let rarity = {};   // чем реже метка в библиотеке, тем она важнее
 
-// Метки ставят сами игроки. Считаем метку заметной, если за неё
-// хотя бы четверть голосов от самой популярной метки игры
-const votes = (game, names) => Math.max(0, ...names.map(n => (game.tags || {})[n] || 0));
-function tagged(game, names) {
-  const top = Math.max(0, ...Object.values(game.tags || {}));
-  return top > 0 && votes(game, names) >= top / 4;
-}
-
-// Сколько примерно длится один заход
-function timeOf(game) {
-  if (game.genres.includes("Racing") || game.genres.includes("Sports")) return 30;
-  if (genresOf(game).some(g => ["RPG", "стратегия", "приключение"].includes(g))) return 60;
-  return 30;
+// У игры есть «портрет»: метки и насколько сильно они у неё выражены
+function features(game) {
+  const tags = game.tags || {};
+  const top = Math.max(1, ...Object.values(tags));
+  const result = {};
+  Object.entries(tags).forEach(([tag, count]) => {
+    if (!useless.includes(tag)) result[tag] = count / top;
+  });
+  // меток нет: остаются только жанры Steam, это менее точно
+  if (!Object.keys(tags).length) (game.genres || []).forEach(g => result["genre:" + g] = 1);
+  return result;
 }
 
-// Поправки вручную: то, что нажали на сайте, и небольшой список известных игр
-let fixes = {};
-try { fixes = JSON.parse(localStorage.getItem("friendsFix")) || {}; } catch (e) {}
-const mostlySolo = [220240, 298110, 204100];          // Far Cry 3, Far Cry 4, Max Payne 3
-const mostlyTogether = [730, 440, 550, 570, 620, 218620, 739630];
-
-function forFriends(game) {
-  if (game.name in fixes) return fixes[game.name];
-  if (mostlySolo.includes(game.appid)) return false;
-  if (mostlyTogether.includes(game.appid)) return true;
-  if (!game.multi) return false;
-  const together = votes(game, ["Multiplayer", "Co-op", "Online Co-Op", "PvP"]);
-  if (together) return together >= 1.2 * votes(game, ["Singleplayer"]);
-  return !game.single;
+function countRarity() {
+  const seen = {};
+  games.forEach(g => Object.keys(features(g)).forEach(t => seen[t] = (seen[t] || 0) + 1));
+  rarity = {};
+  Object.entries(seen).forEach(([tag, n]) => rarity[tag] = Math.log(1 + games.length / n));
 }
 
-function moodsOf(game) {
-  const has = name => game.genres.includes(name);
-  const tags = Object.keys(game.tags || {}).length > 0;
-  const rules = {
-    "расслабиться": tags
-      ? tagged(game, ["Relaxing", "Cozy", "Casual", "Farming Sim", "City Builder", "Walking Simulator"])
-      : has("Casual") || has("Simulation"),
-    "азарт": tags
-      ? tagged(game, ["Action", "Shooter", "FPS", "Racing", "PvP", "Sports"])
-      : has("Action") || has("Racing") || has("Sports"),
-    "сюжет": tags
-      ? tagged(game, ["Story Rich"])
-      : (has("RPG") || has("Adventure")) && !has("Racing") && !has("Sports"),
-    "подумать": tags
-      ? tagged(game, ["Puzzle", "Strategy", "Turn-Based Strategy", "Tactical", "Logic"])
-      : has("Strategy"),
-    "с друзьями": forFriends(game)
-  };
-  return moodNames.filter(m => rules[m]);
+function vector(game) {
+  const v = features(game);
+  Object.keys(v).forEach(t => v[t] *= rarity[t] || 1);
+  return v;
 }
 
-// ---------- Автоматическое определение ----------
-function guessNow(date) {
-  const hour = date.getHours();
-  const weekend = date.getDay() === 0 || date.getDay() === 6;
-  if (hour >= 22 || hour < 6) return { mood: "расслабиться", time: 30, why: "уже поздно" };
-  if (weekend) return { mood: "сюжет", time: 999, why: "сегодня выходной" };
-  if (hour >= 16) return { mood: "азарт", time: 60, why: "вечер буднего дня" };
-  return { mood: "подумать", time: 30, why: "день буднего дня" };
+// Косинусное сходство: 0 — ничего общего, 1 — одинаковые
+function similarity(a, b) {
+  const x = vector(a), y = vector(b);
+  const length = v => Math.sqrt(Object.values(v).reduce((s, n) => s + n * n, 0));
+  const dot = Object.keys(x).reduce((s, t) => s + x[t] * (y[t] || 0), 0);
+  return dot ? dot / (length(x) * length(y)) : 0;
 }
 
-// Любимый жанр — тот, в котором наиграно больше всего часов
-function favouriteGenre() {
-  const total = {};
-  games.forEach(g => genresOf(g).forEach(name => total[name] = (total[name] || 0) + g.minutes));
-  const best = Object.entries(total).sort((a, b) => b[1] - a[1])[0];
-  return best && best[1] > 0 ? best[0] : "";
+function shared(a, b) {
+  const x = vector(a), y = vector(b);
+  return Object.keys(x).filter(t => y[t]).sort((p, q) => x[q] * y[q] - x[p] * y[p])
+    .slice(0, 3).map(t => t.replace("genre:", ""));
 }
 
-const timeText = { 30: "полчаса", 60: "час", 999: "весь вечер" };
-let reason = "";
-let genreChosen = false;   // жанр выбран вручную, а не угадан
+// ---------- Пары: «к чему сейчас ближе?» ----------
+const ROUNDS = 3;
+let chosen = [], rejected = [], offered = [], round = 0;
 
-function selected(group) {
-  return document.querySelector(`input[name=${group}]:checked`).value;
-}
-function describe() {
-  const genre = $("genre").value || "любой";
-  $("guess").textContent =
-    `Настроение: ${selected("mood")}. Время: ${timeText[selected("time")]}. Жанр: ${genre}.`;
-}
-function autoFill() {
-  const guess = guessNow(new Date());
-  document.querySelector(`input[name=mood][value="${guess.mood}"]`).checked = true;
-  document.querySelector(`input[name=time][value="${guess.time}"]`).checked = true;
-  $("genre").value = favouriteGenre();
-  reason = guess.why;
-  genreChosen = false;
-  describe();
+const described = () => games.filter(g => Object.keys(features(g)).length);
+const anyOf = list => list[Math.floor(Math.random() * list.length)];
+
+function makePair() {
+  // предлагаем знакомые игры: по ним проще решить
+  let pool = described().filter(g => !offered.includes(g.appid || g.name));
+  const known = pool.filter(g => g.minutes > 0);
+  if (known.length >= 6) pool = known.slice(0, 40);
+  if (pool.length < 2) return [];
+  const first = anyOf(pool);
+  // вторая — непохожая на первую, чтобы выбор что-то значил
+  const others = pool.filter(g => g !== first)
+    .sort((a, b) => similarity(first, a) - similarity(first, b));
+  return [first, anyOf(others.slice(0, Math.max(1, Math.floor(others.length / 3))))];
 }
 
-// ---------- Подбор ----------
+function drawDuel() {
+  const enough = described().length >= 4;
+  $("duel").hidden = !enough;
+  if (!enough) return;
+  const pair = round < ROUNDS ? makePair() : [];
+  $("neither").hidden = !pair.length;
+  $("round").textContent = pair.length
+    ? `Выбор ${round + 1} из ${ROUNDS}. Можно пропустить и сразу дёрнуть рычаг.`
+    : `Выбрано: ${chosen.map(g => g.name).join(", ") || "ничего"}. Теперь дёрни рычаг.`;
+  $("pair").replaceChildren(...pair.map((game, i) => {
+    const button = document.createElement("button");
+    if (game.image) {
+      const image = add(button, "img");
+      image.alt = "";
+      image.src = game.image;
+      image.onerror = () => image.remove();
+    }
+    add(button, "span", game.name);
+    button.onclick = () => answer(game, pair[1 - i]);
+    return button;
+  }));
+  offered.push(...pair.map(g => g.appid || g.name));
+}
+
+function answer(yes, no) {
+  if (yes) chosen.push(yes);
+  rejected.push(...[no].flat());
+  round++;
+  resetResult();
+  drawDuel();
+}
+
+function restartDuel() {
+  chosen = []; rejected = []; offered = []; round = 0;
+  resetResult();
+  drawDuel();
+}
+
 // Оценки советов хранятся в этом браузере
 let ratings = {};   // название игры -> 1 (подошло) или -1 (не то)
 let votesLog = { good: 0, total: 0 };
@@ -294,14 +297,30 @@ function rate(value) {
   showScore();
 }
 
-// Чем больше вес, тем чаще игра выпадает
-function weight(game, wish) {
-  let points = 1;
-  if (genresOf(game).includes(wish.genre)) points += 2;
-  if (game.minutes === 0) points += 1;   // ещё не пробовал
-  if (ratings[game.name] === 1) points *= 1.5;    // понравилась
-  if (ratings[game.name] === -1) points *= 0.2;   // не понравилась
+// ---------- Подбор ----------
+function weight(game) {
+  let points = game.minutes === 0 ? 1.5 : 1;              // ещё не пробовал — чуть чаще
+  if (ratings[game.name] === 1) points *= 1.5;            // понравилась
+  if (ratings[game.name] === -1) points *= 0.2;           // не понравилась
   return points;
+}
+
+// Самая близкая из выбранных игр и оценка с учётом отвергнутых
+function match(game) {
+  let like = null, best = 0;
+  chosen.forEach(c => {
+    const s = similarity(game, c);
+    if (s > best) { best = s; like = c; }
+  });
+  const average = list => list.reduce((s, g) => s + similarity(game, g), 0) / (list.length || 1);
+  return { game, like, score: (best + average(chosen)) / 2 - 0.3 * average(rejected) };
+}
+
+// Только самые похожие: не слабее 70% от лучшего совпадения, не больше восьми
+function similarGames() {
+  const list = games.filter(g => !chosen.includes(g)).map(match)
+    .filter(m => m.like && m.score > 0).sort((a, b) => b.score - a.score);
+  return list.filter(m => m.score >= list[0].score * 0.7).slice(0, 8).map(m => m.game);
 }
 
 function randomByWeight(list, wish) {
@@ -344,8 +363,6 @@ function show(title, text, game) {
   $("resultName").textContent = title;
   $("resultWhy").textContent = text;
   $("more").hidden = !(game && game.appid);
-  $("fix").hidden = !game;
-  if (game) $("fix").textContent = forFriends(game) ? "Это не игра для друзей" : "Это игра для друзей";
   $("result").hidden = false;
   void $("result").offsetWidth;
   $("result").classList.add("done");
@@ -373,41 +390,40 @@ function spin(list, winner, finish) {
   spinning.onfinish = () => { $("lever").disabled = false; finish(); };
 }
 
+function resetResult() {
+  shown = [];
+  stopSpin();
+  closeDetails();
+  $("result").hidden = true;
+}
+
 function pick() {
   if (!games.length) {
     show("Сначала загрузи игры", "Подключи Steam или нажми «Показать на примере».");
     return;
   }
-  const wish = { mood: selected("mood"), time: Number(selected("time")), genre: $("genre").value };
-  const matching = games.filter(g =>
-    moodsOf(g).includes(wish.mood) &&
-    (!genreChosen || !wish.genre || genresOf(g).includes(wish.genre)));
-  let suitable = matching.filter(g => timeOf(g) <= wish.time);
-  let note = "";
-  if (!suitable.length && matching.length) {
-    suitable = matching;
-    note = " Коротких игр под это настроение нет, поэтому эта займёт больше времени.";
-  }
+  countRarity();
+  const suitable = chosen.length ? similarGames() : games;
   if (!suitable.length) {
-    show("Ничего не нашлось", "Под такие условия игр нет. Попробуй другое настроение или любой жанр.");
+    show("Похожих не нашлось", "Нажми «Начать заново» и выбери другие игры.");
     return;
   }
-  // не повторяемся, пока не покажем все подходящие
-  let left = suitable.filter(g => !shown.includes(g.name));
+  let left = suitable.filter(g => !shown.includes(g));
   if (!left.length) {
     const last = shown[shown.length - 1];
     shown = [];
-    left = suitable.length > 1 ? suitable.filter(g => g.name !== last) : suitable;
+    left = suitable.length > 1 ? suitable.filter(g => g !== last) : suitable;
   }
-  const game = randomByWeight(left, wish);
-  shown.push(game.name);
+  const game = randomByWeight(left, {});
+  shown.push(game);
 
-  const parts = [`подходит под настроение «${wish.mood}»`,
-                 `жанр — ${genresOf(game).join(", ") || "другой"}`,
-                 `на заход около ${timeOf(game)} мин.`];
-  parts.push(game.minutes ? `ты играл в неё ${Math.round(game.minutes / 60)} ч.` : "ты её ещё не пробовал");
-  spin(suitable, game, () => show(game.name, "Почему: " + parts.join("; ") + (reason ? ` (учтено: ${reason})` : "") +
-    `. Всего подходящих игр: ${suitable.length}.` + note, game));
+  let why = "Случайная игра из библиотеки: ты пока ничего не выбрал в парах.";
+  if (chosen.length) {
+    const like = match(game).like;
+    why = `Похожа на «${like.name}». Общее: ${shared(game, like).join(", ")}.`;
+  }
+  why += game.minutes ? ` Наиграно ${Math.round(game.minutes / 60)} ч.` : " Ты её ещё не пробовал.";
+  spin(suitable, game, () => show(game.name, why, game));
 }
 
 // ---------- Панель об игре ----------
@@ -501,20 +517,12 @@ async function openDetails(game) {
 }
 
 // ---------- Загрузка ----------
-function useGames(list, message) {
-  games = list;
-  shown = [];
-  stopSpin();
-  closeDetails();
-  fillReel(list.slice(0, 3));
-  $("result").hidden = true;
-  $("status").textContent = message;
-  autoFill();
-}
+let profile = "";
+let loading = 0;   // номер текущей загрузки, чтобы отменить прошлую
+const pause = ms => new Promise(done => setTimeout(done, ms));
 
-// Библиотека запоминается, чтобы во второй раз не ждать загрузку
-function remember(profile, list) {
-  try { localStorage.setItem("library", JSON.stringify({ profile, games: list })); } catch (e) {}
+function remember() {
+  try { localStorage.setItem("library", JSON.stringify({ profile, games })); } catch (e) {}
 }
 function recall() {
   try { return JSON.parse(localStorage.getItem("library")); } catch (e) { return null; }
@@ -524,63 +532,81 @@ function collapse(yes) {
   $("connect").hidden = yes;
 }
 
+function useGames(list, message) {
+  games = list;
+  countRarity();
+  $("status").textContent = message;
+  restartDuel();
+  fillReel(list.slice(0, 3));
+}
+
+function useLibrary(list) {
+  useGames(list, "");
+  $("count").textContent = `Загружено игр: ${list.length}`;
+  collapse(true);
+  loadInfo();
+}
+
+// Догружаем сведения об играх по пять штук, начиная с самых наигранных
+async function loadInfo() {
+  const number = ++loading;
+  const missing = () => games.filter(g => !g.tags);
+  let failures = 0;
+  while (missing().length && failures < 3) {
+    $("status").textContent =
+      `Изучаю игры: ${games.length - missing().length} из ${games.length}. Уже можно пользоваться.`;
+    const batch = missing().slice(0, 5);
+    let info = {};
+    try {
+      const answer = await fetch("/api/info?ids=" + batch.map(g => g.appid).join(","));
+      info = (await answer.json()).info;
+    } catch (e) {}
+    if (number !== loading) return;
+    batch.forEach(g => { if (info[g.appid]) Object.assign(g, info[g.appid]); });
+    if (Object.keys(info).length) failures = 0;
+    else { failures++; await pause(20000); }
+    // остальные, про которые Steam не ответил, переносим в конец очереди
+    batch.filter(g => !g.tags).forEach(g => games.push(...games.splice(games.indexOf(g), 1)));
+    countRarity();
+    remember();
+    if ($("duel").hidden) drawDuel();
+  }
+  const tagged = games.filter(g => g.tags && Object.keys(g.tags).length).length;
+  $("status").textContent = missing().length
+    ? "Часть игр изучить не удалось. Нажми «Обновить» позже."
+    : `Метки игроков есть у ${tagged} из ${games.length} игр.`;
+}
+
 async function loadFromSteam() {
-  const profile = $("profile").value.trim();
-  $("status").textContent = "Загружаю, в первый раз это может занять две минуты…";
+  profile = $("profile").value.trim();
+  $("status").textContent = "Загружаю список игр…";
   try {
     const answer = await fetch("/api/library?profile=" + encodeURIComponent(profile));
     const data = await answer.json();
     if (!answer.ok) { $("status").textContent = data.error; return; }
     try { localStorage.setItem("profile", profile); } catch (e) {}
-    remember(profile, data.games);
-    useLibrary(data.games);
+    // то, что уже изучено, второй раз не запрашиваем
+    const old = new Map(((recall() || {}).games || []).map(g => [g.appid, g]));
+    const list = data.games.map(g => ({ ...old.get(g.appid), ...g }));
+    useLibrary(list);
+    remember();
   } catch (e) {
     $("status").textContent = "Здесь Steam не подключён. Это пробная версия: нажми «Показать на примере».";
   }
 }
 $("steamForm").onsubmit = event => { event.preventDefault(); loadFromSteam(); };
 
-function useLibrary(list) {
-  useGames(list, "");
-  $("count").textContent = `Загружено игр: ${list.length}`;
-  collapse(true);
-}
+// ---------- Запуск ----------
 $("refresh").onclick = () => { $("refresh").disabled = true; loadFromSteam().finally(() => $("refresh").disabled = false); };
 $("change").onclick = () => { collapse(false); $("status").textContent = ""; };
-
-// ---------- Запуск ----------
-function addChip(box, group, value, text) {
-  const label = document.createElement("label");
-  const input = document.createElement("input");
-  const span = document.createElement("span");
-  input.type = "radio";
-  input.name = group;
-  input.value = value;
-  span.textContent = text;
-  label.append(input, span);
-  box.append(label);
-}
-moodNames.forEach(m => addChip($("moods"), "mood", m, m));
-Object.entries(timeText).forEach(([v, t]) => addChip($("times"), "time", v, t));
-$("genre").add(new Option("любой", ""));
-Object.values(steamGenres).forEach(g => $("genre").add(new Option(g[0], g[0])));
-autoFill();
-
-["moods", "times", "genre"].forEach(id => $(id).addEventListener("change", () => {
-  if (id === "genre") genreChosen = true;
-  reason = ""; shown = []; stopSpin(); closeDetails(); $("result").hidden = true; describe();
-}));
-$("demo").onclick = () => useGames(demoGames, "Это пример, а не твоя библиотека.");
+$("demo").onclick = () => { loading++; useGames(demoGames, "Это пример, а не твоя библиотека."); };
 $("good").onclick = () => rate(1);
 $("bad").onclick = () => rate(-1);
 $("lever").onclick = pick;
 $("more").onclick = () => openDetails(current);
 $("close").onclick = closeDetails;
-$("fix").onclick = () => {
-  fixes[current.name] = !forFriends(current);
-  try { localStorage.setItem("friendsFix", JSON.stringify(fixes)); } catch (e) {}
-  $("fix").textContent = fixes[current.name] ? "Это не игра для друзей" : "Это игра для друзей";
-};
+$("neither").onclick = () => answer(null, offered.slice(-2).map(id => games.find(g => (g.appid || g.name) === id)));
+$("restart").onclick = restartDuel;
 fillReel([null, null, null]);
 $("login").onclick = () => {
   if (location.protocol === "file:" || /claude/.test(location.hostname)) {
@@ -596,8 +622,10 @@ $("profile").value = query.get("id") || saved;
 if (query.get("error")) $("status").textContent = "Войти не получилось, попробуй ещё раз.";
 else {
   const library = recall();
-  if (library && library.profile === $("profile").value) useLibrary(library.games);
-  else if ($("profile").value && location.pathname === "/") loadFromSteam();
+  if (library && library.profile === $("profile").value) {
+    profile = library.profile;
+    useLibrary(library.games);
+  } else if ($("profile").value && location.pathname === "/") loadFromSteam();
 }
 if (location.search) history.replaceState(null, "", location.pathname);
 </script>

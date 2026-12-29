@@ -1,12 +1,10 @@
 # Маленький сервер: отдаёт сайт и берёт библиотеку игр из Steam.
 # На хостинге ключ задаётся переменной окружения STEAM_KEY.
 # Для проверки у себя: python3 server.py и открыть http://localhost:8000
-import html, json, os, re, time, urllib.parse, urllib.request
+import html, json, os, re, threading, time, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
-CACHE_FILE = os.path.join(FOLDER, "cache.json")   # жанры уже проверенных игр
-MAX_GAMES = 60   # сколько самых наигранных и новых игр разбирать
 PORT = int(os.environ.get("PORT", 8000))
 SITE = os.environ.get("RENDER_EXTERNAL_URL", f"http://localhost:{PORT}")
 OPENID = "https://steamcommunity.com/openid/login"   # вход через Steam
@@ -65,45 +63,40 @@ def find_steam_id(text, key):
     return answer["steamid"]
 
 
-def load_cache():
+info_cache = {}              # номер игры -> метки, жанры, обложка
+spy_lock = threading.Lock()  # SteamSpy разрешает один запрос в секунду
+
+
+def game_info(appid):
+    """Метки игроков из SteamSpy, а если их нет, жанры из магазина Steam."""
+    if appid in info_cache:
+        return info_cache[appid]
+    info = {"tags": {}, "genres": [],
+            "image": f"https://cdn.cloudflare.steamstatic.com/steam/apps/{appid}/header.jpg"}
     try:
-        with open(CACHE_FILE, encoding="utf-8") as f:
-            return json.load(f)
-    except (FileNotFoundError, ValueError):
-        return {}
-
-
-def game_info(appid, cache):
-    """Жанры и категории из магазина Steam, метки игроков из SteamSpy."""
-    info = cache.get(str(appid))
-    if info is None or "image" not in info:
+        with spy_lock:
+            data = get_json("https://steamspy.com/api.php",
+                            {"request": "appdetails", "appid": appid})
+            time.sleep(1)
+        if isinstance(data.get("tags"), dict):
+            info["tags"] = data["tags"]
+        info["genres"] = [g.strip() for g in (data.get("genre") or "").split(",") if g.strip()]
+    except Exception as error:
+        print("SteamSpy не ответил:", type(error).__name__)
+    if not info["tags"]:
         try:
-            answer = get_json("https://store.steampowered.com/api/appdetails",
-                              {"appids": appid, "l": "english"})[str(appid)]
+            data = get_json("https://store.steampowered.com/api/appdetails",
+                            {"appids": appid, "l": "english"})[str(appid)].get("data", {})
         except Exception:
-            return None   # Steam не ответил: попробуем в следующий раз
-        data = answer.get("data", {})
-        ids = [c["id"] for c in data.get("categories", [])]
-        info = cache[str(appid)] = {
-            "type": data.get("type", ""),
-            "image": data.get("header_image", ""),   # обложка
-            "genres": [g["description"] for g in data.get("genres", [])],
-            "multi": any(i in (1, 9, 38) for i in ids),
-            "single": 2 in ids,
-        }
-        time.sleep(0.3)   # не заваливаем Steam запросами
-    if info["type"] == "game" and "tags" not in info:
-        try:
-            tags = get_json("https://steamspy.com/api.php",
-                            {"request": "appdetails", "appid": appid}).get("tags")
-            info["tags"] = tags if isinstance(tags, dict) else {}
-            time.sleep(1)   # SteamSpy разрешает один запрос в секунду
-        except Exception as error:
-            print("SteamSpy не ответил:", type(error).__name__)
+            return None   # попробуем в следующий раз
+        info["genres"] = [g["description"] for g in data.get("genres", [])] or info["genres"]
+        info["image"] = data.get("header_image") or info["image"]
+    info_cache[appid] = info
     return info
 
 
 def load_library(profile):
+    """Все игры игрока: сначала самые наигранные."""
     key = read_key()
     if not key:
         raise ValueError("На сайте не задан ключ Steam (STEAM_KEY).")
@@ -113,24 +106,9 @@ def load_library(profile):
                       "format": "json"})["response"].get("games", [])
     if not owned:
         raise ValueError("Steam не показал игры. Открой в настройках приватности «Доступ к игровой информации».")
-
-    by_time = sorted(owned, key=lambda g: g.get("playtime_forever", 0), reverse=True)
-    unplayed = [g for g in by_time if not g.get("playtime_forever")]
-    chosen = by_time[:MAX_GAMES - 20] + unplayed[:20] + by_time[MAX_GAMES - 20:]
-
-    cache, result, seen = load_cache(), [], set()
-    for game in chosen:
-        if game["appid"] in seen or NOT_GAMES.search(game["name"]):
-            continue
-        info = game_info(game["appid"], cache)
-        seen.add(game["appid"])
-        if info and info["type"] == "game" and info["genres"]:
-            result.append({"name": game["name"], "appid": game["appid"], "minutes": game.get("playtime_forever", 0), **info})
-        if len(result) >= MAX_GAMES:
-            break
-    with open(CACHE_FILE, "w", encoding="utf-8") as f:
-        json.dump(cache, f)
-    return result
+    owned.sort(key=lambda g: g.get("playtime_forever", 0), reverse=True)
+    return [{"appid": g["appid"], "name": g["name"], "minutes": g.get("playtime_forever", 0)}
+            for g in owned if not NOT_GAMES.search(g["name"])]
 
 
 details_cache = {}   # номер игры -> (когда узнали, подробности)
@@ -207,6 +185,11 @@ class Handler(BaseHTTPRequestHandler):
                 print("Ошибка:", type(error).__name__)
                 code, body = 502, {"error": "Steam не отвечает. Попробуй чуть позже."}
             return self.send(code, json.dumps(body).encode(), "application/json")
+        if url.path == "/api/info":
+            ids = urllib.parse.parse_qs(url.query).get("ids", [""])[0].split(",")[:5]
+            found = {i: game_info(int(i)) for i in ids if re.fullmatch(r"\d{1,9}", i)}
+            body = {"info": {i: info for i, info in found.items() if info}}
+            return self.send(200, json.dumps(body).encode(), "application/json")
         if url.path == "/api/library":
             profile = urllib.parse.parse_qs(url.query).get("profile", [""])[0]
             try:
