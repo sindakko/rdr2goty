@@ -58,6 +58,7 @@
   .actions{display:flex;flex-wrap:wrap;gap:8px}
   #details{width:420px;flex:none;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:24px;animation:slide .4s ease-out}
   #details[hidden]{display:none}
+  #rate[hidden]{display:none}
   @keyframes slide{from{opacity:0;transform:translateX(40px)}}
   @media (max-width:900px){#details{position:fixed;inset:0 0 0 auto;width:min(100%,440px);max-height:none;margin:0;z-index:10;border-radius:0}}
   #details img,#details video{width:100%;border-radius:10px;display:block;margin-bottom:8px}
@@ -66,6 +67,11 @@
   .review{border-top:1px solid var(--line);padding:10px 0;white-space:pre-line;overflow-wrap:anywhere}
   .price{font-size:1.3rem;font-weight:700}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  #summary{align-items:center}
+  #summary[hidden]{display:none}
+  #summary b{margin-right:auto}
+  #summary button{padding:6px 12px}
+  #rate button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 </style>
 </head>
 <body>
@@ -74,31 +80,27 @@
   <h1>Во что поиграть?</h1>
   <p class="soft">Подключи Steam, а настроение, время и жанр сайт предложит сам.</p>
 
-  <section>
-    <h2>1. Моя библиотека</h2>
+  <section id="library">
+    <div id="summary" class="actions" hidden>
+      <b id="count"></b>
+      <button id="refresh" class="second">Обновить</button>
+      <button id="change" class="second">Другой профиль</button>
+    </div>
+    <div id="connect">
+    <h2>Моя библиотека</h2>
     <button id="login" class="big">Войти через Steam</button>
     <p class="soft" style="margin-top:10px">Или вставь ссылку на профиль:</p>
     <form id="steamForm" class="add">
       <input type="text" id="profile" placeholder="Ссылка на профиль Steam" aria-label="Ссылка на профиль Steam" required>
       <button class="second">Загрузить игры из Steam</button>
     </form>
-    <p id="status" class="soft" aria-live="polite" style="margin-top:10px"></p>
     <button id="demo" class="second">Показать на примере</button>
+    </div>
+    <p id="status" class="soft" aria-live="polite" style="margin:8px 0 0"></p>
   </section>
 
   <section>
-    <h2>2. Похоже, сейчас тебе подойдёт</h2>
-    <p id="guess"></p>
-    <details>
-      <summary>Не угадал? Поменять</summary>
-      <div class="field" style="margin-top:12px"><b>Настроение</b><div id="moods" class="chips"></div></div>
-      <div class="field"><b>Свободное время</b><div id="times" class="chips"></div></div>
-      <div class="field"><b>Жанр</b><select id="genre" aria-label="Жанр"></select></div>
-    </details>
-  </section>
-
-  <section>
-    <h2>3. Дёрни рычаг</h2>
+    <h2>Дёрни рычаг</h2>
     <div class="machine">
       <div class="window" aria-hidden="true"><div id="reel"></div></div>
       <button id="lever" aria-label="Дёрнуть рычаг и подобрать игру"><span class="stick"></span></button>
@@ -109,11 +111,27 @@
   <section id="result" aria-live="polite" hidden>
     <h2 id="resultName"></h2>
     <p id="resultWhy"></p>
+    <div id="rate" class="actions" style="margin-bottom:8px">
+      <button id="good" class="second">👍 Подошло</button>
+      <button id="bad" class="second">👎 Не то</button>
+    </div>
+    <p id="score" class="soft"></p>
     <div class="actions">
       <button id="more">Подробнее об игре</button>
       <button id="fix" class="second" hidden></button>
     </div>
   </section>
+  <section>
+    <h2>Похоже, сейчас тебе подойдёт</h2>
+    <p id="guess"></p>
+    <details>
+      <summary>Не угадал? Поменять</summary>
+      <div class="field" style="margin-top:12px"><b>Настроение</b><div id="moods" class="chips"></div></div>
+      <div class="field"><b>Свободное время</b><div id="times" class="chips"></div></div>
+      <div class="field"><b>Жанр</b><select id="genre" aria-label="Жанр"></select></div>
+    </details>
+  </section>
+
 </main>
 <aside id="details" aria-label="Об игре" hidden>
   <button id="close" class="second">Закрыть</button>
@@ -249,11 +267,40 @@ function autoFill() {
 }
 
 // ---------- Подбор ----------
+// Оценки советов хранятся в этом браузере
+let ratings = {};   // название игры -> 1 (подошло) или -1 (не то)
+let votesLog = { good: 0, total: 0 };
+try {
+  const saved = JSON.parse(localStorage.getItem("ratings"));
+  if (saved) { ratings = saved.ratings; votesLog = saved.log; }
+} catch (e) {}
+let rated = 0;   // оценка текущего совета, чтобы не считать его дважды
+
+function showScore() {
+  $("good").setAttribute("aria-pressed", rated === 1);
+  $("bad").setAttribute("aria-pressed", rated === -1);
+  $("score").textContent = votesLog.total
+    ? `Советов подошло: ${votesLog.good} из ${votesLog.total} оценённых.` : "";
+}
+
+function rate(value) {
+  if (!current || rated === value) return;
+  if (rated === 0) votesLog.total++;
+  if (value === 1) votesLog.good++;
+  if (rated === 1) votesLog.good--;
+  rated = value;
+  ratings[current.name] = value;
+  try { localStorage.setItem("ratings", JSON.stringify({ ratings, log: votesLog })); } catch (e) {}
+  showScore();
+}
+
 // Чем больше вес, тем чаще игра выпадает
 function weight(game, wish) {
   let points = 1;
   if (genresOf(game).includes(wish.genre)) points += 2;
   if (game.minutes === 0) points += 1;   // ещё не пробовал
+  if (ratings[game.name] === 1) points *= 1.5;    // понравилась
+  if (ratings[game.name] === -1) points *= 0.2;   // не понравилась
   return points;
 }
 
@@ -291,6 +338,9 @@ function stopSpin() {
 
 function show(title, text, game) {
   current = game || null;
+  rated = 0;
+  $("rate").hidden = !game;
+  showScore();
   $("resultName").textContent = title;
   $("resultWhy").textContent = text;
   $("more").hidden = !(game && game.appid);
@@ -462,8 +512,19 @@ function useGames(list, message) {
   autoFill();
 }
 
-$("steamForm").onsubmit = async event => {
-  event.preventDefault();
+// Библиотека запоминается, чтобы во второй раз не ждать загрузку
+function remember(profile, list) {
+  try { localStorage.setItem("library", JSON.stringify({ profile, games: list })); } catch (e) {}
+}
+function recall() {
+  try { return JSON.parse(localStorage.getItem("library")); } catch (e) { return null; }
+}
+function collapse(yes) {
+  $("summary").hidden = !yes;
+  $("connect").hidden = yes;
+}
+
+async function loadFromSteam() {
   const profile = $("profile").value.trim();
   $("status").textContent = "Загружаю, в первый раз это может занять две минуты…";
   try {
@@ -471,11 +532,21 @@ $("steamForm").onsubmit = async event => {
     const data = await answer.json();
     if (!answer.ok) { $("status").textContent = data.error; return; }
     try { localStorage.setItem("profile", profile); } catch (e) {}
-    useGames(data.games, `Загружено игр: ${data.games.length}`);
+    remember(profile, data.games);
+    useLibrary(data.games);
   } catch (e) {
     $("status").textContent = "Здесь Steam не подключён. Это пробная версия: нажми «Показать на примере».";
   }
-};
+}
+$("steamForm").onsubmit = event => { event.preventDefault(); loadFromSteam(); };
+
+function useLibrary(list) {
+  useGames(list, "");
+  $("count").textContent = `Загружено игр: ${list.length}`;
+  collapse(true);
+}
+$("refresh").onclick = () => { $("refresh").disabled = true; loadFromSteam().finally(() => $("refresh").disabled = false); };
+$("change").onclick = () => { collapse(false); $("status").textContent = ""; };
 
 // ---------- Запуск ----------
 function addChip(box, group, value, text) {
@@ -500,6 +571,8 @@ autoFill();
   reason = ""; shown = []; stopSpin(); closeDetails(); $("result").hidden = true; describe();
 }));
 $("demo").onclick = () => useGames(demoGames, "Это пример, а не твоя библиотека.");
+$("good").onclick = () => rate(1);
+$("bad").onclick = () => rate(-1);
 $("lever").onclick = pick;
 $("more").onclick = () => openDetails(current);
 $("close").onclick = closeDetails;
@@ -521,7 +594,11 @@ let saved = "";
 try { saved = localStorage.getItem("profile") || ""; } catch (e) {}
 $("profile").value = query.get("id") || saved;
 if (query.get("error")) $("status").textContent = "Войти не получилось, попробуй ещё раз.";
-else if ($("profile").value && location.pathname === "/") $("steamForm").requestSubmit();
+else {
+  const library = recall();
+  if (library && library.profile === $("profile").value) useLibrary(library.games);
+  else if ($("profile").value && location.pathname === "/") loadFromSteam();
+}
 if (location.search) history.replaceState(null, "", location.pathname);
 </script>
 </body>
