@@ -114,21 +114,42 @@ def load_library(profile):
 details_cache = {}   # номер игры -> (когда узнали, подробности)
 
 
+def reason(error):
+    print("Ошибка Steam:", error)
+    code = getattr(error, "code", None)
+    if code == 429:
+        return "слишком много запросов, попробуй через 5 минут"
+    return f"ошибка {code}" if code else "Steam не ответил"
+
+
 def game_details(appid):
     """Описание, цена, трейлеры и отзывы из магазина Steam."""
     saved = details_cache.get(appid)
     if saved and time.time() - saved[0] < 3600:   # цена не старше часа
         return saved[1]
-    data = get_json("https://store.steampowered.com/api/appdetails",
-                    {"appids": appid, "l": "russian", "cc": "ru"})[appid].get("data")
-    if not data:
-        raise ValueError("Steam не отдал страницу этой игры.")
-    reviews = get_json(f"https://store.steampowered.com/appreviews/{appid}",
-                       {"json": 1, "language": "russian", "filter": "all",
-                        "purchase_type": "all", "num_per_page": 6})
+    # описание и отзывы запрашиваем отдельно: если одно не пришло, покажем другое
+    problems = []
+    try:
+        data = get_json("https://store.steampowered.com/api/appdetails",
+                        {"appids": appid, "l": "russian", "cc": "ru"})[appid].get("data")
+        if not data:
+            problems.append("В российском Steam нет страницы этой игры.")
+    except Exception as error:
+        data = None
+        problems.append(f"Описание не загрузилось: {reason(error)}.")
+    try:
+        reviews = get_json(f"https://store.steampowered.com/appreviews/{appid}",
+                           {"json": 1, "language": "russian", "filter": "all",
+                            "purchase_type": "all", "num_per_page": 6})
+    except Exception as error:
+        reviews = {}
+        problems.append(f"Отзывы не загрузились: {reason(error)}.")
+    data = data or {}
     price = data.get("price_overview")
     summary = reviews.get("query_summary", {})
     result = {
+        "problems": problems,
+        "found": bool(data),
         "description": html.unescape(data.get("short_description", "")),
         "free": data.get("is_free", False),
         "price": price and {"now": price.get("final_formatted", ""),
@@ -144,7 +165,8 @@ def game_details(appid):
                      "hours": round(r.get("author", {}).get("playtime_forever", 0) / 60)}
                     for r in reviews.get("reviews", [])],
     }
-    details_cache[appid] = (time.time(), result)
+    if not problems:   # неполный ответ не запоминаем
+        details_cache[appid] = (time.time(), result)
     return result
 
 

@@ -469,22 +469,31 @@ async function openDetails(game) {
   $("details").hidden = false;
   add(body, "h2", game.name);
   const status = add(body, "p", "Загружаю…", "soft");
-  let data;
+  const store = add(add(body, "p"), "a", "Открыть страницу в Steam");
+  store.href = "https://store.steampowered.com/app/" + game.appid;
+  store.target = "_blank";
+  store.rel = "noopener";
+
+  let data, code = 0;
   try {
     const answer = await fetch("/api/game?id=" + game.appid);
+    code = answer.status;
     data = await answer.json();
     if (!answer.ok) throw new Error(data.error);
   } catch (e) {
-    status.textContent = "Не получилось загрузить подробности.";
+    if (number !== asked) return;
+    status.textContent = code === 404
+      ? "Подробности не загрузились: на сайте старый server.py. Замените его на GitHub."
+      : "Подробности не загрузились: " + (data && data.error || "сервер не ответил (код " + code + ").");
     return;
   }
   if (number !== asked) return;
-  status.remove();
+  status.textContent = (data.problems || []).join(" ");
 
   if (data.price) {
     const sale = data.price.discount ? ` (скидка ${data.price.discount}%, обычно ${data.price.full})` : "";
     add(body, "p", data.price.now + sale, "price");
-  } else {
+  } else if (data.found !== false) {
     add(body, "p", data.free ? "Бесплатная игра" : "Цена в российском Steam не указана", "soft");
   }
   add(body, "p", data.description);
