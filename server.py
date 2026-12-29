@@ -1,7 +1,7 @@
 # Маленький сервер: отдаёт сайт и берёт библиотеку игр из Steam.
 # На хостинге ключ задаётся переменной окружения STEAM_KEY.
 # Для проверки у себя: python3 server.py и открыть http://localhost:8000
-import json, os, re, time, urllib.parse, urllib.request
+import html, json, os, re, time, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
@@ -125,11 +125,48 @@ def load_library(profile):
         info = game_info(game["appid"], cache)
         seen.add(game["appid"])
         if info and info["type"] == "game" and info["genres"]:
-            result.append({"name": game["name"], "minutes": game.get("playtime_forever", 0), **info})
+            result.append({"name": game["name"], "appid": game["appid"], "minutes": game.get("playtime_forever", 0), **info})
         if len(result) >= MAX_GAMES:
             break
     with open(CACHE_FILE, "w", encoding="utf-8") as f:
         json.dump(cache, f)
+    return result
+
+
+details_cache = {}   # номер игры -> (когда узнали, подробности)
+
+
+def game_details(appid):
+    """Описание, цена, трейлеры и отзывы из магазина Steam."""
+    saved = details_cache.get(appid)
+    if saved and time.time() - saved[0] < 3600:   # цена не старше часа
+        return saved[1]
+    data = get_json("https://store.steampowered.com/api/appdetails",
+                    {"appids": appid, "l": "russian", "cc": "ru"})[appid].get("data")
+    if not data:
+        raise ValueError("Steam не отдал страницу этой игры.")
+    reviews = get_json(f"https://store.steampowered.com/appreviews/{appid}",
+                       {"json": 1, "language": "russian", "filter": "all",
+                        "purchase_type": "all", "num_per_page": 6})
+    price = data.get("price_overview")
+    summary = reviews.get("query_summary", {})
+    result = {
+        "description": html.unescape(data.get("short_description", "")),
+        "free": data.get("is_free", False),
+        "price": price and {"now": price.get("final_formatted", ""),
+                            "full": price.get("initial_formatted", ""),
+                            "discount": price.get("discount_percent", 0)},
+        "videos": [{"name": m.get("name", ""), "image": m.get("thumbnail", ""),
+                    "url": m.get("hls_h264", "")}
+                   for m in data.get("movies", [])[:4] if m.get("hls_h264")],
+        "screenshots": [p["path_thumbnail"] for p in data.get("screenshots", [])[:4]],
+        "positive": summary.get("total_positive", 0),
+        "total": summary.get("total_reviews", 0),
+        "reviews": [{"text": r.get("review", "")[:600], "up": r.get("voted_up", False),
+                     "hours": round(r.get("author", {}).get("playtime_forever", 0) / 60)}
+                    for r in reviews.get("reviews", [])],
+    }
+    details_cache[appid] = (time.time(), result)
     return result
 
 
@@ -158,6 +195,18 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 steam_id = ""
             return self.redirect("/?id=" + steam_id if steam_id else "/?error=login")
+        if url.path == "/api/game":
+            appid = urllib.parse.parse_qs(url.query).get("id", [""])[0]
+            try:
+                if not re.fullmatch(r"\d{1,9}", appid):
+                    raise ValueError("Неверный номер игры.")
+                code, body = 200, game_details(appid)
+            except ValueError as error:
+                code, body = 400, {"error": str(error)}
+            except Exception as error:
+                print("Ошибка:", type(error).__name__)
+                code, body = 502, {"error": "Steam не отвечает. Попробуй чуть позже."}
+            return self.send(code, json.dumps(body).encode(), "application/json")
         if url.path == "/api/library":
             profile = urllib.parse.parse_qs(url.query).get("profile", [""])[0]
             try:

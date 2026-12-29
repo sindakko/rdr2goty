@@ -25,7 +25,7 @@
   .field{margin-bottom:16px}
   .field b{display:block;margin-bottom:6px}
   select,input[type=text],input[type=number]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
-  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on);padding:10px 18px}
+  button{transition:transform .15s,filter .15s;font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on);padding:10px 18px}
   button.second{background:transparent;color:var(--accent)}
   .big{width:100%;font-size:1.1rem;font-weight:600}
   details{margin-top:14px}
@@ -33,16 +33,43 @@
   .add{display:grid;gap:8px;margin-top:10px}
   #result{background:var(--hi)}
   #result h2{font-size:1.6rem}
-  #cover{display:block;width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:10px;margin-bottom:12px}
-  #cover[hidden]{display:none}
-  #result.spinning h2,#result.spinning #cover{opacity:.7}
   #result.done{animation:appear .5s cubic-bezier(.2,1.4,.4,1)}
   @keyframes appear{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
   button:active{transform:scale(.97)}
   @media (prefers-reduced-motion:reduce){#result.done{animation:none}}
+  button:hover:not(:disabled){filter:brightness(1.12)}
+  .layout{display:flex;justify-content:center;align-items:flex-start;gap:16px;padding:0 8px}
+  .layout main{width:100%;margin:0}
+  .machine{background:linear-gradient(160deg,#3b1f9e,#1a0f4a);border:3px solid #ffd45e;border-radius:22px;padding:14px;display:flex;gap:12px;align-items:stretch;box-shadow:0 10px 30px #0005}
+  .window{position:relative;flex:1;min-width:0;height:270px;overflow:hidden;border-radius:12px;background:#0b0724}
+  .window::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(#0b0724ee,#0b072400 32%,#0b072400 68%,#0b0724ee)}
+  .window::after{content:"";position:absolute;left:4px;right:4px;top:90px;height:90px;z-index:3;pointer-events:none;border:3px solid #ffd45e;border-radius:10px}
+  .tile{position:relative;height:90px;padding:6px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:600;line-height:1.2}
+  .tile img{position:absolute;inset:6px;width:calc(100% - 12px);height:78px;object-fit:contain;background:#0b0724}
+  #lever{position:relative;width:54px;flex:none;background:none;border:0;padding:0;cursor:pointer}
+  #lever:hover:not(:disabled){filter:none}
+  #lever::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:16px;border-radius:8px;background:#0b0724}
+  .stick{position:absolute;left:23px;top:30px;width:8px;height:105px;background:linear-gradient(90deg,#888,#eee,#888);transform-origin:bottom;border-radius:4px}
+  .stick::before{content:"";position:absolute;left:-15px;top:-22px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a9a,#d61f3c 65%,#8d0d24)}
+  #lever.pulled .stick{animation:pull .9s cubic-bezier(.45,0,.25,1)}
+  @keyframes pull{45%{transform:scaleY(-.75)}}
+  .hint{text-align:center;margin:10px 0 0}
+  #result.done{animation:appear .6s cubic-bezier(.2,.9,.3,1)}
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  #details{width:420px;flex:none;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:24px;animation:slide .4s ease-out}
+  #details[hidden]{display:none}
+  @keyframes slide{from{opacity:0;transform:translateX(40px)}}
+  @media (max-width:900px){#details{position:fixed;inset:0 0 0 auto;width:min(100%,440px);max-height:none;margin:0;z-index:10;border-radius:0}}
+  #details img,#details video{width:100%;border-radius:10px;display:block;margin-bottom:8px}
+  .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .thumbs button{padding:0;background:none;border:0;color:inherit;font-size:.8rem;text-align:left}
+  .review{border-top:1px solid var(--line);padding:10px 0;white-space:pre-line;overflow-wrap:anywhere}
+  .price{font-size:1.3rem;font-weight:700}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="layout">
 <main>
   <h1>Во что поиграть?</h1>
   <p class="soft">Подключи Steam, а настроение, время и жанр сайт предложит сам.</p>
@@ -68,16 +95,31 @@
       <div class="field"><b>Свободное время</b><div id="times" class="chips"></div></div>
       <div class="field"><b>Жанр</b><select id="genre" aria-label="Жанр"></select></div>
     </details>
-    <button id="pick" class="big" style="margin-top:16px">Подобрать игру</button>
+  </section>
+
+  <section>
+    <h2>3. Дёрни рычаг</h2>
+    <div class="machine">
+      <div class="window" aria-hidden="true"><div id="reel"></div></div>
+      <button id="lever" aria-label="Дёрнуть рычаг и подобрать игру"><span class="stick"></span></button>
+    </div>
+    <p class="hint soft">Нажми на рычаг</p>
   </section>
 
   <section id="result" aria-live="polite" hidden>
-    <img id="cover" alt="" hidden>
     <h2 id="resultName"></h2>
     <p id="resultWhy"></p>
-    <button id="again" class="second">Другой вариант</button>
+    <div class="actions">
+      <button id="more">Подробнее об игре</button>
+      <button id="fix" class="second" hidden></button>
+    </div>
   </section>
 </main>
+<aside id="details" aria-label="Об игре" hidden>
+  <button id="close" class="second">Закрыть</button>
+  <div id="detailsBody"></div>
+</aside>
+</div>
 
 <script>
 // ---------- Словари ----------
@@ -129,11 +171,19 @@ function timeOf(game) {
   return 30;
 }
 
-// «С друзьями» — только если игру чаще считают совместной, чем одиночной
+// Поправки вручную: то, что нажали на сайте, и небольшой список известных игр
+let fixes = {};
+try { fixes = JSON.parse(localStorage.getItem("friendsFix")) || {}; } catch (e) {}
+const mostlySolo = [220240, 298110, 204100];          // Far Cry 3, Far Cry 4, Max Payne 3
+const mostlyTogether = [730, 440, 550, 570, 620, 218620, 739630];
+
 function forFriends(game) {
+  if (game.name in fixes) return fixes[game.name];
+  if (mostlySolo.includes(game.appid)) return false;
+  if (mostlyTogether.includes(game.appid)) return true;
   if (!game.multi) return false;
   const together = votes(game, ["Multiplayer", "Co-op", "Online Co-Op", "PvP"]);
-  if (together) return together >= votes(game, ["Singleplayer"]);
+  if (together) return together >= 1.2 * votes(game, ["Singleplayer"]);
   return !game.single;
 }
 
@@ -212,61 +262,70 @@ function randomByWeight(list, wish) {
   return list.find(g => (number -= weight(g, wish)) < 0) || list[0];
 }
 
-let timer = 0;   // идущая «рулетка»
+let current = null;   // выпавшая игра
+let spinning = null;  // идущая прокрутка
 
-function setCover(game) {
-  const cover = $("cover");
-  cover.hidden = !(game && game.image);
-  if (!cover.hidden) {
-    cover.alt = "Обложка игры " + game.name;
-    cover.src = game.image;
+function tile(game) {
+  const box = document.createElement("div");
+  box.className = "tile";
+  box.textContent = game ? game.name : "?";
+  if (game && game.image) {
+    const image = new Image();
+    image.alt = "";
+    image.src = game.image;
+    image.onerror = () => image.remove();
+    box.append(image);
   }
+  return box;
 }
-$("cover").onerror = () => $("cover").hidden = true;
+
+function fillReel(list) {
+  $("reel").replaceChildren(...list.map(tile));
+}
 
 function stopSpin() {
-  clearTimeout(timer);
-  $("result").classList.remove("spinning", "done");
-  $("pick").disabled = $("again").disabled = false;
+  if (spinning) { spinning.onfinish = null; spinning.cancel(); spinning = null; }
+  $("result").classList.remove("done");
+  $("lever").disabled = false;
 }
 
-function show(title, text, canRepeat, game) {
-  stopSpin();
-  setCover(game);
+function show(title, text, game) {
+  current = game || null;
   $("resultName").textContent = title;
   $("resultWhy").textContent = text;
-  $("again").hidden = !canRepeat;
+  $("more").hidden = !(game && game.appid);
+  $("fix").hidden = !game;
+  if (game) $("fix").textContent = forFriends(game) ? "Это не игра для друзей" : "Это игра для друзей";
   $("result").hidden = false;
-  void $("result").offsetWidth;   // чтобы анимация запустилась заново
+  void $("result").offsetWidth;
   $("result").classList.add("done");
-  $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-// Перелистывает игры всё медленнее, потом вызывает finish
-function spin(list, finish) {
+// Крутит барабан и останавливает на выбранной игре в жёлтой рамке
+function spin(list, winner, finish) {
   stopSpin();
+  closeDetails();
+  $("result").hidden = true;
+  const any = () => list[Math.floor(Math.random() * list.length)];
+  const strip = Array.from({ length: 34 }, any);
+  strip[32] = winner;
+  fillReel(strip);
+  $("lever").classList.remove("pulled");
+  void $("lever").offsetWidth;
+  $("lever").classList.add("pulled");
+  $("lever").disabled = true;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (calm || list.length < 2) return finish();
-  list.forEach(g => { if (g.image) new Image().src = g.image; });
-  $("pick").disabled = $("again").disabled = true;
-  $("result").classList.add("spinning");
-  $("result").hidden = false;
-  $("resultWhy").textContent = "Выбираю…";
-  $("again").hidden = true;
-  let step = 0;
-  (function next() {
-    const game = list[step % list.length];
-    setCover(game);
-    $("resultName").textContent = game.name;
-    step++;
-    if (step === 1) $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    timer = setTimeout(step < 14 ? next : finish, 60 + step * step);
-  })();
+  const end = `translateY(-${31 * 90}px)`;   // выигрыш оказывается в средней строке
+  spinning = $("reel").animate(
+    [{ transform: "translateY(0)" }, { transform: end }],
+    { duration: calm ? 1 : 3400, delay: calm ? 0 : 250,
+      easing: "cubic-bezier(.12,.6,.12,1)", fill: "forwards" });
+  spinning.onfinish = () => { $("lever").disabled = false; finish(); };
 }
 
 function pick() {
   if (!games.length) {
-    show("Сначала загрузи игры", "Подключи Steam или нажми «Показать на примере».", false);
+    show("Сначала загрузи игры", "Подключи Steam или нажми «Показать на примере».");
     return;
   }
   const wish = { mood: selected("mood"), time: Number(selected("time")), genre: $("genre").value };
@@ -280,7 +339,7 @@ function pick() {
     note = " Коротких игр под это настроение нет, поэтому эта займёт больше времени.";
   }
   if (!suitable.length) {
-    show("Ничего не нашлось", "Под такие условия игр нет. Попробуй другое настроение или любой жанр.", false);
+    show("Ничего не нашлось", "Под такие условия игр нет. Попробуй другое настроение или любой жанр.");
     return;
   }
   // не повторяемся, пока не покажем все подходящие
@@ -297,8 +356,98 @@ function pick() {
                  `жанр — ${genresOf(game).join(", ") || "другой"}`,
                  `на заход около ${timeOf(game)} мин.`];
   parts.push(game.minutes ? `ты играл в неё ${Math.round(game.minutes / 60)} ч.` : "ты её ещё не пробовал");
-  spin(suitable, () => show(game.name, "Почему: " + parts.join("; ") + (reason ? ` (учтено: ${reason})` : "") +
-    `. Всего подходящих игр: ${suitable.length}.` + note, suitable.length > 1, game));
+  spin(suitable, game, () => show(game.name, "Почему: " + parts.join("; ") + (reason ? ` (учтено: ${reason})` : "") +
+    `. Всего подходящих игр: ${suitable.length}.` + note, game));
+}
+
+// ---------- Панель об игре ----------
+let asked = 0;   // чтобы старый ответ не заменил новый
+
+function add(parent, tag, text, className) {
+  const element = document.createElement(tag);
+  if (text) element.textContent = text;
+  if (className) element.className = className;
+  parent.append(element);
+  return element;
+}
+
+function closeDetails() {
+  asked++;
+  $("details").hidden = true;
+  $("detailsBody").replaceChildren();   // заодно останавливает видео
+}
+
+async function play(video, url) {
+  video.hidden = false;
+  if (video.canPlayType("application/vnd.apple.mpegurl")) {
+    video.src = url;
+  } else {
+    if (!window.Hls) await new Promise((ok, fail) => {
+      const script = add(document.head, "script");
+      script.onload = ok;
+      script.onerror = fail;
+      script.src = "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js";
+    });
+    if (video.hls) video.hls.destroy();
+    video.hls = new Hls();
+    video.hls.loadSource(url);
+    video.hls.attachMedia(video);
+  }
+  video.play().catch(() => {});
+}
+
+async function openDetails(game) {
+  closeDetails();
+  const number = asked;
+  const body = $("detailsBody");
+  $("details").hidden = false;
+  add(body, "h2", game.name);
+  const status = add(body, "p", "Загружаю…", "soft");
+  let data;
+  try {
+    const answer = await fetch("/api/game?id=" + game.appid);
+    data = await answer.json();
+    if (!answer.ok) throw new Error(data.error);
+  } catch (e) {
+    status.textContent = "Не получилось загрузить подробности.";
+    return;
+  }
+  if (number !== asked) return;
+  status.remove();
+
+  if (data.price) {
+    const sale = data.price.discount ? ` (скидка ${data.price.discount}%, обычно ${data.price.full})` : "";
+    add(body, "p", data.price.now + sale, "price");
+  } else {
+    add(body, "p", data.free ? "Бесплатная игра" : "Цена в российском Steam не указана", "soft");
+  }
+  add(body, "p", data.description);
+
+  if (data.videos.length) {
+    add(body, "h2", "Трейлеры");
+    const video = add(body, "video");
+    video.controls = video.playsInline = true;
+    video.hidden = true;
+    const list = add(body, "div", "", "thumbs");
+    data.videos.forEach(v => {
+      const button = add(list, "button");
+      add(button, "img").src = v.image;
+      add(button, "span", "▶ " + v.name);
+      button.onclick = () => play(video, v.url);
+    });
+  }
+  const link = add(add(body, "p"), "a", "Геймплей на YouTube");
+  link.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(game.name + " gameplay");
+  link.target = "_blank";
+  link.rel = "noopener";
+  data.screenshots.forEach(src => add(body, "img").src = src);
+
+  add(body, "h2", "Отзывы из Steam");
+  add(body, "p", data.total
+    ? `Положительных: ${Math.round(100 * data.positive / data.total)}% из ${data.total} отзывов на русском`
+    : "Отзывов на русском пока нет.", "soft");
+  data.reviews.forEach(r =>
+    add(body, "div", `${r.up ? "👍" : "👎"} наиграно ${r.hours} ч.\n${r.text}`, "review"));
 }
 
 // ---------- Загрузка ----------
@@ -306,6 +455,8 @@ function useGames(list, message) {
   games = list;
   shown = [];
   stopSpin();
+  closeDetails();
+  fillReel(list.slice(0, 3));
   $("result").hidden = true;
   $("status").textContent = message;
   autoFill();
@@ -346,12 +497,18 @@ autoFill();
 
 ["moods", "times", "genre"].forEach(id => $(id).addEventListener("change", () => {
   if (id === "genre") genreChosen = true;
-  reason = ""; shown = []; stopSpin();
-  $("result").hidden = true; describe();
+  reason = ""; shown = []; stopSpin(); closeDetails(); $("result").hidden = true; describe();
 }));
 $("demo").onclick = () => useGames(demoGames, "Это пример, а не твоя библиотека.");
-$("pick").onclick = pick;
-$("again").onclick = pick;
+$("lever").onclick = pick;
+$("more").onclick = () => openDetails(current);
+$("close").onclick = closeDetails;
+$("fix").onclick = () => {
+  fixes[current.name] = !forFriends(current);
+  try { localStorage.setItem("friendsFix", JSON.stringify(fixes)); } catch (e) {}
+  $("fix").textContent = fixes[current.name] ? "Это не игра для друзей" : "Это игра для друзей";
+};
+fillReel([null, null, null]);
 $("login").onclick = () => {
   if (location.protocol === "file:" || /claude/.test(location.hostname)) {
     $("status").textContent = "Вход через Steam заработает, когда сайт будет размещён на хостинге.";
