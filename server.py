@@ -96,19 +96,34 @@ def game_info(appid):
 
 
 def load_library(profile):
-    """Все игры игрока: сначала самые наигранные."""
+    """Номер игрока и все его игры: сначала самые наигранные."""
     key = read_key()
     if not key:
         raise ValueError("На сайте не задан ключ Steam (STEAM_KEY).")
+    steam_id = find_steam_id(profile, key)
     owned = get_json("https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/",
-                     {"key": key, "steamid": find_steam_id(profile, key),
+                     {"key": key, "steamid": steam_id,
                       "include_appinfo": 1, "include_played_free_games": 1,
                       "format": "json"})["response"].get("games", [])
     if not owned:
         raise ValueError("Steam не показал игры. Открой в настройках приватности «Доступ к игровой информации».")
     owned.sort(key=lambda g: g.get("playtime_forever", 0), reverse=True)
-    return [{"appid": g["appid"], "name": g["name"], "minutes": g.get("playtime_forever", 0)}
-            for g in owned if not NOT_GAMES.search(g["name"])]
+    # last — когда играл в последний раз; Steam сообщает это не всегда (тогда 0)
+    return steam_id, [{"appid": g["appid"], "name": g["name"],
+                       "minutes": g.get("playtime_forever", 0),
+                       "last": g.get("rtime_last_played", 0)}
+                      for g in owned if not NOT_GAMES.search(g["name"])]
+
+
+def achievements(steam_id, appid):
+    """Сколько достижений получено. None, если Steam этого не показывает."""
+    try:
+        data = get_json("https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/",
+                        {"key": read_key(), "steamid": steam_id, "appid": appid})
+        done = [a.get("achieved", 0) for a in data["playerstats"]["achievements"]]
+    except Exception:
+        return None
+    return {"done": sum(done), "total": len(done)} if done else None
 
 
 details_cache = {}   # номер игры -> (когда узнали, подробности)
@@ -215,6 +230,13 @@ class Handler(BaseHTTPRequestHandler):
                 print("Ошибка:", type(error).__name__)
                 code, body = 502, {"error": "Steam не отвечает. Попробуй чуть позже."}
             return self.send(code, json.dumps(body).encode(), "application/json")
+        if url.path == "/api/achievements":
+            query = urllib.parse.parse_qs(url.query)
+            steam_id, appid = query.get("steamid", [""])[0], query.get("id", [""])[0]
+            found = None
+            if re.fullmatch(r"\d{17}", steam_id) and re.fullmatch(r"\d{1,9}", appid):
+                found = achievements(steam_id, appid)
+            return self.send(200, json.dumps({"achievements": found}).encode(), "application/json")
         if url.path == "/api/info":
             ids = urllib.parse.parse_qs(url.query).get("ids", [""])[0].split(",")[:5]
             found = {i: game_info(int(i)) for i in ids if re.fullmatch(r"\d{1,9}", i)}
@@ -223,7 +245,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/library":
             profile = urllib.parse.parse_qs(url.query).get("profile", [""])[0]
             try:
-                code, body = 200, {"games": load_library(profile)}
+                steam_id, games = load_library(profile)
+                code, body = 200, {"steamid": steam_id, "games": games}
             except ValueError as error:
                 code, body = 400, {"error": str(error)}
             except Exception as error:

@@ -8,7 +8,7 @@
 <title>Во что поиграть</title>
 <link rel="icon" type="image/png" href="icon.png?v=1">
 <link rel="apple-touch-icon" href="icon.png?v=1">
-<meta name="claude:search" content="Сайт для подбора компьютерной игры из своей библиотеки Steam. Нужно выбрать из пар обложек, к чему сейчас ближе, и дёрнуть рычаг: сайт покажет похожую игру и объяснит, чем она похожа.">
+<meta name="claude:search" content="Сайт подбирает игру из библиотеки Steam по режиму и настроению: выбери, что хочется, и дёрни рычаг.">
 <script>
   try {
     const saved = localStorage.getItem("theme");
@@ -63,8 +63,8 @@
   #lever::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:16px;border-radius:8px;background:#0b0724}
   .stick{position:absolute;left:23px;top:30px;width:8px;height:105px;background:linear-gradient(90deg,#888,#eee,#888);transform-origin:bottom;border-radius:4px}
   .stick::before{content:"";position:absolute;left:-15px;top:-22px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a9a,#d61f3c 65%,#8d0d24)}
-  #lever.pulled .stick{animation:pull .9s cubic-bezier(.45,0,.25,1)}
-  @keyframes pull{45%{transform:scaleY(-.75)}}
+  #lever.pulled .stick{animation:pull 1.1s linear}
+  @keyframes pull{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.7,1)}35%{transform:scaleY(-.75);animation-timing-function:ease-in-out}48%{transform:scaleY(-.75);animation-timing-function:cubic-bezier(.3,0,.3,1)}82%{transform:scaleY(1.08)}100%{transform:none}}
   .hint{text-align:center;margin:10px 0 0}
   #result.done{animation:appear .6s cubic-bezier(.2,.9,.3,1)}
   .actions{display:flex;flex-wrap:wrap;gap:8px}
@@ -91,6 +91,30 @@
   #pair img{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:6px}
   .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
   #theme{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:var(--card);border-color:var(--line);font-size:1.25rem}
+  #cover{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;box-shadow:0 8px 24px #0004}
+  #cover[hidden],#facts[hidden],#history[hidden],#open[hidden],#forget[hidden],#again[hidden]{display:none}
+  #facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  #facts div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+  #facts dt{color:var(--soft);font-size:.8rem}
+  #facts dd{margin:0;font-weight:600}
+  a.button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--accent);border-radius:10px;padding:10px 18px;color:var(--accent);text-decoration:none}
+  a.button:hover{background:var(--card)}
+  #result.done>*{animation:rise .5s ease-out both}
+  #result.done>:nth-child(2){animation-delay:.08s}
+  #result.done>:nth-child(n+3){animation-delay:.16s}
+  #result.done{animation:appear .6s cubic-bezier(.2,.9,.3,1),glow 1.6s ease-out}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+  @keyframes glow{30%{box-shadow:0 0 0 4px #ffd45e,0 0 36px #ffd45e88}}
+  .chips span{transition:background .2s,border-color .2s,color .2s,transform .15s}
+  .chips label:hover span{border-color:var(--accent)}
+  .chips label:active span{transform:scale(.96)}
+  .chips label[hidden]{display:none}
+  #modeNote:empty,#moodNote:empty{display:none}
+  #modeNote,#moodNote{margin:8px 0 0}
+  #past{margin:0 0 12px;padding:0;list-style:none}
+  #past li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+  #past img{width:92px;aspect-ratio:460/215;object-fit:cover;border-radius:6px;flex:none}
+  #past a{color:inherit}
   /* телефон */
   button,select,summary,input,.chips span{touch-action:manipulation}
   #details>#close{position:sticky;top:0;z-index:1;background:var(--card)}
@@ -103,7 +127,8 @@
     #pair{grid-template-columns:1fr}
     #pair button{font-size:1rem}
     #summary b{width:100%}
-    #summary button,.actions>button,#steamForm button{flex:1}
+    #summary button,.actions>button,.actions>a.button,#steamForm button{flex:1 1 140px}
+    #again{flex-basis:100%}
     #demo{width:100%;margin-top:8px}
     .machine{padding:10px;gap:8px}
     #lever{width:64px}
@@ -122,7 +147,7 @@
     <h1>Во что поиграть?</h1>
     <button id="theme"></button>
   </div>
-  <p class="soft">Подключи Steam, выбери, к чему сейчас ближе, и дёрни рычаг.</p>
+  <p class="soft">Подключи Steam, скажи, чего хочется, и дёрни рычаг.</p>
 
   <section id="library">
     <div id="summary" class="actions" hidden>
@@ -141,6 +166,20 @@
     <button id="demo" class="second">Показать на примере</button>
     </div>
     <p id="status" class="soft" aria-live="polite" style="margin:8px 0 0"></p>
+  </section>
+
+  <section id="wish">
+    <h2>Что ищем?</h2>
+    <div class="field">
+      <b>Откуда выбирать</b>
+      <div id="modes" class="chips" role="radiogroup" aria-label="Режим выбора"></div>
+      <p id="modeNote" class="soft"></p>
+    </div>
+    <div class="field">
+      <b>Настроение <span class="soft">— можно несколько или ни одного</span></b>
+      <div id="moods" class="chips"></div>
+      <p id="moodNote" class="soft"></p>
+    </div>
   </section>
 
   <section id="duel" hidden>
@@ -162,7 +201,9 @@
   </section>
 
   <section id="result" aria-live="polite" hidden>
+    <img id="cover" alt="" hidden>
     <h2 id="resultName"></h2>
+    <dl id="facts" hidden></dl>
     <p id="resultWhy"></p>
     <div id="rate" class="actions" style="margin-bottom:8px">
       <button id="good" class="second">👍 Подошло</button>
@@ -170,8 +211,18 @@
     </div>
     <p id="score" class="soft"></p>
     <div class="actions">
-      <button id="more">Подробнее об игре</button>
+      <button id="again">Выбрать ещё раз</button>
+      <a id="open" class="button second" target="_blank" rel="noopener">Открыть в Steam</a>
+      <button id="more" class="second">Подробнее об игре</button>
+      <button id="forget" class="second" hidden>Сбросить историю</button>
     </div>
+  </section>
+
+  <section id="history" hidden>
+    <h2>Уже выпадали</h2>
+    <p id="historyNote" class="soft"></p>
+    <ol id="past"></ol>
+    <button id="reset" class="second">Сбросить историю</button>
   </section>
 </main>
 <aside id="details" aria-label="Об игре" hidden>
@@ -202,7 +253,6 @@ const demoGames = [
 ];
 
 let games = [];
-let shown = [];
 const $ = id => document.getElementById(id);
 
 // ---------- Похожесть игр ----------
@@ -296,6 +346,9 @@ function drawDuel() {
 }
 
 function answer(yes, no) {
+  blocked.clear();   // новый выбор в паре — тоже новые настройки
+  saveHistory();
+  drawHistory();
   if (yes) chosen.push(yes);
   rejected.push(...[no].flat());
   round++;
@@ -336,7 +389,182 @@ function rate(value) {
   showScore();
 }
 
-// ---------- Подбор ----------
+// ---------- Настроение: по меткам, которые игроки поставили игре ----------
+const MOODS = [
+  { id: "relax", label: "😌 Расслабиться", short: "расслабиться",
+    tags: ["Relaxing", "Casual", "Cozy", "Farming Sim", "Life Sim", "Wholesome", "Walking Simulator", "City Builder"],
+    not: ["Competitive", "Horror", "Souls-like", "Difficult"], genres: ["Casual"] },
+  { id: "story", label: "📖 Интересный сюжет", short: "интересный сюжет",
+    tags: ["Story Rich", "Narrative", "Choices Matter", "Visual Novel", "Interactive Fiction"], genres: [] },
+  { id: "action", label: "💥 Экшен и динамика", short: "экшен",
+    tags: ["Action", "FPS", "Shooter", "Third-Person Shooter", "Hack and Slash", "Fast-Paced", "Racing", "Beat 'em up", "Battle Royale"],
+    genres: ["Action", "Racing"] },
+  { id: "world", label: "🗺️ Открытый мир", short: "открытый мир",
+    tags: ["Open World", "Open World Survival Craft", "Exploration"], genres: [] },
+  { id: "hard", label: "🔥 Испытания", short: "испытания",
+    tags: ["Difficult", "Souls-like", "Precision Platformer", "Roguelike", "Competitive", "Bullet Hell", "Survival"], genres: [] },
+  { id: "short", label: "⏱️ Мало времени", short: "мало времени",
+    tags: ["Short", "Arcade", "Casual", "Racing", "Roguelite", "Rogue-lite", "Card Game", "Puzzle", "Fighting", "Arena Shooter"],
+    genres: ["Casual"] }
+];
+
+// Какие метки игры отвечают настроению (пусто — не подходит)
+function moodTags(game, mood) {
+  const tags = game.tags || {};
+  const top = Math.max(1, ...Object.values(tags));
+  const strong = tag => (tags[tag] || 0) / top >= 0.25;
+  if ((mood.not || []).some(strong)) return [];
+  if (Object.keys(tags).length) return mood.tags.filter(strong);
+  return (game.genres || []).filter(g => mood.genres.includes(g));
+}
+
+// ---------- Режимы ----------
+const DAY = 24 * 60 * 60;
+const now = () => Date.now() / 1000;
+const hasDate = g => g.last > 946684800;   // 0 и мусор из 1970 года не считаем
+const MODES = [
+  { id: "any", label: "🎲 Любая игра", note: "" },
+  { id: "old", label: "🕰️ Давно не играл", note: "Не запускал больше полугода.",
+    has: () => games.some(hasDate), fits: g => hasDate(g) && now() - g.last > 180 * DAY },
+  { id: "new", label: "✨ Ни разу не запускал", note: "По данным Steam, наиграно 0 минут.",
+    fits: g => g.minutes === 0 },
+  { id: "unfinished", label: "⏸️ Начал и бросил",
+    note: "Steam не знает, пройдена ли игра. Берём те, где наиграно от 30 минут до 20 часов без перерыва на последние 2 недели, и пропускаем с полным набором достижений.",
+    fits: g => g.minutes >= 30 && g.minutes <= 20 * 60 && !(hasDate(g) && now() - g.last < 14 * DAY) },
+  { id: "surprise", label: "🎁 Неожиданный выбор", note: "Меньше всего похоже на то, во что ты обычно играешь.",
+    has: () => games.some(g => g.minutes > 0), fits: null }
+];
+let mode = "any";
+let wished = [];   // выбранные настроения
+
+// Треть игр, самых непохожих на то, где больше всего часов
+function unusual(list) {
+  const taste = {};
+  games.filter(g => g.minutes > 0).forEach(g => Object.entries(vector(g))
+    .forEach(([t, v]) => taste[t] = (taste[t] || 0) + v * Math.log(1 + g.minutes)));
+  const size = v => Math.sqrt(Object.values(v).reduce((s, n) => s + n * n, 0));
+  const close = g => {
+    const v = vector(g);
+    return Object.keys(v).reduce((s, t) => s + v[t] * (taste[t] || 0), 0) / (size(v) * size(taste) || 1);
+  };
+  const described = list.filter(g => Object.keys(features(g)).length);
+  if (!Object.keys(taste).length) return [];
+  return described.sort((a, b) => close(a) - close(b)).slice(0, Math.ceil(described.length / 3));
+}
+
+function byMode() {
+  const current = MODES.find(m => m.id === mode);
+  if (mode === "surprise") return unusual(games);
+  return current.fits ? games.filter(current.fits) : games;
+}
+
+// Сначала режим, потом настроение: берём игры с наибольшим числом совпадений
+function candidates() {
+  let list = byMode();
+  if (!wished.length) return list;
+  const hits = g => wished.filter(m => moodTags(g, m).length).length;
+  const best = Math.max(0, ...list.map(hits));
+  return best ? list.filter(g => hits(g) === best) : [];
+}
+
+function drawChoices() {
+  MODES.forEach(m => {
+    const input = $("mode-" + m.id);
+    input.parentElement.hidden = m.has ? !m.has() : false;
+    if (m.id === mode && input.parentElement.hidden) mode = "any";
+  });
+  $("mode-" + mode).checked = true;
+  $("modeNote").textContent = MODES.find(m => m.id === mode).note;
+  const studied = games.filter(g => g.tags).length;
+  let note = "";
+  if (wished.length && studied < games.length) note = `Пока изучено игр: ${studied} из ${games.length}. `;
+  if (wished.length && games.length) {
+    const count = candidates().length;
+    note += count ? `Подходящих: ${count}.` : "Подходящих пока нет.";
+  }
+  $("moodNote").textContent = note;
+}
+
+function makeChoice(box, type, id, value, label, change) {
+  const wrap = add(box, "label");
+  const input = add(wrap, "input");
+  input.type = type;
+  input.name = box.id;
+  input.id = id;
+  input.value = value;
+  add(wrap, "span", label);
+  input.onchange = change;
+}
+
+// Настройки изменились — прежние выпадения снова разрешены
+function settingsChanged() {
+  blocked.clear();
+  saveHistory();
+  resetResult();
+  drawChoices();
+}
+
+function setUpChoices() {
+  MODES.forEach(m => makeChoice($("modes"), "radio", "mode-" + m.id, m.id, m.label,
+    () => { mode = m.id; settingsChanged(); }));
+  MOODS.forEach(m => makeChoice($("moods"), "checkbox", "mood-" + m.id, m.id, m.label, () => {
+    wished = MOODS.filter(x => $("mood-" + x.id).checked);
+    settingsChanged();
+  }));
+}
+
+// ---------- История выпадений ----------
+let past = [];              // что выпадало, новое сверху
+let blocked = new Set();    // что пока не должно выпадать снова
+let historyKey = "history";
+const idOf = game => String(game.appid || game.name);
+
+function openHistory(key) {
+  historyKey = "history:" + key;
+  past = []; blocked = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(historyKey));
+    if (saved) { past = saved.past; blocked = new Set(saved.blocked); }
+  } catch (e) {}
+  drawHistory();
+}
+function saveHistory() {
+  try { localStorage.setItem(historyKey, JSON.stringify({ past, blocked: [...blocked] })); } catch (e) {}
+}
+function addToHistory(game) {
+  blocked.add(idOf(game));
+  past = [{ appid: game.appid, name: game.name, image: game.image },
+          ...past.filter(p => idOf(p) !== idOf(game))].slice(0, 20);
+  saveHistory();
+  drawHistory();
+}
+function drawHistory() {
+  $("history").hidden = !past.length;
+  $("historyNote").textContent = `Повторно не выпадут: ${blocked.size}. Смена режима или настроения снимает запрет.`;
+  $("past").replaceChildren(...past.map(game => {
+    const item = document.createElement("li");
+    if (game.image) {
+      const image = add(item, "img");
+      image.alt = "";
+      image.src = game.image;
+      image.onerror = () => image.remove();
+    }
+    if (game.appid) {
+      const link = add(item, "a", game.name);
+      link.href = "https://store.steampowered.com/app/" + game.appid;
+      link.target = "_blank";
+      link.rel = "noopener";
+    } else add(item, "span", game.name);
+    return item;
+  }));
+}
+function forgetHistory() {
+  past = []; blocked.clear();
+  saveHistory();
+  drawHistory();
+  resetResult();
+}
+
 function weight(game) {
   let points = game.minutes === 0 ? 1.5 : 1;              // ещё не пробовал — чуть чаще
   if (ratings[game.name] === 1) points *= 1.5;            // понравилась
@@ -355,20 +583,14 @@ function match(game) {
   return { game, like, score: (best + average(chosen)) / 2 - 0.3 * average(rejected) };
 }
 
-// Только самые похожие: не слабее 70% от лучшего совпадения, не больше восьми
-function similarGames() {
-  const list = games.filter(g => !chosen.includes(g)).map(match)
-    .filter(m => m.like && m.score > 0).sort((a, b) => b.score - a.score);
-  return list.filter(m => m.score >= list[0].score * 0.7).slice(0, 8).map(m => m.game);
-}
-
-function randomByWeight(list, wish) {
-  let number = Math.random() * list.reduce((sum, g) => sum + weight(g, wish), 0);
-  return list.find(g => (number -= weight(g, wish)) < 0) || list[0];
+function randomByWeight(list) {
+  let number = Math.random() * list.reduce((sum, g) => sum + weight(g), 0);
+  return list.find(g => (number -= weight(g)) < 0) || list[0];
 }
 
 let current = null;   // выпавшая игра
 let spinning = null;  // идущая прокрутка
+let turn = 0;
 
 function tile(game) {
   const box = document.createElement("div");
@@ -389,13 +611,43 @@ function fillReel(list) {
 }
 
 function stopSpin() {
+  turn++;   // незаконченный подбор отменяется
   if (spinning) { spinning.onfinish = null; spinning.cancel(); spinning = null; }
   $("result").classList.remove("done");
   $("lever").disabled = false;
 }
 
-function show(title, text, game) {
+function fact(name, value) {
+  const box = add($("facts"), "div");
+  add(box, "dt", name);
+  add(box, "dd", value);
+}
+const playtime = minutes => !minutes ? "0 мин"
+  : minutes < 60 ? `${minutes} мин` : `${Math.floor(minutes / 60)} ч ${minutes % 60} мин`;
+
+function drawCard(game, extra) {
+  $("cover").hidden = !(game && game.image);
+  if (game && game.image) {
+    $("cover").onerror = () => $("cover").hidden = true;
+    $("cover").src = game.image;
+  }
+  $("facts").replaceChildren();
+  $("facts").hidden = !game;
+  if (game) {
+    fact("Наиграно", playtime(game.minutes));
+    if (hasDate(game)) fact("Последний запуск", new Date(game.last * 1000)
+      .toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }));
+    if (extra) fact("Достижения", `${extra.done} из ${extra.total}`);
+  }
+  $("open").hidden = !(game && game.appid);
+  if (game && game.appid) $("open").href = "https://store.steampowered.com/app/" + game.appid;
+}
+
+function show(title, text, game, extra) {
   current = game || null;
+  drawCard(game, extra);
+  $("forget").hidden = !(!game && blocked.size);
+  $("again").hidden = !game;
   rated = 0;
   $("rate").hidden = !game;
   showScore();
@@ -431,39 +683,88 @@ function spin(list, winner, finish) {
 }
 
 function resetResult() {
-  shown = [];
   stopSpin();
   closeDetails();
   $("result").hidden = true;
 }
 
-function pick() {
+async function getAchievements(game) {
+  if (!steamId || !game.appid || !game.minutes) return null;
+  try {
+    const answer = await fetch(`/api/achievements?steamid=${steamId}&id=${game.appid}`,
+                               { signal: AbortSignal.timeout(8000) });
+    return (await answer.json()).achievements;
+  } catch (e) { return null; }
+}
+
+function explain(game) {
+  const why = [];
+  if (mode === "old") why.push("Ты не запускал её больше полугода.");
+  if (mode === "new") why.push("Она есть в библиотеке, но ты её ни разу не запускал.");
+  if (mode === "unfinished") why.push("Ты начал её и отложил.");
+  if (mode === "surprise") why.push("Она не похожа на то, во что ты обычно играешь.");
+  const hit = wished.filter(m => moodTags(game, m).length);
+  if (hit.length) why.push("Под настроение " + hit
+    .map(m => `«${m.short}» (${moodTags(game, m).slice(0, 2).join(", ")})`).join(", ") + ".");
+  if (hit.length && hit.length < wished.length) why.push("Игр, подходящих сразу под всё выбранное, здесь нет.");
+  if (chosen.length) {
+    const like = match(game).like;
+    if (like) why.push(`Похожа на «${like.name}»: ${shared(game, like).join(", ")}.`);
+  }
+  return why.join(" ") || "Случайный выбор из всей библиотеки.";
+}
+
+async function pick() {
   if (!games.length) {
     show("Сначала загрузи игры", "Подключи Steam или нажми «Показать на примере».");
     return;
   }
   countRarity();
-  const suitable = chosen.length ? similarGames() : games;
+  let suitable = candidates();
   if (!suitable.length) {
-    show("Похожих не нашлось", "Нажми «Начать заново» и выбери другие игры.");
+    const studying = games.some(g => !g.tags) && (wished.length || mode === "surprise");
+    show("Подходящих не нашлось", studying
+      ? "Игры ещё изучаются. Подожди немного или сними часть настроений."
+      : "Выбери другой режим или сними часть настроений.");
     return;
   }
-  let left = suitable.filter(g => !shown.includes(g));
-  if (!left.length) {
-    const last = shown[shown.length - 1];
-    shown = [];
-    left = suitable.length > 1 ? suitable.filter(g => g !== last) : suitable;
-  }
-  const game = randomByWeight(left, {});
-  shown.push(game);
-
-  let why = "Случайная игра из библиотеки: ты пока ничего не выбрал в парах.";
+  // выбор в парах сужает список до похожих, если среди подходящих такие есть
   if (chosen.length) {
-    const like = match(game).like;
-    why = `Похожа на «${like.name}». Общее: ${shared(game, like).join(", ")}.`;
+    const like = suitable.filter(g => !chosen.includes(g)).map(match)
+      .filter(m => m.like && m.score > 0).sort((a, b) => b.score - a.score);
+    if (like.length) suitable = like.filter(m => m.score >= like[0].score * 0.7).slice(0, 8).map(m => m.game);
   }
-  why += game.minutes ? ` Наиграно ${Math.round(game.minutes / 60)} ч.` : " Ты её ещё не пробовал.";
-  spin(games, game, () => show(game.name, why, game));
+  let left = suitable.filter(g => !blocked.has(idOf(g)));
+  if (!left.length) {
+    show("Все подходящие уже выпадали", "Сбрось историю или поменяй режим и настроение.");
+    return;
+  }
+
+  stopSpin();
+  closeDetails();
+  $("result").hidden = true;
+  $("lever").disabled = true;
+  const number = turn;
+  let game = randomByWeight(left), extra = null;
+  if (mode === "unfinished") {
+    // пройденные на все достижения пропускаем
+    for (let tries = 0; tries < 4; tries++) {
+      extra = await getAchievements(game);
+      if (number !== turn) return;
+      if (!extra || extra.done < extra.total) break;
+      blocked.add(idOf(game));
+      left = left.filter(g => g !== game);
+      if (!left.length) {
+        $("lever").disabled = false;
+        show("Всё пройдено", "У оставшихся подходящих игр получены все достижения.");
+        return;
+      }
+      game = randomByWeight(left);
+      extra = null;
+    }
+  }
+  const why = explain(game);
+  spin(games, game, () => { addToHistory(game); show(game.name, why, game, extra); });
 }
 
 // ---------- Панель об игре ----------
@@ -574,11 +875,12 @@ async function openDetails(game) {
 
 // ---------- Загрузка ----------
 let profile = "";
+let steamId = "";   // номер игрока, нужен для достижений
 let loading = 0;   // номер текущей загрузки, чтобы отменить прошлую
 const pause = ms => new Promise(done => setTimeout(done, ms));
 
 function remember() {
-  try { localStorage.setItem("library", JSON.stringify({ profile, games })); } catch (e) {}
+  try { localStorage.setItem("library", JSON.stringify({ profile, steamId, games })); } catch (e) {}
 }
 function recall() {
   try { return JSON.parse(localStorage.getItem("library")); } catch (e) { return null; }
@@ -593,10 +895,12 @@ function useGames(list, message) {
   countRarity();
   $("status").textContent = message;
   restartDuel();
+  drawChoices();
   fillReel(list.slice(0, 3));
 }
 
 function useLibrary(list) {
+  openHistory(steamId || profile);
   useGames(list, "");
   $("count").textContent = `Загружено игр: ${list.length}`;
   collapse(true);
@@ -625,6 +929,7 @@ async function loadInfo() {
     batch.filter(g => !g.tags).forEach(g => games.push(...games.splice(games.indexOf(g), 1)));
     countRarity();
     remember();
+    drawChoices();
     if ($("duel").hidden) drawDuel();
   }
   const tagged = games.filter(g => g.tags && Object.keys(g.tags).length).length;
@@ -643,6 +948,7 @@ async function loadFromSteam() {
     try { localStorage.setItem("profile", profile); } catch (e) {}
     // то, что уже изучено, второй раз не запрашиваем
     const old = new Map(((recall() || {}).games || []).map(g => [g.appid, g]));
+    steamId = data.steamid || "";
     const list = data.games.map(g => ({ ...old.get(g.appid), ...g }));
     useLibrary(list);
     remember();
@@ -655,15 +961,20 @@ $("steamForm").onsubmit = event => { event.preventDefault(); loadFromSteam(); };
 // ---------- Запуск ----------
 $("refresh").onclick = () => { $("refresh").disabled = true; loadFromSteam().finally(() => $("refresh").disabled = false); };
 $("change").onclick = () => { collapse(false); $("status").textContent = ""; };
-$("demo").onclick = () => { loading++; useGames(demoGames, "Это пример, а не твоя библиотека."); };
+$("demo").onclick = () => { loading++; steamId = ""; openHistory("demo"); useGames(demoGames, "Это пример, а не твоя библиотека."); };
 $("good").onclick = () => rate(1);
 $("bad").onclick = () => rate(-1);
 $("lever").onclick = pick;
+$("again").onclick = pick;
+$("reset").onclick = forgetHistory;
+$("forget").onclick = forgetHistory;
 $("more").onclick = () => openDetails(current);
 $("close").onclick = closeDetails;
 $("neither").onclick = () => answer(null, offered.slice(-2).map(id => games.find(g => (g.appid || g.name) === id)));
-$("restart").onclick = restartDuel;
+$("restart").onclick = () => { restartDuel(); settingsChanged(); };
 fillReel([null, null, null]);
+setUpChoices();
+drawChoices();
 
 // ---------- Светлая и тёмная тема ----------
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
@@ -697,7 +1008,9 @@ else {
   const library = recall();
   if (library && library.profile === $("profile").value) {
     profile = library.profile;
+    steamId = library.steamId || "";
     useLibrary(library.games);
+    if (!steamId) loadFromSteam();   // запомнено старой версией сайта: обновляем
   } else if ($("profile").value && location.pathname === "/") loadFromSteam();
 }
 if (location.search) history.replaceState(null, "", location.pathname);
