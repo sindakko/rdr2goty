@@ -192,6 +192,9 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/":
             with open(os.path.join(FOLDER, "index.html"), "rb") as f:
                 return self.send(200, f.read(), "text/html")
+        if url.path in ("/icon.png", "/favicon.ico", "/apple-touch-icon.png"):
+            with open(os.path.join(FOLDER, "icon.png"), "rb") as f:
+                return self.send(200, f.read(), "image/png")
         if url.path == "/login":
             return self.redirect(login_address())
         if url.path == "/auth":
