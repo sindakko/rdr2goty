@@ -3,11 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Во что поиграть">
+<meta name="theme-color" content="#5b3df0">
 <title>Во что поиграть</title>
 <meta name="claude:search" content="Сайт для подбора компьютерной игры из своей библиотеки Steam. Нужно выбрать из пар обложек, к чему сейчас ближе, и дёрнуть рычаг: сайт покажет похожую игру и объяснит, чем она похожа.">
+<script>
+  try {
+    const saved = localStorage.getItem("theme");
+    if (saved) document.documentElement.dataset.theme = saved;
+  } catch (e) {}
+</script>
 <style>
   :root{--bg:#f3f1fb;--card:#fff;--text:#1d1933;--soft:#625d7c;--line:#dcd8ee;--accent:#5b3df0;--on:#fff;--hi:#e9e4ff}
-  @media (prefers-color-scheme:dark){:root{--bg:#131022;--card:#1d1933;--text:#f0eefa;--soft:#aaa4c6;--line:#363055;--accent:#9d88ff;--on:#14102a;--hi:#2c2554}}
+  :root{color-scheme:light}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131022;--card:#1d1933;--text:#f0eefa;--soft:#aaa4c6;--line:#363055;--accent:#9d88ff;--on:#14102a;--hi:#2c2554}}
+  :root[data-theme=dark]{color-scheme:dark;--bg:#131022;--card:#1d1933;--text:#f0eefa;--soft:#aaa4c6;--line:#363055;--accent:#9d88ff;--on:#14102a;--hi:#2c2554}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
   main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
@@ -77,12 +87,39 @@
   #pair button{background:var(--hi);color:var(--text);border-color:var(--line);padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:.9rem}
   #pair button:hover{border-color:var(--accent)}
   #pair img{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:6px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  #theme{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:var(--card);border-color:var(--line);font-size:1.25rem}
+  /* телефон */
+  button,select,summary,input,.chips span{touch-action:manipulation}
+  #details>#close{position:sticky;top:0;z-index:1;background:var(--card)}
+  @media (max-width:600px){
+    .layout{padding:0}
+    main{padding:16px 10px calc(32px + env(safe-area-inset-bottom))}
+    h1{font-size:1.6rem}
+    section{padding:14px;margin-top:12px}
+    button{min-height:44px}
+    #pair{grid-template-columns:1fr}
+    #pair button{font-size:1rem}
+    #summary b{width:100%}
+    #summary button,.actions>button,#steamForm button{flex:1}
+    #demo{width:100%;margin-top:8px}
+    .machine{padding:10px;gap:8px}
+    #lever{width:64px}
+    #lever .stick{left:28px}
+    #lever::before{left:24px}
+    .thumbs{grid-template-columns:1fr}
+    #details{width:100%;padding:16px 14px calc(24px + env(safe-area-inset-bottom));border:0}
+    #details>#close{width:100%}
+  }
 </style>
 </head>
 <body>
 <div class="layout">
 <main>
-  <h1>Во что поиграть?</h1>
+  <div class="top">
+    <h1>Во что поиграть?</h1>
+    <button id="theme"></button>
+  </div>
   <p class="soft">Подключи Steam, выбери, к чему сейчас ближе, и дёрни рычаг.</p>
 
   <section id="library">
@@ -366,6 +403,7 @@ function show(title, text, game) {
   $("result").hidden = false;
   void $("result").offsetWidth;
   $("result").classList.add("done");
+  $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 // Крутит барабан и останавливает на выбранной игре в жёлтой рамке
@@ -423,7 +461,7 @@ function pick() {
     why = `Похожа на «${like.name}». Общее: ${shared(game, like).join(", ")}.`;
   }
   why += game.minutes ? ` Наиграно ${Math.round(game.minutes / 60)} ч.` : " Ты её ещё не пробовал.";
-  spin(suitable, game, () => show(game.name, why, game));
+  spin(games, game, () => show(game.name, why, game));
 }
 
 // ---------- Панель об игре ----------
@@ -438,6 +476,7 @@ function add(parent, tag, text, className) {
 }
 
 function closeDetails() {
+  document.body.style.overflow = "";
   asked++;
   $("details").hidden = true;
   $("detailsBody").replaceChildren();   // заодно останавливает видео
@@ -467,6 +506,8 @@ async function openDetails(game) {
   const number = asked;
   const body = $("detailsBody");
   $("details").hidden = false;
+  $("details").scrollTop = 0;
+  if (matchMedia("(max-width:600px)").matches) document.body.style.overflow = "hidden";
   add(body, "h2", game.name);
   const status = add(body, "p", "Загружаю…", "soft");
   const store = add(add(body, "p"), "a", "Открыть страницу в Steam");
@@ -490,11 +531,15 @@ async function openDetails(game) {
   if (number !== asked) return;
   status.textContent = (data.problems || []).join(" ");
 
+  // цена не из российского магазина подписана, чтобы не перепутать
+  const abroad = { kz: "Казахстана", us: "США" }[data.country];
+  if (abroad) add(body, "p", "В российском Steam этой игры нет.", "soft");
   if (data.price) {
     const sale = data.price.discount ? ` (скидка ${data.price.discount}%, обычно ${data.price.full})` : "";
     add(body, "p", data.price.now + sale, "price");
+    if (abroad) add(body, "p", `Это цена в Steam ${abroad}.`, "soft");
   } else if (data.found !== false) {
-    add(body, "p", data.free ? "Бесплатная игра" : "Цена в российском Steam не указана", "soft");
+    add(body, "p", data.free ? "Бесплатная игра" : "Цена не указана", "soft");
   }
   add(body, "p", data.description);
 
@@ -617,6 +662,23 @@ $("close").onclick = closeDetails;
 $("neither").onclick = () => answer(null, offered.slice(-2).map(id => games.find(g => (g.appid || g.name) === id)));
 $("restart").onclick = restartDuel;
 fillReel([null, null, null]);
+
+// ---------- Светлая и тёмная тема ----------
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+const isDark = () => (document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light")) === "dark";
+function drawTheme() {
+  $("theme").textContent = isDark() ? "☀️" : "🌙";
+  $("theme").setAttribute("aria-label", isDark() ? "Включить светлую тему" : "Включить тёмную тему");
+}
+$("theme").onclick = () => {
+  const next = isDark() ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("theme", next); } catch (e) {}
+  drawTheme();
+};
+systemDark.addEventListener("change", drawTheme);
+drawTheme();
+
 $("login").onclick = () => {
   if (location.protocol === "file:" || /claude/.test(location.hostname)) {
     $("status").textContent = "Вход через Steam заработает, когда сайт будет размещён на хостинге.";

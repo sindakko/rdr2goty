@@ -129,13 +129,17 @@ def game_details(appid):
         return saved[1]
     # описание и отзывы запрашиваем отдельно: если одно не пришло, покажем другое
     problems = []
+    # если игры нет в российском магазине, берём страницу из другой страны
+    data, country = None, ""
     try:
-        data = get_json("https://store.steampowered.com/api/appdetails",
-                        {"appids": appid, "l": "russian", "cc": "ru"})[appid].get("data")
+        for country in ("ru", "kz", "us"):
+            data = get_json("https://store.steampowered.com/api/appdetails",
+                            {"appids": appid, "l": "russian", "cc": country})[appid].get("data")
+            if data:
+                break
         if not data:
-            problems.append("В российском Steam нет страницы этой игры.")
+            problems.append("У этой игры больше нет страницы в магазине Steam.")
     except Exception as error:
-        data = None
         problems.append(f"Описание не загрузилось: {reason(error)}.")
     try:
         reviews = get_json(f"https://store.steampowered.com/appreviews/{appid}",
@@ -150,6 +154,7 @@ def game_details(appid):
     result = {
         "problems": problems,
         "found": bool(data),
+        "country": country,
         "description": html.unescape(data.get("short_description", "")),
         "free": data.get("is_free", False),
         "price": price and {"now": price.get("final_formatted", ""),
