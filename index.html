@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-title" content="Во что поиграть">
 <meta name="theme-color" content="#5b3df0">
 <title>Во что поиграть</title>
@@ -10,226 +10,387 @@
 <link rel="apple-touch-icon" href="icon.png?v=1">
 <meta name="claude:search" content="Сайт подбирает игру из библиотеки Steam по режиму и настроению: выбери, что хочется, и дёрни рычаг.">
 <script>
-  try {
-    const saved = localStorage.getItem("theme");
-    if (saved) document.documentElement.dataset.theme = saved;
-  } catch (e) {}
+  // тема и «меньше анимаций» ставятся до первой отрисовки, чтобы экран не мигал
+  (function () {
+    let theme, calm;
+    try { theme = localStorage.getItem("theme"); calm = localStorage.getItem("calm"); } catch (e) {}
+    const root = document.documentElement;
+    root.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    root.classList.toggle("calm", calm ? calm === "1" : matchMedia("(prefers-reduced-motion: reduce)").matches);
+  })();
 </script>
 <style>
-  :root{--bg:#f3f1fb;--card:#fff;--text:#1d1933;--soft:#625d7c;--line:#dcd8ee;--accent:#5b3df0;--on:#fff;--hi:#e9e4ff}
-  :root{color-scheme:light}
-  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#131022;--card:#1d1933;--text:#f0eefa;--soft:#aaa4c6;--line:#363055;--accent:#9d88ff;--on:#14102a;--hi:#2c2554}}
-  :root[data-theme=dark]{color-scheme:dark;--bg:#131022;--card:#1d1933;--text:#f0eefa;--soft:#aaa4c6;--line:#363055;--accent:#9d88ff;--on:#14102a;--hi:#2c2554}
+  :root{color-scheme:light;--bg:#f0f1fb;--surface:#fff;--raise:#f5f4fe;--ink:#1e1752;--soft:#645f85;--line:#dfddf1;--accent:#5b3df0;--on:#fff;--tint:#ebe7ff;--bar:#5b3df0;--gold:#ffc94a;--shadow:0 16px 36px -22px #3a2aa866}
+  :root[data-theme=dark]{color-scheme:dark;--bg:#0f0c1e;--surface:#1a1633;--raise:#231e43;--ink:#f1eefc;--soft:#aca6d0;--line:#332d5c;--accent:#a390ff;--on:#150f30;--tint:#2f2760;--bar:#8b74f5;--shadow:0 16px 36px -22px #000c}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-  main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
-  h1{font-size:2rem;margin:0 0 4px}
-  h2{font-size:1.15rem;margin:0 0 12px}
-  p{margin:0 0 12px}
-  .soft{color:var(--soft);font-size:.9rem}
-  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chips label{cursor:pointer}
-  .chips input{position:absolute;opacity:0}
-  .chips span{display:block;border:1px solid var(--line);border-radius:999px;padding:7px 14px}
-  .chips input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on)}
-  .chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
-  .field{margin-bottom:16px}
-  .field b{display:block;margin-bottom:6px}
-  select,input[type=text],input[type=number]{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
-  button{transition:transform .15s,filter .15s;font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on);padding:10px 18px}
-  button.second{background:transparent;color:var(--accent)}
-  .big{width:100%;font-size:1.1rem;font-weight:600}
-  details{margin-top:14px}
-  summary{cursor:pointer;color:var(--accent)}
-  .add{display:grid;gap:8px;margin-top:10px}
-  #result{background:var(--hi)}
-  #result h2{font-size:1.6rem}
-  #result.done{animation:appear .5s cubic-bezier(.2,1.4,.4,1)}
-  @keyframes appear{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:none}}
-  button:active{transform:scale(.97)}
-  @media (prefers-reduced-motion:reduce){#result.done{animation:none}}
-  button:hover:not(:disabled){filter:brightness(1.12)}
-  .layout{display:flex;justify-content:center;align-items:flex-start;gap:16px;padding:0 8px}
-  .layout main{width:100%;margin:0}
-  .machine{background:linear-gradient(160deg,#3b1f9e,#1a0f4a);border:3px solid #ffd45e;border-radius:22px;padding:14px;display:flex;gap:12px;align-items:stretch;box-shadow:0 10px 30px #0005}
-  .window{position:relative;flex:1;min-width:0;height:270px;overflow:hidden;border-radius:12px;background:#0b0724}
-  .window::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(#0b0724ee,#0b072400 32%,#0b072400 68%,#0b0724ee)}
-  .window::after{content:"";position:absolute;left:4px;right:4px;top:90px;height:90px;z-index:3;pointer-events:none;border:3px solid #ffd45e;border-radius:10px}
-  .tile{position:relative;height:90px;padding:6px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:600;line-height:1.2}
-  .tile img{position:absolute;inset:6px;width:calc(100% - 12px);height:78px;object-fit:contain;background:#0b0724}
-  #lever{position:relative;width:54px;flex:none;background:none;border:0;padding:0;cursor:pointer}
-  #lever:hover:not(:disabled){filter:none}
-  #lever::before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:16px;border-radius:8px;background:#0b0724}
-  .stick{position:absolute;left:23px;top:30px;width:8px;height:105px;background:linear-gradient(90deg,#888,#eee,#888);transform-origin:bottom;border-radius:4px}
-  .stick::before{content:"";position:absolute;left:-15px;top:-22px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a9a,#d61f3c 65%,#8d0d24)}
-  #lever.pulled .stick{animation:pull 1.1s linear}
-  @keyframes pull{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.7,1)}35%{transform:scaleY(-.75);animation-timing-function:ease-in-out}48%{transform:scaleY(-.75);animation-timing-function:cubic-bezier(.3,0,.3,1)}82%{transform:scaleY(1.08)}100%{transform:none}}
-  .hint{text-align:center;margin:10px 0 0}
-  #result.done{animation:appear .6s cubic-bezier(.2,.9,.3,1)}
-  .actions{display:flex;flex-wrap:wrap;gap:8px}
-  #details{width:420px;flex:none;position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:24px;animation:slide .4s ease-out}
-  #details[hidden]{display:none}
-  #rate[hidden]{display:none}
-  @keyframes slide{from{opacity:0;transform:translateX(40px)}}
-  @media (max-width:900px){#details{position:fixed;inset:0 0 0 auto;width:min(100%,440px);max-height:none;margin:0;z-index:10;border-radius:0}}
-  #details img,#details video{width:100%;border-radius:10px;display:block;margin-bottom:8px}
-  .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .thumbs button{padding:0;background:none;border:0;color:inherit;font-size:.8rem;text-align:left}
-  .review{border-top:1px solid var(--line);padding:10px 0;white-space:pre-line;overflow-wrap:anywhere}
-  .price{font-size:1.3rem;font-weight:700}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  #summary{align-items:center}
-  #summary[hidden]{display:none}
-  #summary b{margin-right:auto}
-  #summary button{padding:6px 12px}
-  #rate button[aria-pressed=true]{background:var(--accent);color:var(--on)}
-  #duel[hidden]{display:none}
-  #pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
-  #pair button{background:var(--hi);color:var(--text);border-color:var(--line);padding:8px;display:flex;flex-direction:column;gap:6px;align-items:center;font-size:.9rem}
-  #pair button:hover{border-color:var(--accent)}
-  #pair img{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:6px}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-  #theme{flex:none;width:44px;height:44px;padding:0;border-radius:50%;background:var(--card);border-color:var(--line);font-size:1.25rem}
-  #cover{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;box-shadow:0 8px 24px #0004}
-  #cover[hidden],#facts[hidden],#history[hidden],#open[hidden],#forget[hidden],#again[hidden]{display:none}
-  #facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-  #facts div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 12px}
-  #facts dt{color:var(--soft);font-size:.8rem}
-  #facts dd{margin:0;font-weight:600}
-  a.button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--accent);border-radius:10px;padding:10px 18px;color:var(--accent);text-decoration:none}
-  a.button:hover{background:var(--card)}
-  #result.done>*{animation:rise .5s ease-out both}
-  #result.done>:nth-child(2){animation-delay:.08s}
-  #result.done>:nth-child(n+3){animation-delay:.16s}
-  #result.done{animation:appear .6s cubic-bezier(.2,.9,.3,1),glow 1.6s ease-out}
-  @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-  @keyframes glow{30%{box-shadow:0 0 0 4px #ffd45e,0 0 36px #ffd45e88}}
-  .chips span{transition:background .2s,border-color .2s,color .2s,transform .15s}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next",Avenir,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,p{margin:0}
+  h2{font-size:1.1rem;font-weight:700;letter-spacing:-.01em}
+  h3{font-size:.9rem;font-weight:700}
+  .soft{color:var(--soft);font-size:.87rem}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;min-height:40px;padding:7px 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--on);font-weight:600;touch-action:manipulation;transition:transform .15s,filter .15s,background .2s,border-color .2s,color .2s}
+  button:hover:not(:disabled){filter:brightness(1.1)}
+  button:active:not(:disabled){transform:scale(.96)}
+  button:disabled{cursor:default;opacity:.6}
+  button.second,a.button{background:transparent;color:var(--accent);border-color:var(--line)}
+  button.second:hover:not(:disabled),a.button:hover{border-color:var(--accent);filter:none}
+  a.button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:7px 16px;border:1px solid var(--line);border-radius:12px;font-weight:600;text-decoration:none}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .panel{background:var(--surface);border-radius:20px;padding:16px;box-shadow:var(--shadow)}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* каркас: боковая панель и содержимое */
+  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+  .side{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;display:flex;flex-direction:column;gap:18px;padding:20px 14px;background:var(--surface);border-radius:0 26px 26px 0;box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand img{width:40px;height:40px;border-radius:11px}
+  .brand h1{font-size:1.05rem;line-height:1.15;font-weight:800;letter-spacing:-.02em}
+  #who{display:flex;gap:10px;align-items:center;padding:9px;background:var(--raise);border-radius:16px;min-width:0}
+  #who div{min-width:0;line-height:1.3}
+  #avatar{width:44px;height:44px;border-radius:12px;flex:none}
+  #nick{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  nav{display:grid;gap:4px}
+  nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:var(--soft);text-decoration:none;font-weight:600}
+  nav a:hover{background:var(--raise);color:var(--ink)}
+  nav a[aria-current=page]{background:var(--tint);color:var(--ink)}
+  .prefs{margin-top:auto;display:grid;gap:12px}
+  .switch{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600;font-size:.87rem}
+  .switch input{appearance:none;-webkit-appearance:none;width:38px;height:22px;flex:none;margin:0;position:relative;border-radius:11px;background:var(--line);cursor:pointer;transition:background .2s}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .2s}
+  .switch input:checked{background:var(--accent)}
+  .switch input:checked::after{transform:translateX(16px)}
+  .switch small{display:block;font-weight:400;color:var(--soft)}
+  main{min-width:0;width:100%;max-width:1160px;margin:0 auto;padding:20px 22px 48px}
+  #viewPlay,#viewStats{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+
+  /* библиотека */
+  #library{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px}
+  #summary{display:contents}
+  #status{flex:1;min-width:190px}
+  #refresh,#change{order:2}
+  #connect{order:3;width:100%;max-width:560px;display:grid;gap:10px}
+  #steamForm{display:flex;flex-wrap:wrap;gap:8px}
+  #profile{flex:1;min-width:190px;min-height:40px;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+
+  .board{display:grid;grid-template-columns:326px minmax(0,1fr);gap:16px;align-items:start}
+  .col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+
+  /* настройки */
+  #wish h3{margin:14px 0 8px}
+  #wish h3 span{font-weight:400;color:var(--soft)}
+  .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .chips label{position:relative;cursor:pointer}
+  .chips input{position:absolute;opacity:0;pointer-events:none}
+  .chips span{display:flex;align-items:center;height:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--raise);border:1px solid transparent;font-size:.83rem;font-weight:600;line-height:1.2;touch-action:manipulation;transition:background .2s,border-color .2s,color .2s,transform .15s}
   .chips label:hover span{border-color:var(--accent)}
   .chips label:active span{transform:scale(.96)}
-  .chips label[hidden]{display:none}
+  .chips input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on)}
+  .chips input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+  #modeNote,#moodNote{margin-top:8px}
   #modeNote:empty,#moodNote:empty{display:none}
-  #modeNote,#moodNote{margin:8px 0 0}
-  #past{margin:0 0 12px;padding:0;list-style:none}
-  #past li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
-  #past img{width:92px;aspect-ratio:460/215;object-fit:cover;border-radius:6px;flex:none}
-  #past a{color:inherit}
-  /* телефон */
-  button,select,summary,input,.chips span{touch-action:manipulation}
-  #details>#close{position:sticky;top:0;z-index:1;background:var(--card)}
-  @media (max-width:600px){
-    .layout{padding:0}
-    main{padding:16px 10px calc(32px + env(safe-area-inset-bottom))}
-    h1{font-size:1.6rem}
-    section{padding:14px;margin-top:12px}
-    button{min-height:44px}
-    #pair{grid-template-columns:1fr}
-    #pair button{font-size:1rem}
-    #summary b{width:100%}
-    #summary button,.actions>button,.actions>a.button,#steamForm button{flex:1 1 140px}
-    #again{flex-basis:100%}
-    #demo{width:100%;margin-top:8px}
-    .machine{padding:10px;gap:8px}
-    #lever{width:64px}
-    #lever .stick{left:28px}
-    #lever::before{left:24px}
-    .thumbs{grid-template-columns:1fr}
-    #details{width:100%;padding:16px 14px calc(24px + env(safe-area-inset-bottom));border:0}
-    #details>#close{width:100%}
+  #smartRow{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  #pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  #pair:empty{display:none}
+  #pair button{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px;background:var(--raise);color:var(--ink);border-color:transparent;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}
+  #pair button:hover:not(:disabled){border-color:var(--accent);filter:none;transform:translateY(-2px)}
+  #pair img{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:8px}
+
+  /* игровой автомат */
+  .stage{--tile:104px;--arm:108px;--pivot:calc(var(--tile) * 1.5 - 10px);padding:13px 16px 10px;border-radius:28px;border:3px solid var(--gold);color:#fff;background:radial-gradient(120% 90% at 50% 0,#4a2fc4,#24146e 62%,#170e4a);box-shadow:0 30px 60px -34px #3b22a6}
+  .lamps{display:flex;justify-content:space-between;padding:0 6px 11px}
+  .lamps i{width:9px;height:9px;border-radius:50%;background:var(--gold);opacity:.4}
+  .rolling .lamps i{animation:lamp .5s steps(1) infinite}
+  .rolling .lamps i:nth-child(even){animation-delay:.25s}
+  @keyframes lamp{50%{opacity:1;box-shadow:0 0 10px var(--gold)}}
+  .machine{display:flex;gap:14px}
+  .window{position:relative;flex:1;min-width:0;height:calc(var(--tile) * 3);overflow:hidden;border-radius:16px;background:#0b0724;container-type:inline-size}
+  .window::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(#0b0724ee,#0b072400 32%,#0b072400 68%,#0b0724ee)}
+  .window::after{content:"";position:absolute;left:4px;right:4px;top:var(--tile);height:var(--tile);z-index:3;pointer-events:none;border:3px solid var(--gold);border-radius:12px}
+  .tile{height:var(--tile);padding:9px 14px;display:flex;align-items:center;justify-content:center;gap:16px}
+  .art{position:relative;display:grid;place-items:center;flex:none;aspect-ratio:460/215;overflow:hidden;padding:3px;border-radius:10px;background:#2a1b73;color:#fff;text-align:center;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+  .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .tile .art{height:100%;font-size:.8rem}
+  .tile .name{flex:1;min-width:0;font-size:1.02rem;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  @container (max-width:430px){.tile .name{display:none}}
+  #lever{position:relative;flex:none;width:66px;height:calc(var(--tile) * 3);min-height:0;padding:0;background:none;border:0;border-radius:14px}
+  #lever:hover:not(:disabled){filter:none}
+  #lever:active:not(:disabled){transform:none}
+  #lever:disabled{opacity:1}
+  #lever span{position:absolute;display:block}
+  .slot{left:25px;top:18px;bottom:40px;width:16px;border-radius:9px;background:#0b0724;box-shadow:inset 0 0 0 2px #ffffff1f}
+  .stick{left:29px;top:calc(var(--pivot) - var(--arm));width:8px;height:var(--arm);border-radius:4px;background:linear-gradient(90deg,#8a8aa0,#fff,#8a8aa0);transform-origin:bottom}
+  .hub{left:19px;top:calc(var(--pivot) - 14px);width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a5a5bd 50%,#4b4b68)}
+  .ball{left:11px;top:calc(var(--pivot) - var(--arm) - 22px);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffd6d6,#ff5468 26%,#d21f3c 62%,#82081f);box-shadow:0 6px 14px #0008;transition:scale .2s,box-shadow .2s}
+  #lever:hover:not(:disabled) .ball{scale:1.1;box-shadow:0 0 0 6px #ffc94a40,0 6px 14px #0008}
+  .pull-label{left:0;right:0;bottom:6px;text-align:center;font-size:.85rem;font-weight:700;color:var(--gold)}
+  #lever.pulled .stick{animation:pull 1.1s linear}
+  #lever.pulled .ball{animation:ball 1.1s linear,near 1.1s ease-in-out}
+  @keyframes pull{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.7,1)}35%{transform:scaleY(-.75);animation-timing-function:ease-in-out}48%{transform:scaleY(-.75);animation-timing-function:cubic-bezier(.3,0,.3,1)}82%{transform:scaleY(1.08)}100%{transform:none}}
+  @keyframes ball{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.7,1)}35%{transform:translateY(calc(var(--arm) * 1.75));animation-timing-function:ease-in-out}48%{transform:translateY(calc(var(--arm) * 1.75));animation-timing-function:cubic-bezier(.3,0,.3,1)}82%{transform:translateY(calc(var(--arm) * -.08))}100%{transform:none}}
+  @keyframes near{17%{scale:1.22}35%{scale:1}}
+  #hint{margin-top:8px;text-align:center;font-size:.87rem;color:#ddd6ff}
+
+  /* карточка победителя */
+  #result{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;scroll-margin:12px;transition:opacity .25s,filter .25s}
+  #result.busy{opacity:.35;filter:saturate(.3)}
+  #result.wide,#result.plain{grid-template-columns:minmax(0,1fr)}
+  #poster{align-self:start}
+  #cover{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;background:var(--raise);box-shadow:0 18px 30px -16px #000a;transition:transform .3s}
+  #cover:hover{transform:translateY(-4px) scale(1.015)}
+  #result.wide #cover{aspect-ratio:460/215;max-width:460px}
+  .info{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0}
+  #resultName{font-size:1.6rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+  #genres{display:flex;flex-wrap:wrap;gap:6px}
+  #genres:empty{display:none}
+  #genres span{padding:3px 10px;border-radius:999px;background:var(--tint);font-size:.8rem;font-weight:600}
+  #facts{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+  #facts div{background:var(--raise);border-radius:12px;padding:6px 12px}
+  #facts dt{color:var(--soft);font-size:.76rem}
+  #facts dd{margin:0;font-weight:700}
+  #facts small{font-weight:400;color:var(--soft)}
+  #whyBox h3{margin-bottom:2px}
+  #resultWhy{margin:0;padding-left:18px}
+  #result.plain #whyBox h3{display:none}
+  #result.plain #resultWhy{list-style:none;padding:0}
+  #rate button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+  #score:empty{display:none}
+  #result.done{animation:glow 1.6s ease-out}
+  #result.done #cover{animation:win .7s cubic-bezier(.2,1.2,.4,1)}
+  #result.done .info{animation:rise .5s ease-out both}
+  #result.shake{animation:shake .4s}
+  @keyframes win{from{opacity:0;transform:scale(.86) rotate(-3deg)}}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}}
+  @keyframes glow{25%{box-shadow:0 0 0 4px var(--gold),0 0 40px #ffc94a77}}
+  @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(6px)}}
+  .burst{position:fixed;z-index:50;pointer-events:none;font-size:18px;color:var(--soft)}
+
+  /* история */
+  #history{scroll-margin:12px}
+  .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+  .rows{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
+  .rows:empty{display:none}
+  .row{display:flex;align-items:center;gap:10px;min-width:0;padding:6px;border-radius:14px;background:var(--raise);transition:transform .2s}
+  .row:hover{transform:translateY(-2px)}
+  .row .art{height:40px;border-radius:8px;font-size:0}
+  .row .text{flex:1;min-width:0;line-height:1.3}
+  .row b,.row a{display:block;color:inherit;font-weight:700;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row a:hover{text-decoration:underline}
+  .row small{display:block;color:var(--soft)}
+  button.icon{flex:none;display:grid;place-items:center;width:34px;min-height:34px;padding:0;border-radius:10px;background:transparent;color:var(--soft);border-color:transparent}
+  button.icon:hover:not(:disabled){color:var(--accent);border-color:var(--accent);filter:none}
+  #showAll{margin-top:10px}
+
+  /* статистика */
+  .pagehead{font-size:1.6rem;font-weight:800}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+  .stat b{display:block;font-size:1.9rem;font-weight:700;line-height:1.15}
+  .stat span{color:var(--soft);font-size:.85rem}
+  .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+  .charts .panel>p{margin-top:8px}
+  .bars{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px}
+  .bars li{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr) auto;gap:10px;align-items:center;padding:3px 6px;border-radius:8px}
+  .bars li:hover,.bars li:focus-visible{background:var(--raise)}
+  .bars .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}
+  .bars .track{height:14px;border-left:1px solid var(--line)}
+  .bars .fill{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0;transform-origin:left;animation:grow .6s ease-out}
+  .bars .value{min-width:48px;text-align:right;font-size:.82rem;font-weight:700;font-variant-numeric:tabular-nums}
+  @keyframes grow{from{transform:scaleX(0)}}
+  .columns{display:flex;align-items:flex-end;gap:2px;height:130px;margin-top:14px;border-bottom:1px solid var(--line)}
+  .columns div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.75rem;font-weight:700}
+  .columns i{display:block;width:100%;max-width:22px;background:var(--bar);border-radius:4px 4px 0 0}
+  .axis{display:flex;justify-content:space-between;margin-top:4px;color:var(--soft);font-size:.78rem}
+  #tip{position:fixed;z-index:60;pointer-events:none;max-width:240px;padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--surface);font-size:.8rem}
+
+  /* панель об игре */
+  #shade{position:fixed;inset:0;z-index:20;background:#0b0724aa;animation:fade .25s}
+  #details{position:fixed;inset:0 0 0 auto;z-index:21;width:min(100%,460px);overflow:auto;overscroll-behavior:contain;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:var(--surface);box-shadow:-20px 0 50px -20px #0008;animation:slide .35s ease-out}
+  #close{position:sticky;top:0;z-index:1;width:100%}
+  #details>#close{background:var(--surface)}
+  #detailsBody{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px}
+  #details img,#details video{width:100%;display:block;border-radius:10px}
+  #details a{color:var(--accent)}
+  .thumbs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .thumbs button{padding:0;background:none;border:0;color:inherit;font-size:.8rem;font-weight:400;text-align:left}
+  .review{border-top:1px solid var(--line);padding-top:10px;white-space:pre-line;overflow-wrap:anywhere}
+  .price{font-size:1.3rem;font-weight:800}
+  @keyframes slide{from{opacity:0;transform:translateX(40px)}}
+  @keyframes fade{from{opacity:0}}
+
+  /* узкие экраны */
+  @media (max-width:1180px){
+    .board{grid-template-columns:286px minmax(0,1fr)}
+    #result{grid-template-columns:160px minmax(0,1fr)}
   }
+  @media (max-width:980px){
+    .app{display:block}
+    .side{position:static;height:auto;overflow:visible;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;border-radius:0 0 22px 22px}
+    .brand{margin-right:auto}
+    #who{order:1;padding:4px 10px 4px 4px;max-width:200px}
+    #avatar{width:34px;height:34px}
+    #whoNote{display:none}
+    .prefs{display:contents}
+    #theme{order:2;width:44px;min-height:44px;padding:0}
+    #theme .themeText{display:none}
+    nav{order:3;width:100%;display:flex}
+    nav a{flex:1;justify-content:center;gap:6px;padding:9px 6px}
+    .side .switch{order:4;width:100%;justify-content:flex-end;font-weight:400;color:var(--soft)}
+    .board{grid-template-columns:minmax(0,1fr)}
+    .settings{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+    #result{grid-template-columns:200px minmax(0,1fr)}
+  }
+  @media (max-width:640px){
+    main{padding:12px 10px calc(32px + env(safe-area-inset-bottom))}
+    .brand img{width:34px;height:34px}
+    #who{max-width:none;padding:0;background:none}
+    #who div{display:none}
+    #who:not(:has(img:not([hidden]))) div{display:block}
+    .panel{padding:14px}
+    button,a.button{min-height:44px}
+    button.icon{width:40px;min-height:40px}
+    #summary{display:contents}
+    #count,#status{width:100%;flex:none}
+    #refresh,#change,#steamForm button{flex:1}
+    #demo{width:100%}
+    .stage{--tile:88px;--arm:88px;padding:11px 10px 8px;border-radius:22px}
+    .machine{gap:8px}
+    .tile{padding:7px 8px}
+    #result,#result.wide,#result.plain{grid-template-columns:minmax(0,1fr)}
+    #cover,#result.wide #cover{aspect-ratio:460/215;max-width:none}
+    #resultName{font-size:1.4rem}
+    .actions>button,.actions>a.button{flex:1 1 130px}
+    #again{flex-basis:100%}
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .thumbs{grid-template-columns:1fr}
+    #details{width:100%}
+  }
+  @media (max-width:360px){
+    nav svg.i{display:none}
+    nav a{padding:9px 4px;font-size:.85rem}
+  }
+  .calm{scroll-behavior:auto}
+  .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
-<div class="layout">
-<main>
-  <div class="top">
-    <h1>Во что поиграть?</h1>
-    <button id="theme"></button>
+<div class="app">
+<header class="side">
+  <div class="brand"><img src="icon.png?v=1" alt=""><h1>Во что поиграть?</h1></div>
+  <div id="who" hidden><img id="avatar" alt="" hidden><div><b id="nick"></b><span id="whoNote" class="soft"></span></div></div>
+  <nav aria-label="Разделы">
+    <a href="#play"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Главная</a>
+    <a href="#stats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Статистика</a>
+    <a href="#history"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</a>
+  </nav>
+  <div class="prefs">
+    <button id="theme" class="second"></button>
+    <label class="switch"><input type="checkbox" id="calm"><span>Меньше анимаций</span></label>
   </div>
-  <p class="soft">Подключи Steam, скажи, чего хочется, и дёрни рычаг.</p>
+</header>
 
-  <section id="library">
-    <div id="summary" class="actions" hidden>
-      <b id="count"></b>
-      <button id="refresh" class="second">Обновить</button>
-      <button id="change" class="second">Другой профиль</button>
-    </div>
-    <div id="connect">
-    <h2>Моя библиотека</h2>
-    <button id="login" class="big">Войти через Steam</button>
-    <p class="soft" style="margin-top:10px">Или вставь ссылку на профиль:</p>
-    <form id="steamForm" class="add">
-      <input type="text" id="profile" placeholder="Ссылка на профиль Steam" aria-label="Ссылка на профиль Steam" required>
-      <button class="second">Загрузить игры из Steam</button>
-    </form>
-    <button id="demo" class="second">Показать на примере</button>
-    </div>
-    <p id="status" class="soft" aria-live="polite" style="margin:8px 0 0"></p>
-  </section>
+<main>
+  <div id="viewPlay">
+    <section id="library" class="panel">
+      <div id="summary" hidden>
+        <b id="count"></b>
+        <button id="refresh" class="second">Обновить</button>
+        <button id="change" class="second">Другой профиль</button>
+      </div>
+      <p id="status" class="soft" aria-live="polite"></p>
+      <div id="connect">
+        <h2>Подключи свою библиотеку</h2>
+        <p class="soft">Игры добавятся из Steam сами, вписывать их не нужно.</p>
+        <button id="login">Войти через Steam</button>
+        <form id="steamForm">
+          <input type="text" id="profile" placeholder="или вставь ссылку на профиль Steam" aria-label="Ссылка на профиль Steam" required>
+          <button class="second">Загрузить игры из Steam</button>
+        </form>
+        <button id="demo" class="second">Показать на примере</button>
+      </div>
+    </section>
 
-  <section id="wish">
-    <h2>Что ищем?</h2>
-    <div class="field">
-      <b>Откуда выбирать</b>
-      <div id="modes" class="chips" role="radiogroup" aria-label="Режим выбора"></div>
-      <p id="modeNote" class="soft"></p>
-    </div>
-    <div class="field">
-      <b>Настроение <span class="soft">— можно несколько или ни одного</span></b>
-      <div id="moods" class="chips"></div>
-      <p id="moodNote" class="soft"></p>
-    </div>
-  </section>
+    <div class="board">
+      <div class="col settings">
+        <section id="wish" class="panel">
+          <h2>Что ищем?</h2>
+          <h3>Откуда выбирать</h3>
+          <div id="modes" class="chips" role="radiogroup" aria-label="Режим выбора"></div>
+          <p id="modeNote" class="soft"></p>
+          <h3>Настроение <span>можно несколько</span></h3>
+          <div id="moods" class="chips"></div>
+          <p id="moodNote" class="soft"></p>
+          <div id="smartRow">
+            <label class="switch"><input type="checkbox" id="smart" checked><span>Персонализация<small>Учитывать оценки, часы и прошлые выпадения</small></span></label>
+          </div>
+        </section>
+        <section id="duel" class="panel" hidden>
+          <h2>К чему сейчас ближе?</h2>
+          <p id="round" class="soft"></p>
+          <div id="pair"></div>
+          <div class="actions">
+            <button id="neither" class="second">Ни то, ни другое</button>
+            <button id="restart" class="second">Начать заново</button>
+          </div>
+        </section>
+      </div>
 
-  <section id="duel" hidden>
-    <h2>К чему сейчас ближе?</h2>
-    <p id="round" class="soft"></p>
-    <div id="pair"></div>
-    <div class="actions">
-      <button id="neither" class="second">Ни то, ни другое</button>
-      <button id="restart" class="second">Начать заново</button>
-    </div>
-  </section>
-  <section>
-    <h2>Дёрни рычаг</h2>
-    <div class="machine">
-      <div class="window" aria-hidden="true"><div id="reel"></div></div>
-      <button id="lever" aria-label="Дёрнуть рычаг и подобрать игру"><span class="stick"></span></button>
-    </div>
-    <p class="hint soft">Нажми на рычаг</p>
-  </section>
+      <div class="col">
+        <section id="stage" class="stage" aria-label="Игровой автомат">
+          <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="machine">
+            <div class="window" aria-hidden="true"><div id="reel"></div></div>
+            <button id="lever" aria-label="Дёрнуть рычаг и подобрать игру"><span class="slot"></span><span class="stick"></span><span class="hub"></span><span class="ball"></span><span class="pull-label">Крути</span></button>
+          </div>
+          <p id="hint">Нажми на рычаг</p>
+        </section>
 
-  <section id="result" aria-live="polite" hidden>
-    <img id="cover" alt="" hidden>
-    <h2 id="resultName"></h2>
-    <dl id="facts" hidden></dl>
-    <p id="resultWhy"></p>
-    <div id="rate" class="actions" style="margin-bottom:8px">
-      <button id="good" class="second">👍 Подошло</button>
-      <button id="bad" class="second">👎 Не то</button>
+        <section id="result" class="panel" aria-live="polite" hidden>
+          <div id="poster"><img id="cover" alt=""></div>
+          <div class="info">
+            <h2 id="resultName"></h2>
+            <div id="genres"></div>
+            <dl id="facts" hidden></dl>
+            <div id="whyBox"><h3>Почему эта игра</h3><ul id="resultWhy"></ul></div>
+            <div id="rate" class="actions">
+              <button id="good" class="second">👍 Подошло</button>
+              <button id="bad" class="second">👎 Не то</button>
+              <span id="score" class="soft"></span>
+            </div>
+            <div class="actions">
+              <button id="again">Выбрать ещё раз</button>
+              <a id="open" class="button" target="_blank" rel="noopener">Открыть в Steam</a>
+              <button id="more" class="second">Подробнее об игре</button>
+              <button id="forget" class="second" hidden>Сбросить историю</button>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
-    <p id="score" class="soft"></p>
-    <div class="actions">
-      <button id="again">Выбрать ещё раз</button>
-      <a id="open" class="button second" target="_blank" rel="noopener">Открыть в Steam</a>
-      <button id="more" class="second">Подробнее об игре</button>
-      <button id="forget" class="second" hidden>Сбросить историю</button>
-    </div>
-  </section>
 
-  <section id="history" hidden>
-    <h2>Уже выпадали</h2>
-    <p id="historyNote" class="soft"></p>
-    <ol id="past"></ol>
-    <button id="reset" class="second">Сбросить историю</button>
-  </section>
+    <section id="history" class="panel" hidden>
+      <div class="head">
+        <h2>Уже выпадали</h2>
+        <button id="reset" class="second">Сбросить историю</button>
+      </div>
+      <p id="historyNote" class="soft"></p>
+      <ol id="past" class="rows"></ol>
+      <button id="showAll" class="second" hidden></button>
+    </section>
+  </div>
+
+  <div id="viewStats" hidden></div>
 </main>
+</div>
+
+<div id="shade" hidden></div>
 <aside id="details" aria-label="Об игре" hidden>
   <button id="close" class="second">Закрыть</button>
   <div id="detailsBody"></div>
 </aside>
-</div>
+<div id="tip" role="tooltip" hidden></div>
 
 <script>
 // Пример, чтобы показать сайт без Steam (часы и метки выдуманные)
@@ -354,6 +515,7 @@ function answer(yes, no) {
   round++;
   resetResult();
   drawDuel();
+  updateHint();
 }
 
 function restartDuel() {
@@ -362,20 +524,44 @@ function restartDuel() {
   drawDuel();
 }
 
-// Оценки советов хранятся в этом браузере
-let ratings = {};   // название игры -> 1 (подошло) или -1 (не то)
+// ---------- Что запоминается в этом браузере ----------
+function read(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; }
+}
+function write(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+}
+const calm = () => document.documentElement.classList.contains("calm");
+
+// Оценки советов
+let ratings = {};     // название игры -> 1 (подошло) или -1 (не то)
+let voteTimes = {};   // когда поставлена оценка, в секундах
 let votesLog = { good: 0, total: 0 };
-try {
-  const saved = JSON.parse(localStorage.getItem("ratings"));
-  if (saved) { ratings = saved.ratings; votesLog = saved.log; }
-} catch (e) {}
-let rated = 0;   // оценка текущего совета, чтобы не считать его дважды
+let ratingsKey = "ratings";   // у примера свои оценки, настоящие он не трогает
+let rated = 0;        // оценка текущего совета, чтобы не считать его дважды
+let entry = null;     // запись истории о текущем совете
+
+function saveRatings() {
+  write(ratingsKey, { ratings, log: votesLog, times: voteTimes });
+}
+function openRatings(key) {
+  ratingsKey = key;
+  const saved = read(key, {});
+  ratings = saved.ratings || {};
+  votesLog = saved.log || { good: 0, total: 0 };
+  voteTimes = saved.times || {};
+  // у старых оценок даты не было: считаем, что они поставлены сегодня
+  const undated = Object.keys(ratings).filter(name => !voteTimes[name]);
+  undated.forEach(name => voteTimes[name] = Date.now() / 1000);
+  if (undated.length) saveRatings();
+}
+openRatings("ratings");
 
 function showScore() {
   $("good").setAttribute("aria-pressed", rated === 1);
   $("bad").setAttribute("aria-pressed", rated === -1);
   $("score").textContent = votesLog.total
-    ? `Советов подошло: ${votesLog.good} из ${votesLog.total} оценённых.` : "";
+    ? `Советов подошло: ${votesLog.good} из ${votesLog.total}` : "";
 }
 
 function rate(value) {
@@ -385,8 +571,33 @@ function rate(value) {
   if (rated === 1) votesLog.good--;
   rated = value;
   ratings[current.name] = value;
-  try { localStorage.setItem("ratings", JSON.stringify({ ratings, log: votesLog })); } catch (e) {}
+  voteTimes[current.name] = Date.now() / 1000;
+  saveRatings();
+  if (entry) { entry.vote = value; saveHistory(); drawHistory(); }
   showScore();
+  celebrate(value);
+}
+
+// Короткий эффект после 👍 и 👎
+function celebrate(value) {
+  if (calm()) return;
+  const box = $(value === 1 ? "good" : "bad").getBoundingClientRect();
+  for (let i = 0; i < 9; i++) {
+    const bit = add(document.body, "span", value === 1 ? (i % 3 ? "✨" : "👍") : (i % 3 ? "•" : "👎"), "burst");
+    bit.style.left = box.left + box.width / 2 - 9 + "px";
+    bit.style.top = box.top + "px";
+    const angle = Math.PI * (0.12 + 0.76 * i / 8);
+    const up = value === 1 ? -1 : 1;
+    bit.animate([
+      { transform: "none", opacity: 1 },
+      { transform: `translate(${Math.cos(angle) * 90}px, ${up * Math.sin(angle) * 80}px) rotate(${i * 40}deg)`, opacity: 0 }
+    ], { duration: 750, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => bit.remove();
+  }
+  if (value === -1) {
+    $("result").classList.remove("done", "shake");
+    void $("result").offsetWidth;
+    $("result").classList.add("shake");
+  }
 }
 
 // ---------- Настроение: по меткам, которые игроки поставили игре ----------
@@ -471,18 +682,14 @@ function drawChoices() {
   MODES.forEach(m => {
     const input = $("mode-" + m.id);
     input.parentElement.hidden = m.has ? !m.has() : false;
-    if (m.id === mode && input.parentElement.hidden) mode = "any";
+    if (m.id === mode && input.parentElement.hidden && games.length) mode = "any";
   });
   $("mode-" + mode).checked = true;
   $("modeNote").textContent = MODES.find(m => m.id === mode).note;
   const studied = games.filter(g => g.tags).length;
-  let note = "";
-  if (wished.length && studied < games.length) note = `Пока изучено игр: ${studied} из ${games.length}. `;
-  if (wished.length && games.length) {
-    const count = candidates().length;
-    note += count ? `Подходящих: ${count}.` : "Подходящих пока нет.";
-  }
-  $("moodNote").textContent = note;
+  $("moodNote").textContent = (wished.length || mode === "surprise") && studied < games.length
+    ? `Пока изучено игр: ${studied} из ${games.length}.` : "";
+  updateHint();
 }
 
 function makeChoice(box, type, id, value, label, change) {
@@ -496,10 +703,16 @@ function makeChoice(box, type, id, value, label, change) {
   input.onchange = change;
 }
 
+function saveSettings() {
+  write("settings", { mode, moods: wished.map(m => m.id), smart });
+}
+
 // Настройки изменились — прежние выпадения снова разрешены
 function settingsChanged() {
+  saveSettings();
   blocked.clear();
   saveHistory();
+  drawHistory();
   resetResult();
   drawChoices();
 }
@@ -511,64 +724,189 @@ function setUpChoices() {
     wished = MOODS.filter(x => $("mood-" + x.id).checked);
     settingsChanged();
   }));
+  // то, что было выбрано в прошлый раз
+  const last = read("settings", {});
+  if (MODES.some(m => m.id === last.mode)) mode = last.mode;
+  wished = MOODS.filter(m => (last.moods || []).includes(m.id));
+  wished.forEach(m => $("mood-" + m.id).checked = true);
+  smart = last.smart !== false;
+  $("smart").checked = smart;
 }
 
 // ---------- История выпадений ----------
 let past = [];              // что выпадало, новое сверху
 let blocked = new Set();    // что пока не должно выпадать снова
+let ever = new Set();       // все разные игры, которые выпадали
 let historyKey = "history";
+let allShown = false;
+const HISTORY_SHORT = 6;
 const idOf = game => String(game.appid || game.name);
 
 function openHistory(key) {
   historyKey = "history:" + key;
-  past = []; blocked = new Set();
-  try {
-    const saved = JSON.parse(localStorage.getItem(historyKey));
-    if (saved) { past = saved.past; blocked = new Set(saved.blocked); }
-  } catch (e) {}
-  drawHistory();
+  const saved = read(historyKey, {});
+  past = saved.past || [];
+  blocked = new Set(saved.blocked || []);
+  ever = new Set(saved.ever || past.map(idOf));
+  allShown = false;
+  entry = null;
 }
 function saveHistory() {
-  try { localStorage.setItem(historyKey, JSON.stringify({ past, blocked: [...blocked] })); } catch (e) {}
+  write(historyKey, { past, blocked: [...blocked], ever: [...ever] });
 }
 function addToHistory(game) {
   blocked.add(idOf(game));
-  past = [{ appid: game.appid, name: game.name, image: game.image },
-          ...past.filter(p => idOf(p) !== idOf(game))].slice(0, 20);
+  ever.add(idOf(game));
+  entry = { appid: game.appid, name: game.name, image: game.image, at: Date.now(), vote: 0 };
+  past = [entry, ...past].slice(0, 100);
   saveHistory();
   drawHistory();
 }
-function drawHistory() {
-  $("history").hidden = !past.length;
-  $("historyNote").textContent = `Повторно не выпадут: ${blocked.size}. Смена режима или настроения снимает запрет.`;
-  $("past").replaceChildren(...past.map(game => {
-    const item = document.createElement("li");
-    if (game.image) {
-      const image = add(item, "img");
-      image.alt = "";
-      image.src = game.image;
-      image.onerror = () => image.remove();
-    }
-    if (game.appid) {
-      const link = add(item, "a", game.name);
-      link.href = "https://store.steampowered.com/app/" + game.appid;
-      link.target = "_blank";
-      link.rel = "noopener";
-    } else add(item, "span", game.name);
-    return item;
-  }));
+function removeEntry(record) {
+  past = past.filter(p => p !== record);
+  if (!past.some(p => idOf(p) === idOf(record))) {   // других записей об игре нет
+    blocked.delete(idOf(record));
+    ever.delete(idOf(record));
+  }
+  if (entry === record) entry = null;
+  saveHistory();
+  drawHistory();
+  updateHint();
 }
 function forgetHistory() {
-  past = []; blocked.clear();
+  past = []; blocked.clear(); ever.clear(); entry = null;
   saveHistory();
   drawHistory();
   resetResult();
+  updateHint();
 }
 
-function weight(game) {
-  let points = game.minutes === 0 ? 1.5 : 1;              // ещё не пробовал — чуть чаще
-  if (ratings[game.name] === 1) points *= 1.5;            // понравилась
-  if (ratings[game.name] === -1) points *= 0.2;           // не понравилась
+function when(at) {
+  if (!at) return "";   // записи старой версии сайта без даты
+  const date = new Date(at), today = new Date();
+  const days = Math.round((new Date(today.toDateString()) - new Date(date.toDateString())) / 864e5);
+  const time = date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+  if (days === 0) return `сегодня в ${time}`;
+  if (days === 1) return `вчера в ${time}`;
+  return date.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+}
+
+// Маленькая обложка; пока картинки нет, видно название
+function art(parent, game, lazy) {
+  const box = add(parent, "span", game ? game.name : "?", "art");
+  if (game && game.image) {
+    const image = add(box, "img");
+    image.alt = "";
+    if (lazy) image.loading = "lazy";
+    image.onerror = () => image.remove();
+    image.src = game.image;
+  }
+  return box;
+}
+
+function iconButton(parent, path, label, action) {
+  const button = add(parent, "button", "", "icon");
+  button.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  button.setAttribute("aria-label", label);
+  button.title = label.split(":")[0];
+  button.onclick = action;
+}
+
+function historyRow(record, withActions) {
+  const item = document.createElement("li");
+  item.className = "row";
+  art(item, record, true);
+  const text = add(item, "div", "", "text");
+  if (record.appid) {
+    const link = add(text, "a", record.name);
+    link.href = "https://store.steampowered.com/app/" + record.appid;
+    link.target = "_blank";
+    link.rel = "noopener";
+  } else add(text, "b", record.name);
+  const vote = record.vote === 1 ? "👍 подошло" : record.vote === -1 ? "👎 не то" : "без оценки";
+  add(text, "small", [when(record.at), vote].filter(Boolean).join(", "));
+  if (withActions) {
+    iconButton(item, "M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4", "Выбрать снова: " + record.name, () => chooseAgain(record));
+    iconButton(item, "M6 6l12 12M18 6L6 18", "Удалить из истории: " + record.name, () => removeEntry(record));
+  }
+  return item;
+}
+
+function drawHistory() {
+  $("history").hidden = !games.length;
+  $("historyNote").textContent = past.length
+    ? `Повторно не выпадут: ${blocked.size}. Смена настроек снимает запрет.`
+    : "Пока пусто. Дёрни рычаг, и выпавшие игры появятся здесь.";
+  $("reset").hidden = !past.length && !blocked.size;
+  $("past").replaceChildren(...past.slice(0, allShown ? 100 : HISTORY_SHORT).map(r => historyRow(r, true)));
+  $("showAll").hidden = past.length <= HISTORY_SHORT;
+  $("showAll").textContent = allShown ? "Свернуть" : `Показать все (${past.length})`;
+}
+
+function chooseAgain(record) {
+  const game = games.find(g => idOf(g) === idOf(record));
+  resetResult();
+  if (!game) {
+    show("Этой игры нет в библиотеке", ["Обнови библиотеку или удали запись из истории."]);
+    return;
+  }
+  countRarity();
+  show(game.name, ["Ты сам вернул её из истории."], game);
+  entry = record;
+  rated = record.vote || 0;
+  showScore();
+  completeCard(game);
+}
+
+// ---------- Персонализация ----------
+let smart = true;
+const GENRES = { Action: "Экшен", Adventure: "Приключения", RPG: "Ролевые", Strategy: "Стратегии",
+  Simulation: "Симуляторы", Casual: "Казуальные", Indie: "Инди", Racing: "Гонки", Sports: "Спорт",
+  "Massively Multiplayer": "Онлайн-миры" };
+const genreNames = game => [...new Set((game.genres || []).map(g => GENRES[g]).filter(Boolean))];
+
+function unit(v) {
+  const size = Math.sqrt(Object.values(v).reduce((s, n) => s + n * n, 0)) || 1;
+  return Object.fromEntries(Object.entries(v).map(([k, n]) => [k, n / size]));
+}
+// 0 — оценку только что поставили, 1 — прошёл месяц, и она уже не мешает
+const forgiven = name => Math.min(1, (now() - (voteTimes[name] || 0)) / (30 * DAY));
+
+// Вкус: метки и жанры игр, где много часов или есть 👍; свежие 👎 вычитаются
+function taste() {
+  const tags = {}, genres = {};
+  games.forEach(g => {
+    let score = g.minutes ? Math.log1p(g.minutes / 60) : 0;
+    if (ratings[g.name] === 1) score += 3;
+    if (ratings[g.name] === -1) score -= 2 * (1 - forgiven(g.name));
+    if (!score) return;
+    Object.entries(unit(vector(g))).forEach(([t, v]) => tags[t] = (tags[t] || 0) + v * score);
+    genreNames(g).forEach(n => genres[n] = (genres[n] || 0) + score);
+  });
+  return { tags: unit(tags), genres, top: Math.max(1, ...Object.values(genres)) };
+}
+
+// Насколько игра похожа на вкус: от 0 до 1
+function affinity(game, like) {
+  const byTags = Object.entries(unit(vector(game))).reduce((s, [t, n]) => s + n * (like.tags[t] || 0), 0);
+  const names = genreNames(game);
+  const byGenre = names.reduce((s, n) => s + (like.genres[n] || 0), 0) / (names.length || 1) / like.top;
+  return Math.max(0, Math.min(1, 0.6 * byTags + 0.4 * byGenre));
+}
+
+// ---------- Подбор ----------
+// Шанс игры. Он никогда не равен нулю: одна плохая оценка не убирает игру навсегда
+function weight(game, like) {
+  if (!smart) return 1;
+  let points = 0.35 + 1.5 * (mode === "surprise" ? 0.3 : affinity(game, like));
+  if (game.minutes === 0) points *= 1.3;                  // ещё не пробовал
+  if (ratings[game.name] === 1) points *= 1.3;
+  if (ratings[game.name] === -1) points *= 0.15 + 0.85 * forgiven(game.name);
+  const last = past.find(p => p.at && idOf(p) === idOf(game));
+  if (last) {                                             // недавно уже выпадала
+    const days = (Date.now() - last.at) / 864e5;
+    points *= days < 1 ? 0.3 : days < 7 ? 0.6 : 1;
+  }
   return points;
 }
 
@@ -584,10 +922,31 @@ function match(game) {
 }
 
 function randomByWeight(list) {
-  let number = Math.random() * list.reduce((sum, g) => sum + weight(g), 0);
-  return list.find(g => (number -= weight(g)) < 0) || list[0];
+  const like = smart ? taste() : null;
+  const weights = list.map(g => weight(g, like));
+  let number = Math.random() * weights.reduce((a, b) => a + b, 0);
+  return list[weights.findIndex(w => (number -= w) < 0)] || list[0];
 }
 
+// Режим и настроение, а выбор в парах сужает список до похожих
+function pool() {
+  const suitable = candidates();
+  if (!chosen.length) return suitable;
+  const like = suitable.filter(g => !chosen.includes(g)).map(match)
+    .filter(m => m.like && m.score > 0).sort((a, b) => b.score - a.score);
+  if (!like.length) return suitable;
+  return like.filter(m => m.score >= like[0].score * 0.7).slice(0, 8).map(m => m.game);
+}
+
+function updateHint() {
+  if (!games.length) { $("hint").textContent = "Нажми на рычаг"; return; }
+  const free = pool().filter(g => !blocked.has(idOf(g))).length;
+  $("hint").textContent = free
+    ? `Нажми на рычаг. Участвует игр: ${free}`
+    : "Выбирать не из чего: измени настройки или сбрось историю";
+}
+
+// ---------- Барабан и карточка ----------
 let current = null;   // выпавшая игра
 let spinning = null;  // идущая прокрутка
 let turn = 0;
@@ -595,14 +954,8 @@ let turn = 0;
 function tile(game) {
   const box = document.createElement("div");
   box.className = "tile";
-  box.textContent = game ? game.name : "?";
-  if (game && game.image) {
-    const image = new Image();
-    image.alt = "";
-    image.src = game.image;
-    image.onerror = () => image.remove();
-    box.append(image);
-  }
+  art(box, game, false);
+  if (game) add(box, "span", game.name, "name");
   return box;
 }
 
@@ -613,24 +966,54 @@ function fillReel(list) {
 function stopSpin() {
   turn++;   // незаконченный подбор отменяется
   if (spinning) { spinning.onfinish = null; spinning.cancel(); spinning = null; }
-  $("result").classList.remove("done");
+  $("stage").classList.remove("rolling");
+  $("result").classList.remove("done", "busy", "shake");
+  $("result").inert = false;
   $("lever").disabled = false;
 }
 
 function fact(name, value) {
   const box = add($("facts"), "div");
   add(box, "dt", name);
-  add(box, "dd", value);
+  return add(box, "dd", value);
 }
 const playtime = minutes => !minutes ? "0 мин"
   : minutes < 60 ? `${minutes} мин` : `${Math.floor(minutes / 60)} ч ${minutes % 60} мин`;
 
+// Жанры, а если их нет, самые частые метки
+function drawGenres(game) {
+  let names = game ? genreNames(game) : [];
+  if (game && !names.length) names = Object.keys(game.tags || {}).slice(0, 3);
+  $("genres").replaceChildren(...names.map(name => {
+    const chip = document.createElement("span");
+    chip.textContent = name;
+    return chip;
+  }));
+}
+
+// Высокая обложка, а если её нет у игры, обычная широкая
+function drawCover(game) {
+  const poster = $("poster"), cover = $("cover"), card = $("result");
+  cover.onerror = null;
+  cover.removeAttribute("src");
+  poster.hidden = !(game && game.image);
+  if (poster.hidden) { card.classList.add("wide"); return; }
+  const narrow = matchMedia("(max-width:640px)").matches;
+  const tall = game.appid && !narrow
+    ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appid}/library_600x900.jpg` : "";
+  if (!tall) card.classList.add("wide");
+  cover.onerror = () => {
+    card.classList.add("wide");
+    if (tall && cover.src === tall) cover.src = game.image;
+    else poster.hidden = true;
+  };
+  cover.alt = "Обложка игры " + game.name;
+  cover.src = tall || game.image;
+}
+
 function drawCard(game, extra) {
-  $("cover").hidden = !(game && game.image);
-  if (game && game.image) {
-    $("cover").onerror = () => $("cover").hidden = true;
-    $("cover").src = game.image;
-  }
+  drawCover(game);
+  drawGenres(game);
   $("facts").replaceChildren();
   $("facts").hidden = !game;
   if (game) {
@@ -643,48 +1026,99 @@ function drawCard(game, extra) {
   if (game && game.appid) $("open").href = "https://store.steampowered.com/app/" + game.appid;
 }
 
-function show(title, text, game, extra) {
+const ratingAsked = new Map();   // номер игры -> запрос рейтинга
+function getRating(appid) {
+  if (!ratingAsked.has(appid)) {
+    ratingAsked.set(appid, fetch("/api/rating?id=" + appid, { signal: AbortSignal.timeout(8000) })
+      .then(answer => answer.json()).then(data => data.rating || null).catch(() => null)
+      .then(found => { if (!found) ratingAsked.delete(appid); return found; }));
+  }
+  return ratingAsked.get(appid);
+}
+
+// То, что догружается после показа карточки: жанры и рейтинг
+async function completeCard(game) {
+  if (!game.appid) return;
+  if (!game.tags) {
+    try {
+      const answer = await fetch("/api/info?ids=" + game.appid);
+      Object.assign(game, (await answer.json()).info[game.appid]);
+    } catch (e) {}
+    if (current !== game) return;
+    drawGenres(game);
+  }
+  const rating = await getRating(game.appid);
+  if (current !== game || !rating || !rating.total || $("facts").querySelector("[data-rating]")) return;
+  const value = fact("Рейтинг Steam", `${Math.round(100 * rating.positive / rating.total)}%`);
+  add(value, "small", ` положительных из ${rating.total.toLocaleString("ru-RU")}`);
+  value.parentElement.dataset.rating = "yes";
+}
+
+function show(title, reasons, game, extra) {
   current = game || null;
+  entry = null;
+  const card = $("result");
+  card.classList.remove("wide", "busy", "done", "shake");
+  card.classList.toggle("plain", !game);
+  card.inert = false;
   drawCard(game, extra);
+  $("resultName").textContent = title;
+  $("resultWhy").replaceChildren(...reasons.map(text => {
+    const line = document.createElement("li");
+    line.textContent = text;
+    return line;
+  }));
   $("forget").hidden = !(!game && blocked.size);
   $("again").hidden = !game;
-  rated = 0;
   $("rate").hidden = !game;
-  showScore();
-  $("resultName").textContent = title;
-  $("resultWhy").textContent = text;
   $("more").hidden = !(game && game.appid);
-  $("result").hidden = false;
-  void $("result").offsetWidth;
-  $("result").classList.add("done");
-  $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  rated = 0;
+  showScore();
+  card.hidden = false;
+  void card.offsetWidth;
+  card.classList.add("done");
+  card.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" });
 }
 
 // Крутит барабан и останавливает на выбранной игре в жёлтой рамке
 function spin(list, winner, finish) {
   stopSpin();
   closeDetails();
-  $("result").hidden = true;
+  const card = $("result");
+  if (!card.hidden) {   // прежняя карточка гаснет, страница не прыгает
+    card.classList.add("busy");
+    card.inert = true;
+  }
   const any = () => list[Math.floor(Math.random() * list.length)];
-  const strip = Array.from({ length: 34 }, any);
-  strip[32] = winner;
+  const strip = Array.from({ length: 26 }, any);
+  strip[24] = winner;
   fillReel(strip);
   $("lever").classList.remove("pulled");
   void $("lever").offsetWidth;
   $("lever").classList.add("pulled");
   $("lever").disabled = true;
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const end = `translateY(-${31 * 90}px)`;   // выигрыш оказывается в средней строке
+  $("stage").classList.add("rolling");
+  const still = calm();
+  // выигрыш оказывается в средней строке
+  const end = `translateY(-${23 * $("reel").firstElementChild.offsetHeight}px)`;
   spinning = $("reel").animate(
     [{ transform: "translateY(0)" }, { transform: end }],
-    { duration: calm ? 1 : 3400, delay: calm ? 0 : 250,
+    { duration: still ? 1 : 3200, delay: still ? 0 : 350,
       easing: "cubic-bezier(.12,.6,.12,1)", fill: "forwards" });
-  spinning.onfinish = () => { $("lever").disabled = false; finish(); };
+  spinning.onfinish = () => {
+    fillReel(strip.slice(23, 26));
+    spinning.cancel();
+    spinning = null;
+    $("stage").classList.remove("rolling");
+    $("lever").disabled = false;
+    finish();
+  };
 }
 
 function resetResult() {
   stopSpin();
   closeDetails();
+  current = null;
   $("result").hidden = true;
 }
 
@@ -697,6 +1131,7 @@ async function getAchievements(game) {
   } catch (e) { return null; }
 }
 
+// Называем только то, что действительно повлияло на выбор
 function explain(game) {
   const why = [];
   if (mode === "old") why.push("Ты не запускал её больше полугода.");
@@ -711,38 +1146,47 @@ function explain(game) {
     const like = match(game).like;
     if (like) why.push(`Похожа на «${like.name}»: ${shared(game, like).join(", ")}.`);
   }
-  return why.join(" ") || "Случайный выбор из всей библиотеки.";
+  if (smart) {
+    if (ratings[game.name] === 1) why.push("Раньше ты отметил её «Подошло».");
+    if (ratings[game.name] === -1) why.push("Ты отмечал «Не то», но это не навсегда: шанс понемногу возвращается.");
+    if (mode !== "surprise") {
+      const like = taste();
+      const mine = vector(game);
+      const close = Object.keys(mine).filter(t => like.tags[t] > 0)
+        .sort((a, b) => mine[b] * like.tags[b] - mine[a] * like.tags[a]).slice(0, 2)
+        .map(t => t.replace("genre:", ""));
+      if (close.length && affinity(game, like) > 0.25)
+        why.push(`Близка твоему вкусу по часам и оценкам: ${close.join(", ")}.`);
+    }
+    if (!game.minutes && mode !== "new") why.push("Ещё не запускал: таким играм шанс чуть выше.");
+  } else why.push("Персонализация выключена: у всех подходящих игр равный шанс.");
+  if (why.length === 0) why.push("Случайный выбор из всей библиотеки.");
+  return why;
 }
 
 async function pick() {
   if (!games.length) {
-    show("Сначала загрузи игры", "Подключи Steam или нажми «Показать на примере».");
+    show("Сначала загрузи игры", ["Подключи Steam или нажми «Показать на примере»."]);
     return;
   }
   countRarity();
-  let suitable = candidates();
-  if (!suitable.length) {
+  if (!candidates().length) {
     const studying = games.some(g => !g.tags) && (wished.length || mode === "surprise");
-    show("Подходящих не нашлось", studying
+    show("Подходящих не нашлось", [studying
       ? "Игры ещё изучаются. Подожди немного или сними часть настроений."
-      : "Выбери другой режим или сними часть настроений.");
+      : "Выбери другой режим или сними часть настроений."]);
     return;
   }
-  // выбор в парах сужает список до похожих, если среди подходящих такие есть
-  if (chosen.length) {
-    const like = suitable.filter(g => !chosen.includes(g)).map(match)
-      .filter(m => m.like && m.score > 0).sort((a, b) => b.score - a.score);
-    if (like.length) suitable = like.filter(m => m.score >= like[0].score * 0.7).slice(0, 8).map(m => m.game);
-  }
-  let left = suitable.filter(g => !blocked.has(idOf(g)));
+  let left = pool().filter(g => !blocked.has(idOf(g)));
   if (!left.length) {
-    show("Все подходящие уже выпадали", "Сбрось историю или поменяй режим и настроение.");
+    show("Все подходящие уже выпадали", ["Сбрось историю или поменяй режим и настроение."]);
     return;
   }
 
   stopSpin();
   closeDetails();
-  $("result").hidden = true;
+  const card = $("result");
+  if (!card.hidden) { card.classList.add("busy"); card.inert = true; }
   $("lever").disabled = true;
   const number = turn;
   let game = randomByWeight(left), extra = null;
@@ -756,7 +1200,7 @@ async function pick() {
       left = left.filter(g => g !== game);
       if (!left.length) {
         $("lever").disabled = false;
-        show("Всё пройдено", "У оставшихся подходящих игр получены все достижения.");
+        show("Всё пройдено", ["У оставшихся подходящих игр получены все достижения."]);
         return;
       }
       game = randomByWeight(left);
@@ -764,7 +1208,13 @@ async function pick() {
     }
   }
   const why = explain(game);
-  spin(games, game, () => { addToHistory(game); show(game.name, why, game, extra); });
+  if (game.appid) getRating(game.appid);   // пока крутится барабан
+  spin(games, game, () => {
+    show(game.name, why, game, extra);
+    addToHistory(game);
+    updateHint();
+    completeCard(game);
+  });
 }
 
 // ---------- Панель об игре ----------
@@ -782,6 +1232,7 @@ function closeDetails() {
   document.body.style.overflow = "";
   asked++;
   $("details").hidden = true;
+  $("shade").hidden = true;
   $("detailsBody").replaceChildren();   // заодно останавливает видео
 }
 
@@ -809,8 +1260,10 @@ async function openDetails(game) {
   const number = asked;
   const body = $("detailsBody");
   $("details").hidden = false;
+  $("shade").hidden = false;
   $("details").scrollTop = 0;
-  if (matchMedia("(max-width:600px)").matches) document.body.style.overflow = "hidden";
+  document.body.style.overflow = "hidden";
+  $("close").focus({ preventScroll: true });
   add(body, "h2", game.name);
   const status = add(body, "p", "Загружаю…", "soft");
   const store = add(add(body, "p"), "a", "Открыть страницу в Steam");
@@ -873,18 +1326,29 @@ async function openDetails(game) {
     add(body, "div", `${r.up ? "👍" : "👎"} наиграно ${r.hours} ч.\n${r.text}`, "review"));
 }
 
+// ---------- Профиль Steam ----------
+let player;            // имя и аватар; undefined — ещё не спрашивали
+let isDemo = false;
+
+function drawWho() {
+  $("who").hidden = !(isDemo || (player && player.name));
+  const picture = !isDemo && player && player.avatar;
+  $("avatar").hidden = !picture;
+  if (picture) $("avatar").src = player.avatar;
+  $("nick").textContent = isDemo ? "Пример" : player ? player.name : "";
+  $("whoNote").textContent = isDemo ? "не настоящая библиотека" : "Steam подключён";
+}
+
 // ---------- Загрузка ----------
 let profile = "";
 let steamId = "";   // номер игрока, нужен для достижений
-let loading = 0;   // номер текущей загрузки, чтобы отменить прошлую
+let loading = 0;    // номер текущей загрузки, чтобы отменить прошлую
 const pause = ms => new Promise(done => setTimeout(done, ms));
 
 function remember() {
-  try { localStorage.setItem("library", JSON.stringify({ profile, steamId, games })); } catch (e) {}
+  write("library", { profile, steamId, player, games });
 }
-function recall() {
-  try { return JSON.parse(localStorage.getItem("library")); } catch (e) { return null; }
-}
+const recall = () => read("library", null);
 function collapse(yes) {
   $("summary").hidden = !yes;
   $("connect").hidden = yes;
@@ -897,9 +1361,14 @@ function useGames(list, message) {
   restartDuel();
   drawChoices();
   fillReel(list.slice(0, 3));
+  drawHistory();
+  drawWho();
+  refreshStats();
 }
 
 function useLibrary(list) {
+  isDemo = false;
+  openRatings("ratings");
   openHistory(steamId || profile);
   useGames(list, "");
   $("count").textContent = `Загружено игр: ${list.length}`;
@@ -931,11 +1400,13 @@ async function loadInfo() {
     remember();
     drawChoices();
     if ($("duel").hidden) drawDuel();
+    refreshStats(20);
   }
   const tagged = games.filter(g => g.tags && Object.keys(g.tags).length).length;
   $("status").textContent = missing().length
     ? "Часть игр изучить не удалось. Нажми «Обновить» позже."
     : `Метки игроков есть у ${tagged} из ${games.length} игр.`;
+  refreshStats();
 }
 
 async function loadFromSteam() {
@@ -949,6 +1420,7 @@ async function loadFromSteam() {
     // то, что уже изучено, второй раз не запрашиваем
     const old = new Map(((recall() || {}).games || []).map(g => [g.appid, g]));
     steamId = data.steamid || "";
+    player = data.player;
     const list = data.games.map(g => ({ ...old.get(g.appid), ...g }));
     useLibrary(list);
     remember();
@@ -958,39 +1430,224 @@ async function loadFromSteam() {
 }
 $("steamForm").onsubmit = event => { event.preventDefault(); loadFromSteam(); };
 
+// ---------- Вкладка статистики ----------
+const number = value => Math.round(value).toLocaleString("ru-RU");
+
+// Горизонтальные полосы: один ряд данных, значение подписано у каждой
+function chart(parent, title, rows, empty) {
+  const panel = add(parent, "section", "", "panel");
+  add(panel, "h2", title);
+  if (!rows.length) { add(panel, "p", empty, "soft"); return; }
+  const max = Math.max(1, ...rows.map(r => r.value));
+  const list = add(panel, "ul", "", "bars");
+  rows.forEach(r => {
+    const line = add(list, "li");
+    line.tabIndex = 0;
+    line.dataset.tip = `${r.label}: ${r.tip || r.text}`;
+    add(line, "span", r.label, "label");
+    const fill = add(add(line, "span", "", "track"), "span", "", "fill");
+    fill.style.width = (r.value ? Math.max(1.5, 100 * r.value / max) : 0) + "%";
+    add(line, "span", r.text, "value");
+  });
+}
+
+function genreRows(list, amount, text) {
+  const sum = {};
+  list.forEach(g => genreNames(g).forEach(n => sum[n] = (sum[n] || 0) + amount(g)));
+  return Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 6)
+    .map(([label, value]) => ({ label, value, text: text(value) }));
+}
+
+function picksByDay(parent) {
+  const panel = add(parent, "section", "", "panel");
+  add(panel, "h2", "Выборы за 14 дней");
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const date = new Date();
+    date.setDate(date.getDate() - 13 + i);
+    const count = past.filter(p => p.at && new Date(p.at).toDateString() === date.toDateString()).length;
+    return { label: date.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }), count };
+  });
+  const max = Math.max(...days.map(d => d.count));
+  if (!max) { add(panel, "p", "Дёрни рычаг, и здесь появится график.", "soft"); return; }
+  const columns = add(panel, "div", "", "columns");
+  columns.setAttribute("role", "img");
+  columns.setAttribute("aria-label", "Выборы по дням: " +
+    days.filter(d => d.count).map(d => `${d.label} — ${d.count}`).join(", "));
+  days.forEach(d => {
+    const column = add(columns, "div");
+    column.dataset.tip = `${d.label}: ${d.count}`;
+    if (d.count) {
+      add(column, "span", String(d.count));
+      add(column, "i").style.height = 82 * d.count / max + "%";
+    }
+  });
+  const axis = add(panel, "div", "", "axis");
+  add(axis, "span", days[0].label);
+  add(axis, "span", "сегодня");
+}
+
+function drawStats() {
+  const view = $("viewStats");
+  view.replaceChildren();
+  hideTip();
+  add(view, "h2", "Моя игровая статистика", "pagehead");
+  if (!games.length) {
+    const panel = add(view, "section", "", "panel");
+    add(panel, "p", "Статистика появится, когда будет загружена библиотека.");
+    add(panel, "a", "Подключить Steam", "button").href = "#play";
+    return;
+  }
+  if (isDemo) add(view, "p", "Это пример с выдуманными играми, а не твоя библиотека.", "panel soft");
+
+  const liked = games.filter(g => ratings[g.name] === 1);
+  const disliked = games.filter(g => ratings[g.name] === -1);
+  const never = games.filter(g => !g.minutes).length;
+  const recent = games.reduce((s, g) => s + (g.recent || 0), 0);
+  const tiles = add(view, "div", "", "tiles");
+  const stats = [
+    [number(games.length), "Всего игр в библиотеке"],
+    [number(never), `Ни разу не запускал, это ${Math.round(100 * never / games.length)}%`],
+    [number(games.reduce((s, g) => s + g.minutes, 0) / 60), "Часов наиграно всего"],
+    [number(liked.length), "👍 Оценил положительно"],
+    [number(disliked.length), "👎 Оценил отрицательно"],
+    [number(ever.size), "Разных игр выпадало"]
+  ];
+  if (recent) stats.push([number(recent / 60), "Часов за две недели"]);
+  stats.forEach(([value, label]) => {
+    const tileBox = add(tiles, "div", "", "panel stat");
+    add(tileBox, "b", value);
+    add(tileBox, "span", label);
+  });
+
+  const charts = add(view, "div", "", "charts");
+  const ranges = [["Не запускал", 0, 1], ["Меньше 2 часов", 1, 120], ["2–20 часов", 120, 1200],
+                  ["20–100 часов", 1200, 6000], ["Больше 100 часов", 6000, Infinity]];
+  chart(charts, "Как играется библиотека", ranges.map(([label, from, to]) => {
+    const value = games.filter(g => g.minutes >= from && g.minutes < to).length;
+    return { label, value, text: number(value), tip: `игр: ${value}` };
+  }), "");
+  chart(charts, "Самые наигранные", games.filter(g => g.minutes >= 60)
+    .sort((a, b) => b.minutes - a.minutes).slice(0, 6)
+    .map(g => ({ label: g.name, value: g.minutes, text: number(g.minutes / 60) + " ч" })),
+    "Пока нет игр, где наиграно больше часа.");
+  const studying = games.some(g => !g.tags) && !isDemo ? "Жанры ещё изучаются." : "";
+  chart(charts, "Жанры среди понравившихся", genreRows(liked, () => 1, v => String(v)),
+    studying || (liked.length ? "У понравившихся игр жанры неизвестны."
+                              : "Отметь несколько игр «Подошло», и здесь появятся жанры."));
+  chart(charts, "Жанры по наигранным часам",
+    genreRows(games.filter(g => g.minutes >= 60), g => g.minutes / 60, v => number(v) + " ч"),
+    studying || "Здесь пока нечего показать.");
+  picksByDay(charts);
+
+  const last = add(charts, "section", "", "panel");
+  add(last, "h2", "Последние выборы");
+  if (past.length) {
+    add(last, "ol", "", "rows").append(...past.slice(0, 5).map(r => historyRow(r, false)));
+    add(last, "p").appendChild(Object.assign(document.createElement("a"),
+      { className: "button", href: "#history", textContent: "Вся история" }));
+  } else add(last, "p", "Пока пусто.", "soft");
+
+  if (studying) add(view, "p",
+    `Жанры изучены у ${games.filter(g => g.tags).length} из ${games.length} игр.`, "soft");
+}
+
+// Перерисовывает статистику, только когда она на экране
+let statsSkipped = 0;
+function refreshStats(every = 1) {
+  if ($("viewStats").hidden) return;
+  if (++statsSkipped < every) return;   // во время загрузки не чаще раза в 20 порций
+  statsSkipped = 0;
+  drawStats();
+}
+
+// Подсказка над полосой или столбиком
+function hideTip() { $("tip").hidden = true; }
+function showTip(event) {
+  const target = event.target.closest && event.target.closest("[data-tip]");
+  if (!target) return hideTip();
+  const tip = $("tip");
+  tip.textContent = target.dataset.tip;
+  tip.hidden = false;
+  const box = target.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8,
+    box.left + box.width / 2 - tip.offsetWidth / 2)) + "px";
+  tip.style.top = Math.max(8, box.top - tip.offsetHeight - 6) + "px";
+}
+document.addEventListener("pointerover", showTip);
+document.addEventListener("focusin", showTip);
+addEventListener("scroll", hideTip, { passive: true });
+
+// ---------- Вкладки ----------
+function route() {
+  const stats = location.hash === "#stats";
+  $("viewStats").hidden = !stats;
+  $("viewPlay").hidden = stats;
+  document.querySelectorAll("nav a").forEach(a => {
+    if (a.hash === (location.hash || "#play")) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  hideTip();
+  closeDetails();
+  if (stats) { drawStats(); scrollTo(0, 0); }
+  else if (location.hash === "#history") requestAnimationFrame(() => $("history").scrollIntoView());
+}
+addEventListener("hashchange", route);
+
+// ---------- Светлая и тёмная тема, анимации ----------
+const root = document.documentElement;
+function drawTheme() {
+  const dark = root.dataset.theme === "dark";
+  $("theme").textContent = dark ? "☀️" : "🌙";
+  add($("theme"), "span", dark ? " Светлая тема" : " Тёмная тема", "themeText");
+  $("theme").setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
+  document.querySelector("meta[name=theme-color]").content = dark ? "#1a1633" : "#ffffff";
+}
+$("theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+  drawTheme();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", event => {
+  try { if (localStorage.getItem("theme")) return; } catch (e) {}
+  root.dataset.theme = event.matches ? "dark" : "light";
+  drawTheme();
+});
+$("calm").checked = calm();
+$("calm").onchange = () => {
+  root.classList.toggle("calm", $("calm").checked);
+  try { localStorage.setItem("calm", $("calm").checked ? "1" : "0"); } catch (e) {}
+};
+
 // ---------- Запуск ----------
 $("refresh").onclick = () => { $("refresh").disabled = true; loadFromSteam().finally(() => $("refresh").disabled = false); };
 $("change").onclick = () => { collapse(false); $("status").textContent = ""; };
-$("demo").onclick = () => { loading++; steamId = ""; openHistory("demo"); useGames(demoGames, "Это пример, а не твоя библиотека."); };
+$("demo").onclick = () => {
+  loading++;
+  isDemo = true;
+  steamId = "";
+  openRatings("ratings:demo");
+  openHistory("demo");
+  useGames(demoGames, "Это пример, а не твоя библиотека.");
+};
 $("good").onclick = () => rate(1);
 $("bad").onclick = () => rate(-1);
 $("lever").onclick = pick;
 $("again").onclick = pick;
 $("reset").onclick = forgetHistory;
 $("forget").onclick = forgetHistory;
+$("showAll").onclick = () => { allShown = !allShown; drawHistory(); };
 $("more").onclick = () => openDetails(current);
 $("close").onclick = closeDetails;
+$("shade").onclick = closeDetails;
+addEventListener("keydown", event => { if (event.key === "Escape") closeDetails(); });
 $("neither").onclick = () => answer(null, offered.slice(-2).map(id => games.find(g => (g.appid || g.name) === id)));
 $("restart").onclick = () => { restartDuel(); settingsChanged(); };
+$("smart").onchange = () => { smart = $("smart").checked; settingsChanged(); };
 fillReel([null, null, null]);
 setUpChoices();
 drawChoices();
-
-// ---------- Светлая и тёмная тема ----------
-const systemDark = matchMedia("(prefers-color-scheme: dark)");
-const isDark = () => (document.documentElement.dataset.theme || (systemDark.matches ? "dark" : "light")) === "dark";
-function drawTheme() {
-  $("theme").textContent = isDark() ? "☀️" : "🌙";
-  $("theme").setAttribute("aria-label", isDark() ? "Включить светлую тему" : "Включить тёмную тему");
-}
-$("theme").onclick = () => {
-  const next = isDark() ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("theme", next); } catch (e) {}
-  drawTheme();
-};
-systemDark.addEventListener("change", drawTheme);
 drawTheme();
+route();
 
 $("login").onclick = () => {
   if (location.protocol === "file:" || /claude/.test(location.hostname)) {
@@ -1009,11 +1666,13 @@ else {
   if (library && library.profile === $("profile").value) {
     profile = library.profile;
     steamId = library.steamId || "";
+    player = library.player;
     useLibrary(library.games);
-    if (!steamId) loadFromSteam();   // запомнено старой версией сайта: обновляем
+    // запомнено старой версией сайта: в фоне берём из Steam свежие данные и профиль
+    if (!steamId || player === undefined) loadFromSteam();
   } else if ($("profile").value && location.pathname === "/") loadFromSteam();
 }
-if (location.search) history.replaceState(null, "", location.pathname);
+if (location.search) history.replaceState(null, "", location.pathname + location.hash);
 </script>
 </body>
 </html>

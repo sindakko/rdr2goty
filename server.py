@@ -1,7 +1,7 @@
 # Маленький сервер: отдаёт сайт и берёт библиотеку игр из Steam.
 # На хостинге ключ задаётся переменной окружения STEAM_KEY.
 # Для проверки у себя: python3 server.py и открыть http://localhost:8000
-import html, json, os, re, threading, time, urllib.parse, urllib.request
+import gzip, html, json, os, re, threading, time, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
@@ -95,8 +95,18 @@ def game_info(appid):
     return info
 
 
+def player_card(steam_id, key):
+    """Имя и аватар игрока. None, если Steam их не отдал."""
+    try:
+        data = get_json("https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/",
+                        {"key": key, "steamids": steam_id})["response"]["players"][0]
+        return {"name": data.get("personaname", ""), "avatar": data.get("avatarmedium", "")}
+    except Exception:
+        return None
+
+
 def load_library(profile):
-    """Номер игрока и все его игры: сначала самые наигранные."""
+    """Номер игрока, его имя с аватаром и все игры: сначала самые наигранные."""
     key = read_key()
     if not key:
         raise ValueError("На сайте не задан ключ Steam (STEAM_KEY).")
@@ -109,10 +119,32 @@ def load_library(profile):
         raise ValueError("Steam не показал игры. Открой в настройках приватности «Доступ к игровой информации».")
     owned.sort(key=lambda g: g.get("playtime_forever", 0), reverse=True)
     # last — когда играл в последний раз; Steam сообщает это не всегда (тогда 0)
-    return steam_id, [{"appid": g["appid"], "name": g["name"],
-                       "minutes": g.get("playtime_forever", 0),
-                       "last": g.get("rtime_last_played", 0)}
-                      for g in owned if not NOT_GAMES.search(g["name"])]
+    games = [{"appid": g["appid"], "name": g["name"],
+              "minutes": g.get("playtime_forever", 0),
+              "recent": g.get("playtime_2weeks", 0),   # за последние две недели
+              "last": g.get("rtime_last_played", 0)}
+             for g in owned if not NOT_GAMES.search(g["name"])]
+    return steam_id, player_card(steam_id, key), games
+
+
+rating_cache = {}   # номер игры -> (когда узнали, отзывы)
+
+
+def game_rating(appid):
+    """Сколько отзывов в Steam всего и сколько из них положительных (на всех языках)."""
+    saved = rating_cache.get(appid)
+    if saved and time.time() - saved[0] < 3600:
+        return saved[1]
+    try:
+        summary = get_json(f"https://store.steampowered.com/appreviews/{appid}",
+                           {"json": 1, "language": "all", "purchase_type": "steam",
+                            "num_per_page": 0})["query_summary"]
+        result = {"positive": summary["total_positive"], "total": summary["total_reviews"]}
+    except Exception as error:
+        print("Рейтинг не загрузился:", type(error).__name__)
+        return None
+    rating_cache[appid] = (time.time(), result)
+    return result
 
 
 def achievements(steam_id, appid):
@@ -194,6 +226,14 @@ class Handler(BaseHTTPRequestHandler):
     def send(self, code, content, kind):
         self.send_response(code)
         self.send_header("Content-Type", kind + "; charset=utf-8")
+        # картинку браузер может запомнить на сутки, остальное всегда свежее
+        self.send_header("Cache-Control", "max-age=86400" if kind == "image/png" else "no-cache")
+        # сжимаем страницу и ответы, чтобы сайт открывался быстрее
+        packed = "gzip" in self.headers.get("Accept-Encoding", "")
+        if packed and kind != "image/png" and len(content) > 1000:
+            content = gzip.compress(content, 6)
+            self.send_header("Content-Encoding", "gzip")
+        self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)
 
@@ -237,6 +277,10 @@ class Handler(BaseHTTPRequestHandler):
             if re.fullmatch(r"\d{17}", steam_id) and re.fullmatch(r"\d{1,9}", appid):
                 found = achievements(steam_id, appid)
             return self.send(200, json.dumps({"achievements": found}).encode(), "application/json")
+        if url.path == "/api/rating":
+            appid = urllib.parse.parse_qs(url.query).get("id", [""])[0]
+            found = game_rating(appid) if re.fullmatch(r"\d{1,9}", appid) else None
+            return self.send(200, json.dumps({"rating": found}).encode(), "application/json")
         if url.path == "/api/info":
             ids = urllib.parse.parse_qs(url.query).get("ids", [""])[0].split(",")[:5]
             found = {i: game_info(int(i)) for i in ids if re.fullmatch(r"\d{1,9}", i)}
@@ -245,8 +289,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path == "/api/library":
             profile = urllib.parse.parse_qs(url.query).get("profile", [""])[0]
             try:
-                steam_id, games = load_library(profile)
-                code, body = 200, {"steamid": steam_id, "games": games}
+                steam_id, player, games = load_library(profile)
+                code, body = 200, {"steamid": steam_id, "player": player, "games": games}
             except ValueError as error:
                 code, body = 400, {"error": str(error)}
             except Exception as error:
