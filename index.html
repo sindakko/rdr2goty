@@ -45,8 +45,8 @@
   svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
   /* каркас: боковая панель и содержимое */
-  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
-  .side{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;display:flex;flex-direction:column;gap:18px;padding:20px 14px;background:var(--surface);border-radius:0 26px 26px 0;box-shadow:var(--shadow)}
+  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:calc(100vh / var(--z,1));zoom:var(--z,1)}
+  .side{position:sticky;top:0;height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1));overflow:auto;display:flex;flex-direction:column;gap:18px;padding:20px 14px;background:var(--surface);border-radius:0 26px 26px 0;box-shadow:var(--shadow)}
   .brand{display:flex;align-items:center;gap:10px}
   .brand img{width:40px;height:40px;border-radius:11px}
   .brand h1{font-size:1.05rem;line-height:1.15;font-weight:800;letter-spacing:-.02em}
@@ -77,6 +77,19 @@
   #connect{order:3;width:100%;max-width:560px;display:grid;gap:10px}
   #steamForm{display:flex;flex-wrap:wrap;gap:8px}
   #profile{flex:1;min-width:190px;min-height:40px;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+
+  #status:empty{display:none}
+  #summary[hidden]~#status{width:100%;flex:none}
+  /* пока библиотека не подключена: слева приглашение, справа кнопки */
+  @media (min-width:981px){
+    #summary[hidden]~#connect{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,560px);column-gap:32px;align-content:center;padding:8px 4px}
+    #summary[hidden]~#connect>h2{grid-column:1;grid-row:1;align-self:center;font-size:1.5rem}
+    #summary[hidden]~#connect>p{grid-column:1;grid-row:2;align-self:center}
+    #summary[hidden]~#connect>:is(#login,#steamForm,#demo){grid-column:2}
+    #summary[hidden]~#connect>#login{grid-row:1}
+    #summary[hidden]~#connect>#steamForm{grid-row:2}
+    #summary[hidden]~#connect>#demo{grid-row:3}
+  }
 
   .board{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
   .col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
@@ -247,17 +260,17 @@
   }
   /* очень широкие: всё вместе с панелью по центру */
   @media (min-width:2200px){
-    .app{grid-template-columns:240px minmax(0,1fr);max-width:1980px;margin:0 auto}
-    .side{top:20px;height:calc(100vh - 40px);margin-top:20px;border-radius:20px}
+    .app{grid-template-columns:240px minmax(0,1fr);max-width:1980px;margin:0 auto;padding:0 16px}
+    .side{top:20px;height:calc(100vh / var(--z,1) - 40px);margin-top:20px;border-radius:20px}
     main{max-width:none;padding:20px 24px 56px}
     .board{grid-template-columns:320px minmax(0,1fr) 500px;gap:24px}
     #viewPlay,#viewStats{gap:24px}
   }
-  @media (min-width:2400px) and (min-height:1250px){
-    body{font-size:16px}
-    .stage{--tile:92px;--arm:88px}
-    .app{max-width:2100px}
-  }
+  /* крупные мониторы: весь интерфейс увеличивается, а не теряется в пустоте */
+  @media (min-width:2000px) and (min-height:1050px){:root{--z:1.15}}
+  @media (min-width:2300px) and (min-height:1180px){:root{--z:1.35}}
+  @media (min-width:3200px) and (min-height:1650px){:root{--z:1.7}}
+  @media (min-width:3700px) and (min-height:1900px){:root{--z:2}}
 
   /* узкие экраны */
   @media (max-width:1180px){
