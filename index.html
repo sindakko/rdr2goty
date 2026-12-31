@@ -8,6 +8,7 @@
 <title>Во что поиграть</title>
 <link rel="icon" type="image/png" href="icon.png?v=1">
 <link rel="apple-touch-icon" href="icon.png?v=1">
+<link rel="preconnect" href="https://cdn.cloudflare.steamstatic.com">
 <meta name="claude:search" content="Сайт подбирает игру из библиотеки Steam по режиму и настроению: выбери, что хочется, и дёрни рычаг.">
 <script>
   // тема и «меньше анимаций» ставятся до первой отрисовки, чтобы экран не мигал
@@ -49,13 +50,14 @@
   .brand{display:flex;align-items:center;gap:10px}
   .brand img{width:40px;height:40px;border-radius:11px}
   .brand h1{font-size:1.05rem;line-height:1.15;font-weight:800;letter-spacing:-.02em}
-  #who{display:flex;gap:10px;align-items:center;padding:9px;background:var(--raise);border-radius:16px;min-width:0}
+  #who{display:flex;gap:10px;align-items:center;padding:9px;background:var(--raise);border-radius:12px;min-width:0}
   #who div{min-width:0;line-height:1.3}
   #avatar{width:44px;height:44px;border-radius:12px;flex:none}
   #nick{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   nav{display:grid;gap:4px}
   nav a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:var(--soft);text-decoration:none;font-weight:600}
   nav a:hover{background:var(--raise);color:var(--ink)}
+  nav a:active{transform:scale(.97)}
   nav a[aria-current=page]{background:var(--tint);color:var(--ink)}
   .prefs{margin-top:auto;display:grid;gap:12px}
   .switch{display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:600;font-size:.87rem}
@@ -76,7 +78,7 @@
   #steamForm{display:flex;flex-wrap:wrap;gap:8px}
   #profile{flex:1;min-width:190px;min-height:40px;background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 
-  .board{display:grid;grid-template-columns:326px minmax(0,1fr);gap:16px;align-items:start}
+  .board{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
   .col{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 
   /* настройки */
@@ -85,7 +87,7 @@
   .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .chips label{position:relative;cursor:pointer}
   .chips input{position:absolute;opacity:0;pointer-events:none}
-  .chips span{display:flex;align-items:center;height:100%;min-height:42px;padding:6px 10px;border-radius:12px;background:var(--raise);border:1px solid transparent;font-size:.83rem;font-weight:600;line-height:1.2;touch-action:manipulation;transition:background .2s,border-color .2s,color .2s,transform .15s}
+  .chips span{display:flex;align-items:center;height:100%;min-height:42px;padding:6px 8px;border-radius:12px;background:var(--raise);border:1px solid transparent;font-size:.79rem;font-weight:600;line-height:1.2;touch-action:manipulation;transition:background .2s,border-color .2s,color .2s,transform .15s}
   .chips label:hover span{border-color:var(--accent)}
   .chips label:active span{transform:scale(.96)}
   .chips input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--on)}
@@ -93,57 +95,51 @@
   #modeNote,#moodNote{margin-top:8px}
   #modeNote:empty,#moodNote:empty{display:none}
   #smartRow{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-  #pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-  #pair:empty{display:none}
-  #pair button{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px;background:var(--raise);color:var(--ink);border-color:transparent;font-size:.82rem;line-height:1.25;overflow-wrap:anywhere}
-  #pair button:hover:not(:disabled){border-color:var(--accent);filter:none;transform:translateY(-2px)}
-  #pair img{width:100%;aspect-ratio:460/215;object-fit:cover;border-radius:8px}
-
   /* игровой автомат */
-  .stage{--tile:104px;--arm:108px;--pivot:calc(var(--tile) * 1.5 - 10px);padding:13px 16px 10px;border-radius:28px;border:3px solid var(--gold);color:#fff;background:radial-gradient(120% 90% at 50% 0,#4a2fc4,#24146e 62%,#170e4a);box-shadow:0 30px 60px -34px #3b22a6}
-  .lamps{display:flex;justify-content:space-between;padding:0 6px 11px}
-  .lamps i{width:9px;height:9px;border-radius:50%;background:var(--gold);opacity:.4}
+  .stage{--tile:74px;--arm:74px;--pivot:calc(var(--tile) * 1.5 - 8px);padding:10px 12px 8px;border-radius:20px;border:3px solid var(--gold);color:#fff;background:radial-gradient(120% 90% at 50% 0,#4a2fc4,#24146e 62%,#170e4a);box-shadow:0 30px 60px -34px #3b22a6}
+  .lamps{display:flex;justify-content:space-between;padding:0 6px 8px}
+  .lamps i{width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:.4}
   .rolling .lamps i{animation:lamp .5s steps(1) infinite}
   .rolling .lamps i:nth-child(even){animation-delay:.25s}
   @keyframes lamp{50%{opacity:1;box-shadow:0 0 10px var(--gold)}}
-  .machine{display:flex;gap:14px}
+  .machine{display:flex;gap:10px}
   .window{position:relative;flex:1;min-width:0;height:calc(var(--tile) * 3);overflow:hidden;border-radius:16px;background:#0b0724;container-type:inline-size}
   .window::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(#0b0724ee,#0b072400 32%,#0b072400 68%,#0b0724ee)}
   .window::after{content:"";position:absolute;left:4px;right:4px;top:var(--tile);height:var(--tile);z-index:3;pointer-events:none;border:3px solid var(--gold);border-radius:12px}
-  .tile{height:var(--tile);padding:9px 14px;display:flex;align-items:center;justify-content:center;gap:16px}
+  .tile{height:var(--tile);padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:16px}
   .art{position:relative;display:grid;place-items:center;flex:none;aspect-ratio:460/215;overflow:hidden;padding:3px;border-radius:10px;background:#2a1b73;color:#fff;text-align:center;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
   .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .tile .art{height:100%;font-size:.8rem}
-  .tile .name{flex:1;min-width:0;font-size:1.02rem;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tile .art{height:100%;font-size:.65rem}
+  .tile .name{flex:1;min-width:0;font-size:.95rem;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   @container (max-width:430px){.tile .name{display:none}}
-  #lever{position:relative;flex:none;width:66px;height:calc(var(--tile) * 3);min-height:0;padding:0;background:none;border:0;border-radius:14px}
+  #lever{position:relative;flex:none;width:52px;height:calc(var(--tile) * 3);min-height:0;padding:0;background:none;border:0;border-radius:14px}
   #lever:hover:not(:disabled){filter:none}
   #lever:active:not(:disabled){transform:none}
   #lever:disabled{opacity:1}
   #lever span{position:absolute;display:block}
-  .slot{left:25px;top:18px;bottom:40px;width:16px;border-radius:9px;background:#0b0724;box-shadow:inset 0 0 0 2px #ffffff1f}
-  .stick{left:29px;top:calc(var(--pivot) - var(--arm));width:8px;height:var(--arm);border-radius:4px;background:linear-gradient(90deg,#8a8aa0,#fff,#8a8aa0);transform-origin:bottom}
-  .hub{left:19px;top:calc(var(--pivot) - 14px);width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a5a5bd 50%,#4b4b68)}
-  .ball{left:11px;top:calc(var(--pivot) - var(--arm) - 22px);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffd6d6,#ff5468 26%,#d21f3c 62%,#82081f);box-shadow:0 6px 14px #0008;transition:scale .2s,box-shadow .2s}
+  .slot{left:19px;top:14px;bottom:28px;width:14px;border-radius:9px;background:#0b0724;box-shadow:inset 0 0 0 2px #ffffff1f}
+  .stick{left:23px;width:6px;top:calc(var(--pivot) - var(--arm));height:var(--arm);border-radius:4px;background:linear-gradient(90deg,#8a8aa0,#fff,#8a8aa0);transform-origin:bottom}
+  .hub{left:15px;top:calc(var(--pivot) - 11px);width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a5a5bd 50%,#4b4b68)}
+  .ball{left:9px;top:calc(var(--pivot) - var(--arm) - 17px);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffd6d6,#ff5468 26%,#d21f3c 62%,#82081f);box-shadow:0 6px 14px #0008;transition:scale .2s,box-shadow .2s}
   #lever:hover:not(:disabled) .ball{scale:1.1;box-shadow:0 0 0 6px #ffc94a40,0 6px 14px #0008}
-  .pull-label{left:0;right:0;bottom:6px;text-align:center;font-size:.85rem;font-weight:700;color:var(--gold)}
+  .pull-label{left:0;right:0;bottom:3px;text-align:center;font-size:.78rem;font-weight:700;color:var(--gold)}
   #lever.pulled .stick{animation:pull 1.1s linear}
   #lever.pulled .ball{animation:ball 1.1s linear,near 1.1s ease-in-out}
   @keyframes pull{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.7,1)}35%{transform:scaleY(-.75);animation-timing-function:ease-in-out}48%{transform:scaleY(-.75);animation-timing-function:cubic-bezier(.3,0,.3,1)}82%{transform:scaleY(1.08)}100%{transform:none}}
   @keyframes ball{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.7,1)}35%{transform:translateY(calc(var(--arm) * 1.75));animation-timing-function:ease-in-out}48%{transform:translateY(calc(var(--arm) * 1.75));animation-timing-function:cubic-bezier(.3,0,.3,1)}82%{transform:translateY(calc(var(--arm) * -.08))}100%{transform:none}}
   @keyframes near{17%{scale:1.22}35%{scale:1}}
-  #hint{margin-top:8px;text-align:center;font-size:.87rem;color:#ddd6ff}
+  #hint{margin-top:6px;text-align:center;font-size:.82rem;color:#ddd6ff}
 
   /* карточка победителя */
-  #result{display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;scroll-margin:12px;transition:opacity .25s,filter .25s}
+  #result{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px;scroll-margin:12px;transition:opacity .25s,filter .25s}
   #result.busy{opacity:.35;filter:saturate(.3)}
   #result.wide,#result.plain{grid-template-columns:minmax(0,1fr)}
   #poster{align-self:start}
-  #cover{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:14px;background:var(--raise);box-shadow:0 18px 30px -16px #000a;transition:transform .3s}
+  #cover{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;background:var(--raise);box-shadow:0 18px 30px -16px #000a;transition:transform .3s}
   #cover:hover{transform:translateY(-4px) scale(1.015)}
   #result.wide #cover{aspect-ratio:460/215;max-width:460px}
-  .info{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0}
-  #resultName{font-size:1.6rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+  .info{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start;min-width:0}
+  #resultName{font-size:1.45rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
   #genres{display:flex;flex-wrap:wrap;gap:6px}
   #genres:empty{display:none}
   #genres span{padding:3px 10px;border-radius:999px;background:var(--tint);font-size:.8rem;font-weight:600}
@@ -173,7 +169,7 @@
   .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
   .rows{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
   .rows:empty{display:none}
-  .row{display:flex;align-items:center;gap:10px;min-width:0;padding:6px;border-radius:14px;background:var(--raise);transition:transform .2s}
+  .row{display:flex;align-items:center;gap:10px;min-width:0;padding:6px;border-radius:12px;background:var(--raise);transition:transform .2s}
   .row:hover{transform:translateY(-2px)}
   .row .art{height:40px;border-radius:8px;font-size:0}
   .row .text{flex:1;min-width:0;line-height:1.3}
@@ -186,11 +182,17 @@
 
   /* статистика */
   .pagehead{font-size:1.6rem;font-weight:800}
-  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
-  .stat b{display:block;font-size:1.9rem;font-weight:700;line-height:1.15}
-  .stat span{color:var(--soft);font-size:.85rem}
-  .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .stat{padding:12px 14px}
+  .stat b{display:block;font-size:1.75rem;font-weight:700;line-height:1.15}
+  .stat span{display:block;font-size:.85rem;font-weight:600}
+  .stat small{display:block;color:var(--soft);font-size:.76rem;line-height:1.35;margin-top:2px}
+  .charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
+  .charts .panel{display:flex;flex-direction:column;min-width:0}
   .charts .panel>p{margin-top:8px}
+  .charts .note{margin-top:auto;padding-top:10px;color:var(--soft);font-size:.78rem;line-height:1.4}
+  .charts h3{margin-top:10px}
+  .charts .rows{grid-template-columns:minmax(0,1fr)}
   .bars{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px}
   .bars li{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr) auto;gap:10px;align-items:center;padding:3px 6px;border-radius:8px}
   .bars li:hover,.bars li:focus-visible{background:var(--raise)}
@@ -220,10 +222,47 @@
   @keyframes slide{from{opacity:0;transform:translateX(40px)}}
   @keyframes fade{from{opacity:0}}
 
+  #waiting{display:none}
+  /* большие мониторы: настройки, автомат и карточка стоят рядом */
+  @media (min-width:1680px){
+    main{max-width:1564px}
+    .board{grid-template-columns:300px minmax(0,1fr) 430px;gap:20px}
+    .col.play{display:contents}
+    .board{grid-template-rows:auto 1fr}
+    .settings{grid-column:1;grid-row:1 / span 2}
+    #stage{grid-column:2;grid-row:1}
+    #history{grid-column:2;grid-row:2;align-self:start}
+    #result,#waiting{grid-column:3;grid-row:1 / span 2;align-self:start}
+    #result,#result.wide,#result.plain{grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+    #cover,#result.wide #cover{aspect-ratio:460/215;max-width:none}
+    #result[hidden]+#waiting{display:grid;place-content:center;text-align:center;min-height:287px;box-shadow:none;background:transparent;border:2px dashed var(--line)}
+    #viewPlay,#viewStats{gap:20px}
+    .tiles{grid-template-columns:repeat(8,minmax(0,1fr))}
+    .charts{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  }
+  @media (min-width:1680px) and (max-width:1899px){
+    .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .board{grid-template-columns:280px minmax(0,1fr) 390px}
+  }
+  /* очень широкие: всё вместе с панелью по центру */
+  @media (min-width:2200px){
+    .app{grid-template-columns:240px minmax(0,1fr);max-width:1980px;margin:0 auto}
+    .side{top:20px;height:calc(100vh - 40px);margin-top:20px;border-radius:20px}
+    main{max-width:none;padding:20px 24px 56px}
+    .board{grid-template-columns:320px minmax(0,1fr) 500px;gap:24px}
+    #viewPlay,#viewStats{gap:24px}
+  }
+  @media (min-width:2400px) and (min-height:1250px){
+    body{font-size:16px}
+    .stage{--tile:92px;--arm:88px}
+    .app{max-width:2100px}
+  }
+
   /* узкие экраны */
   @media (max-width:1180px){
-    .board{grid-template-columns:286px minmax(0,1fr)}
-    #result{grid-template-columns:160px minmax(0,1fr)}
+    .board{grid-template-columns:272px minmax(0,1fr)}
+    #result{grid-template-columns:150px minmax(0,1fr)}
   }
   @media (max-width:980px){
     .app{display:block}
@@ -239,8 +278,14 @@
     nav a{flex:1;justify-content:center;gap:6px;padding:9px 6px}
     .side .switch{order:4;width:100%;justify-content:flex-end;font-weight:400;color:var(--soft)}
     .board{grid-template-columns:minmax(0,1fr)}
-    .settings{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
-    #result{grid-template-columns:200px minmax(0,1fr)}
+    #result{grid-template-columns:170px minmax(0,1fr)}
+  }
+  @media (min-width:641px) and (max-width:980px){
+    #wish{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;grid-auto-flow:row dense}
+    #wish>h2,#smartRow{grid-column:1/-1}
+    #wish>h3:nth-of-type(1),#modes,#modeNote{grid-column:1}
+    #wish>h3:nth-of-type(2),#moods,#moodNote{grid-column:2}
+    #modes,#moods{align-content:start}
   }
   @media (max-width:640px){
     main{padding:12px 10px calc(32px + env(safe-area-inset-bottom))}
@@ -255,7 +300,7 @@
     #count,#status{width:100%;flex:none}
     #refresh,#change,#steamForm button{flex:1}
     #demo{width:100%}
-    .stage{--tile:88px;--arm:88px;padding:11px 10px 8px;border-radius:22px}
+    .stage{--tile:70px;--arm:70px;padding:10px 8px 8px}
     .machine{gap:8px}
     .tile{padding:7px 8px}
     #result,#result.wide,#result.plain{grid-template-columns:minmax(0,1fr)}
@@ -264,6 +309,7 @@
     .actions>button,.actions>a.button{flex:1 1 130px}
     #again{flex-basis:100%}
     .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .charts{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
     .thumbs{grid-template-columns:1fr}
     #details{width:100%}
   }
@@ -326,18 +372,9 @@
             <label class="switch"><input type="checkbox" id="smart" checked><span>Персонализация<small>Учитывать оценки, часы и прошлые выпадения</small></span></label>
           </div>
         </section>
-        <section id="duel" class="panel" hidden>
-          <h2>К чему сейчас ближе?</h2>
-          <p id="round" class="soft"></p>
-          <div id="pair"></div>
-          <div class="actions">
-            <button id="neither" class="second">Ни то, ни другое</button>
-            <button id="restart" class="second">Начать заново</button>
-          </div>
-        </section>
       </div>
 
-      <div class="col">
+      <div class="col play">
         <section id="stage" class="stage" aria-label="Игровой автомат">
           <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="machine">
@@ -367,9 +404,7 @@
             </div>
           </div>
         </section>
-      </div>
-    </div>
-
+        <div id="waiting" class="panel"><p><b>Здесь появится игра</b></p><p class="soft">Выбери настройки и дёрни рычаг.</p></div>
     <section id="history" class="panel" hidden>
       <div class="head">
         <h2>Уже выпадали</h2>
@@ -379,6 +414,9 @@
       <ol id="past" class="rows"></ol>
       <button id="showAll" class="second" hidden></button>
     </section>
+      </div>
+    </div>
+
   </div>
 
   <div id="viewStats" hidden></div>
@@ -446,82 +484,6 @@ function vector(game) {
   const v = features(game);
   Object.keys(v).forEach(t => v[t] *= rarity[t] || 1);
   return v;
-}
-
-// Косинусное сходство: 0 — ничего общего, 1 — одинаковые
-function similarity(a, b) {
-  const x = vector(a), y = vector(b);
-  const length = v => Math.sqrt(Object.values(v).reduce((s, n) => s + n * n, 0));
-  const dot = Object.keys(x).reduce((s, t) => s + x[t] * (y[t] || 0), 0);
-  return dot ? dot / (length(x) * length(y)) : 0;
-}
-
-function shared(a, b) {
-  const x = vector(a), y = vector(b);
-  return Object.keys(x).filter(t => y[t]).sort((p, q) => x[q] * y[q] - x[p] * y[p])
-    .slice(0, 3).map(t => t.replace("genre:", ""));
-}
-
-// ---------- Пары: «к чему сейчас ближе?» ----------
-const ROUNDS = 3;
-let chosen = [], rejected = [], offered = [], round = 0;
-
-const described = () => games.filter(g => Object.keys(features(g)).length);
-const anyOf = list => list[Math.floor(Math.random() * list.length)];
-
-function makePair() {
-  // предлагаем знакомые игры: по ним проще решить
-  let pool = described().filter(g => !offered.includes(g.appid || g.name));
-  const known = pool.filter(g => g.minutes > 0);
-  if (known.length >= 6) pool = known.slice(0, 40);
-  if (pool.length < 2) return [];
-  const first = anyOf(pool);
-  // вторая — непохожая на первую, чтобы выбор что-то значил
-  const others = pool.filter(g => g !== first)
-    .sort((a, b) => similarity(first, a) - similarity(first, b));
-  return [first, anyOf(others.slice(0, Math.max(1, Math.floor(others.length / 3))))];
-}
-
-function drawDuel() {
-  const enough = described().length >= 4;
-  $("duel").hidden = !enough;
-  if (!enough) return;
-  const pair = round < ROUNDS ? makePair() : [];
-  $("neither").hidden = !pair.length;
-  $("round").textContent = pair.length
-    ? `Выбор ${round + 1} из ${ROUNDS}. Можно пропустить и сразу дёрнуть рычаг.`
-    : `Выбрано: ${chosen.map(g => g.name).join(", ") || "ничего"}. Теперь дёрни рычаг.`;
-  $("pair").replaceChildren(...pair.map((game, i) => {
-    const button = document.createElement("button");
-    if (game.image) {
-      const image = add(button, "img");
-      image.alt = "";
-      image.src = game.image;
-      image.onerror = () => image.remove();
-    }
-    add(button, "span", game.name);
-    button.onclick = () => answer(game, pair[1 - i]);
-    return button;
-  }));
-  offered.push(...pair.map(g => g.appid || g.name));
-}
-
-function answer(yes, no) {
-  blocked.clear();   // новый выбор в паре — тоже новые настройки
-  saveHistory();
-  drawHistory();
-  if (yes) chosen.push(yes);
-  rejected.push(...[no].flat());
-  round++;
-  resetResult();
-  drawDuel();
-  updateHint();
-}
-
-function restartDuel() {
-  chosen = []; rejected = []; offered = []; round = 0;
-  resetResult();
-  drawDuel();
 }
 
 // ---------- Что запоминается в этом браузере ----------
@@ -739,6 +701,7 @@ let blocked = new Set();    // что пока не должно выпадат�
 let ever = new Set();       // все разные игры, которые выпадали
 let historyKey = "history";
 let allShown = false;
+let lastPicked = [];        // три последние рекомендации, переживают и сброс истории
 const HISTORY_SHORT = 6;
 const idOf = game => String(game.appid || game.name);
 
@@ -748,15 +711,17 @@ function openHistory(key) {
   past = saved.past || [];
   blocked = new Set(saved.blocked || []);
   ever = new Set(saved.ever || past.map(idOf));
+  lastPicked = saved.last || past.slice(0, 3).map(idOf);
   allShown = false;
   entry = null;
 }
 function saveHistory() {
-  write(historyKey, { past, blocked: [...blocked], ever: [...ever] });
+  write(historyKey, { past, blocked: [...blocked], ever: [...ever], last: lastPicked });
 }
 function addToHistory(game) {
   blocked.add(idOf(game));
   ever.add(idOf(game));
+  lastPicked = [idOf(game), ...lastPicked.filter(id => id !== idOf(game))].slice(0, 3);
   entry = { appid: game.appid, name: game.name, image: game.image, at: Date.now(), vote: 0 };
   past = [entry, ...past].slice(0, 100);
   saveHistory();
@@ -788,7 +753,8 @@ function when(at) {
   const time = date.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   if (days === 0) return `сегодня в ${time}`;
   if (days === 1) return `вчера в ${time}`;
-  return date.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+  const year = date.getFullYear() === today.getFullYear() ? {} : { year: "numeric" };
+  return date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", ...year }) + ` в ${time}`;
 }
 
 // Маленькая обложка; пока картинки нет, видно название
@@ -877,8 +843,9 @@ function taste() {
   const tags = {}, genres = {};
   games.forEach(g => {
     let score = g.minutes ? Math.log1p(g.minutes / 60) : 0;
-    if (ratings[g.name] === 1) score += 3;
-    if (ratings[g.name] === -1) score -= 2 * (1 - forgiven(g.name));
+    if (ratings[g.name] === 1) score += 3;   // 👍 усиливает метки и жанры этой игры
+    // свежая 👎 вычитает их; часы такой игры снова считаются постепенно
+    if (ratings[g.name] === -1) score = score * forgiven(g.name) - 2 * (1 - forgiven(g.name));
     if (!score) return;
     Object.entries(unit(vector(g))).forEach(([t, v]) => tags[t] = (tags[t] || 0) + v * score);
     genreNames(g).forEach(n => genres[n] = (genres[n] || 0) + score);
@@ -900,7 +867,7 @@ function weight(game, like) {
   if (!smart) return 1;
   let points = 0.35 + 1.5 * (mode === "surprise" ? 0.3 : affinity(game, like));
   if (game.minutes === 0) points *= 1.3;                  // ещё не пробовал
-  if (ratings[game.name] === 1) points *= 1.3;
+  if (ratings[game.name] === 1) points *= 1.5;
   if (ratings[game.name] === -1) points *= 0.15 + 0.85 * forgiven(game.name);
   const last = past.find(p => p.at && idOf(p) === idOf(game));
   if (last) {                                             // недавно уже выпадала
@@ -910,17 +877,6 @@ function weight(game, like) {
   return points;
 }
 
-// Самая близкая из выбранных игр и оценка с учётом отвергнутых
-function match(game) {
-  let like = null, best = 0;
-  chosen.forEach(c => {
-    const s = similarity(game, c);
-    if (s > best) { best = s; like = c; }
-  });
-  const average = list => list.reduce((s, g) => s + similarity(game, g), 0) / (list.length || 1);
-  return { game, like, score: (best + average(chosen)) / 2 - 0.3 * average(rejected) };
-}
-
 function randomByWeight(list) {
   const like = smart ? taste() : null;
   const weights = list.map(g => weight(g, like));
@@ -928,19 +884,9 @@ function randomByWeight(list) {
   return list[weights.findIndex(w => (number -= w) < 0)] || list[0];
 }
 
-// Режим и настроение, а выбор в парах сужает список до похожих
-function pool() {
-  const suitable = candidates();
-  if (!chosen.length) return suitable;
-  const like = suitable.filter(g => !chosen.includes(g)).map(match)
-    .filter(m => m.like && m.score > 0).sort((a, b) => b.score - a.score);
-  if (!like.length) return suitable;
-  return like.filter(m => m.score >= like[0].score * 0.7).slice(0, 8).map(m => m.game);
-}
-
 function updateHint() {
   if (!games.length) { $("hint").textContent = "Нажми на рычаг"; return; }
-  const free = pool().filter(g => !blocked.has(idOf(g))).length;
+  const free = candidates().filter(g => !blocked.has(idOf(g))).length;
   $("hint").textContent = free
     ? `Нажми на рычаг. Участвует игр: ${free}`
     : "Выбирать не из чего: измени настройки или сбрось историю";
@@ -991,6 +937,13 @@ function drawGenres(game) {
   }));
 }
 
+const wideArt = matchMedia("(max-width:640px), (min-width:1680px)");
+wideArt.addEventListener("change", () => {
+  if (!current || $("result").hidden) return;
+  $("result").classList.remove("wide");
+  drawCover(current);
+});
+
 // Высокая обложка, а если её нет у игры, обычная широкая
 function drawCover(game) {
   const poster = $("poster"), cover = $("cover"), card = $("result");
@@ -998,7 +951,7 @@ function drawCover(game) {
   cover.removeAttribute("src");
   poster.hidden = !(game && game.image);
   if (poster.hidden) { card.classList.add("wide"); return; }
-  const narrow = matchMedia("(max-width:640px)").matches;
+  const narrow = wideArt.matches;
   const tall = game.appid && !narrow
     ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appid}/library_600x900.jpg` : "";
   if (!tall) card.classList.add("wide");
@@ -1131,6 +1084,12 @@ async function getAchievements(game) {
   } catch (e) { return null; }
 }
 
+// Три последние рекомендации пропускаем, пока есть из чего выбирать
+function fresh(list) {
+  const other = list.filter(g => !lastPicked.includes(idOf(g)));
+  return other.length ? other : list.filter(g => idOf(g) !== lastPicked[0]).concat(list).slice(0, Math.max(1, list.length - 1));
+}
+
 // Называем только то, что действительно повлияло на выбор
 function explain(game) {
   const why = [];
@@ -1142,10 +1101,6 @@ function explain(game) {
   if (hit.length) why.push("Под настроение " + hit
     .map(m => `«${m.short}» (${moodTags(game, m).slice(0, 2).join(", ")})`).join(", ") + ".");
   if (hit.length && hit.length < wished.length) why.push("Игр, подходящих сразу под всё выбранное, здесь нет.");
-  if (chosen.length) {
-    const like = match(game).like;
-    if (like) why.push(`Похожа на «${like.name}»: ${shared(game, like).join(", ")}.`);
-  }
   if (smart) {
     if (ratings[game.name] === 1) why.push("Раньше ты отметил её «Подошло».");
     if (ratings[game.name] === -1) why.push("Ты отмечал «Не то», но это не навсегда: шанс понемногу возвращается.");
@@ -1158,6 +1113,8 @@ function explain(game) {
       if (close.length && affinity(game, like) > 0.25)
         why.push(`Близка твоему вкусу по часам и оценкам: ${close.join(", ")}.`);
     }
+    const before = past.find(p => p.at && idOf(p) === idOf(game));
+    if (before && Date.now() - before.at < 7 * 864e5) why.push("Уже выпадала на этой неделе, поэтому шанс был ниже.");
     if (!game.minutes && mode !== "new") why.push("Ещё не запускал: таким играм шанс чуть выше.");
   } else why.push("Персонализация выключена: у всех подходящих игр равный шанс.");
   if (why.length === 0) why.push("Случайный выбор из всей библиотеки.");
@@ -1177,7 +1134,7 @@ async function pick() {
       : "Выбери другой режим или сними часть настроений."]);
     return;
   }
-  let left = pool().filter(g => !blocked.has(idOf(g)));
+  let left = candidates().filter(g => !blocked.has(idOf(g)));
   if (!left.length) {
     show("Все подходящие уже выпадали", ["Сбрось историю или поменяй режим и настроение."]);
     return;
@@ -1189,7 +1146,7 @@ async function pick() {
   if (!card.hidden) { card.classList.add("busy"); card.inert = true; }
   $("lever").disabled = true;
   const number = turn;
-  let game = randomByWeight(left), extra = null;
+  let game = randomByWeight(fresh(left)), extra = null;
   if (mode === "unfinished") {
     // пройденные на все достижения пропускаем
     for (let tries = 0; tries < 4; tries++) {
@@ -1203,7 +1160,7 @@ async function pick() {
         show("Всё пройдено", ["У оставшихся подходящих игр получены все достижения."]);
         return;
       }
-      game = randomByWeight(left);
+      game = randomByWeight(fresh(left));
       extra = null;
     }
   }
@@ -1327,6 +1284,7 @@ async function openDetails(game) {
 }
 
 // ---------- Профиль Steam ----------
+let fetched = 0;       // когда библиотеку брали из Steam
 let player;            // имя и аватар; undefined — ещё не спрашивали
 let isDemo = false;
 
@@ -1346,7 +1304,7 @@ let loading = 0;    // номер текущей загрузки, чтобы о
 const pause = ms => new Promise(done => setTimeout(done, ms));
 
 function remember() {
-  write("library", { profile, steamId, player, games });
+  write("library", { profile, steamId, player, games, fetched });
 }
 const recall = () => read("library", null);
 function collapse(yes) {
@@ -1354,23 +1312,25 @@ function collapse(yes) {
   $("connect").hidden = yes;
 }
 
-function useGames(list, message) {
+function useGames(list, message, keep) {
   games = list;
   countRarity();
   $("status").textContent = message;
-  restartDuel();
+  if (!keep) resetResult();   // при тихом обновлении карточка остаётся на экране
   drawChoices();
-  fillReel(list.slice(0, 3));
+  if (!keep) fillReel(list.slice(0, 3));
   drawHistory();
   drawWho();
   refreshStats();
 }
 
-function useLibrary(list) {
+function useLibrary(list, keep) {
   isDemo = false;
-  openRatings("ratings");
-  openHistory(steamId || profile);
-  useGames(list, "");
+  if (!keep) {
+    openRatings("ratings");
+    openHistory(steamId || profile);
+  }
+  useGames(list, "", keep);
   $("count").textContent = `Загружено игр: ${list.length}`;
   collapse(true);
   loadInfo();
@@ -1399,7 +1359,6 @@ async function loadInfo() {
     countRarity();
     remember();
     drawChoices();
-    if ($("duel").hidden) drawDuel();
     refreshStats(20);
   }
   const tagged = games.filter(g => g.tags && Object.keys(g.tags).length).length;
@@ -1409,7 +1368,17 @@ async function loadInfo() {
   refreshStats();
 }
 
-async function loadFromSteam() {
+// Раз в день запоминаем, сколько Steam насчитал за две недели: так будет с чем сравнить
+function takeSnapshot() {
+  if (!steamId || !games.some(g => g.recent !== undefined)) return;
+  const day = new Date().toDateString();
+  const list = read("snapshots:" + steamId, []).filter(x =>
+    new Date(x.at).toDateString() !== day && Date.now() - x.at < 60 * 864e5);
+  list.push({ at: Date.now(), recent: games.reduce((s, g) => s + (g.recent || 0), 0) });
+  write("snapshots:" + steamId, list);
+}
+
+async function loadFromSteam(quiet) {
   profile = $("profile").value.trim();
   $("status").textContent = "Загружаю список игр…";
   try {
@@ -1419,10 +1388,13 @@ async function loadFromSteam() {
     try { localStorage.setItem("profile", profile); } catch (e) {}
     // то, что уже изучено, второй раз не запрашиваем
     const old = new Map(((recall() || {}).games || []).map(g => [g.appid, g]));
+    const same = quiet === true && steamId === data.steamid && !isDemo;
     steamId = data.steamid || "";
     player = data.player;
+    fetched = Date.now();
     const list = data.games.map(g => ({ ...old.get(g.appid), ...g }));
-    useLibrary(list);
+    useLibrary(list, same);
+    takeSnapshot();
     remember();
   } catch (e) {
     $("status").textContent = "Здесь Steam не подключён. Это пробная версия: нажми «Показать на примере».";
@@ -1434,10 +1406,12 @@ $("steamForm").onsubmit = event => { event.preventDefault(); loadFromSteam(); };
 const number = value => Math.round(value).toLocaleString("ru-RU");
 
 // Горизонтальные полосы: один ряд данных, значение подписано у каждой
-function chart(parent, title, rows, empty) {
+function card(parent, title) {
   const panel = add(parent, "section", "", "panel");
   add(panel, "h2", title);
-  if (!rows.length) { add(panel, "p", empty, "soft"); return; }
+  return panel;
+}
+function bars(panel, rows) {
   const max = Math.max(1, ...rows.map(r => r.value));
   const list = add(panel, "ul", "", "bars");
   rows.forEach(r => {
@@ -1450,17 +1424,57 @@ function chart(parent, title, rows, empty) {
     add(line, "span", r.text, "value");
   });
 }
+function chart(parent, title, rows, empty, note) {
+  const panel = card(parent, title);
+  if (rows.length) bars(panel, rows);
+  else add(panel, "p", empty, "soft");
+  if (note) add(panel, "p", note, "note");
+}
+const share = (part, whole) => whole ? Math.round(100 * part / whole) : 0;
+const hoursText = minutes => minutes && minutes < 600
+  ? (minutes / 60).toLocaleString("ru-RU", { maximumFractionDigits: 1 }) + " ч"
+  : number(minutes / 60) + " ч";
 
 function genreRows(list, amount, text) {
-  const sum = {};
-  list.forEach(g => genreNames(g).forEach(n => sum[n] = (sum[n] || 0) + amount(g)));
+  const sum = {}, count = {};
+  list.forEach(g => genreNames(g).forEach(n => {
+    sum[n] = (sum[n] || 0) + amount(g);
+    count[n] = (count[n] || 0) + 1;
+  }));
   return Object.entries(sum).sort((a, b) => b[1] - a[1]).slice(0, 6)
-    .map(([label, value]) => ({ label, value, text: text(value) }));
+    .map(([label, value]) => ({ label, value, text: text(value), tip: `${text(value)}, игр: ${count[label]}` }));
+}
+
+// Две недели сейчас и две недели до них: прошлое значение берём из сохранённого снимка
+function twoWeeks(parent, recent) {
+  const panel = card(parent, "Две недели и предыдущие две");
+  if (isDemo || recent === null) {
+    add(panel, "p", isDemo ? "Для примера сравнения нет." : "Steam пока не передал часы за две недели. Нажми «Обновить».", "soft");
+    return;
+  }
+  const saved = read("snapshots:" + steamId, []);
+  const age = x => (Date.now() - x.at) / 864e5;
+  const before = saved.filter(x => age(x) >= 13 && age(x) <= 16)
+    .sort((a, b) => Math.abs(age(a) - 14) - Math.abs(age(b) - 14))[0];
+  const rows = [{ label: "Сейчас", value: recent, text: hoursText(recent) }];
+  if (before) rows.push({ label: "Раньше", value: before.recent, text: hoursText(before.recent),
+    tip: `${hoursText(before.recent)}, по данным Steam на ${new Date(before.at).toLocaleDateString("ru-RU")}` });
+  bars(panel, rows);
+  if (before) {
+    const change = recent - before.recent;
+    add(panel, "p", change ? `${change > 0 ? "Больше" : "Меньше"} на ${hoursText(Math.abs(change))}.` : "Столько же.");
+  } else {
+    // ближайший день, когда один из снимков подойдёт для сравнения
+    const next = saved.filter(x => age(x) < 13).sort((a, b) => a.at - b.at)[0];
+    const day = new Date((next ? next.at : Date.now()) + 14 * 864e5)
+      .toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+    add(panel, "p", `Сравнение появится, если зайти на сайт около ${day}.`, "soft");
+  }
+  add(panel, "p", "Steam отдаёт только последние 14 дней, поэтому прошлые значения сайт запоминает сам, в этом браузере.", "note");
 }
 
 function picksByDay(parent) {
-  const panel = add(parent, "section", "", "panel");
-  add(panel, "h2", "Выборы за 14 дней");
+  const panel = card(parent, "Выборы за 14 дней");
   const days = Array.from({ length: 14 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() - 13 + i);
@@ -1468,22 +1482,42 @@ function picksByDay(parent) {
     return { label: date.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }), count };
   });
   const max = Math.max(...days.map(d => d.count));
-  if (!max) { add(panel, "p", "Дёрни рычаг, и здесь появится график.", "soft"); return; }
-  const columns = add(panel, "div", "", "columns");
-  columns.setAttribute("role", "img");
-  columns.setAttribute("aria-label", "Выборы по дням: " +
-    days.filter(d => d.count).map(d => `${d.label} — ${d.count}`).join(", "));
-  days.forEach(d => {
-    const column = add(columns, "div");
-    column.dataset.tip = `${d.label}: ${d.count}`;
-    if (d.count) {
-      add(column, "span", String(d.count));
-      add(column, "i").style.height = 82 * d.count / max + "%";
-    }
-  });
-  const axis = add(panel, "div", "", "axis");
-  add(axis, "span", days[0].label);
-  add(axis, "span", "сегодня");
+  if (!max) add(panel, "p", "Дёрни рычаг, и здесь появится график.", "soft");
+  else {
+    add(panel, "p", `Всего выпадений: ${days.reduce((s, d) => s + d.count, 0)}`, "soft");
+    const columns = add(panel, "div", "", "columns");
+    columns.setAttribute("role", "img");
+    columns.setAttribute("aria-label", "Выборы по дням: " +
+      days.filter(d => d.count).map(d => `${d.label} — ${d.count}`).join(", "));
+    days.forEach(d => {
+      const column = add(columns, "div");
+      column.dataset.tip = `${d.label}: ${d.count}`;
+      if (d.count) {
+        add(column, "span", String(d.count));
+        add(column, "i").style.height = 82 * d.count / max + "%";
+      }
+    });
+    const axis = add(panel, "div", "", "axis");
+    add(axis, "span", days[0].label);
+    add(axis, "span", "сегодня");
+  }
+  add(panel, "p", "Считаются записи, которые есть в истории.", "note");
+}
+
+// Текущий совет отдельно от прошлых
+function adviceRatings(parent) {
+  const panel = card(parent, "Оценки рекомендаций");
+  const word = v => v === 1 ? "👍 подошло" : v === -1 ? "👎 не то" : "без оценки";
+  add(panel, "h3", "Текущая");
+  add(panel, "p", entry ? `${entry.name}: ${word(entry.vote)}` : "Сейчас на экране нет совета.", entry ? "" : "soft");
+  add(panel, "h3", "Предыдущие");
+  const old = past.filter(p => p !== entry);
+  if (!old.length) add(panel, "p", "Пока нет.", "soft");
+  else bars(panel, [["👍 Подошло", 1], ["👎 Не то", -1], ["Без оценки", 0]].map(([label, vote]) => {
+    const value = old.filter(p => (p.vote || 0) === vote).length;
+    return { label, value, text: number(value) };
+  }));
+  add(panel, "p", "По записям истории. Удаление записи убирает её отсюда, но оценка самой игры сохраняется.", "note");
 }
 
 function drawStats() {
@@ -1498,57 +1532,66 @@ function drawStats() {
     return;
   }
   if (isDemo) add(view, "p", "Это пример с выдуманными играми, а не твоя библиотека.", "panel soft");
+  else if (fetched) add(view, "p", "Данные Steam получены " +
+    new Date(fetched).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + ".", "soft");
 
   const liked = games.filter(g => ratings[g.name] === 1);
   const disliked = games.filter(g => ratings[g.name] === -1);
   const never = games.filter(g => !g.minutes).length;
-  const recent = games.reduce((s, g) => s + (g.recent || 0), 0);
+  const total = games.reduce((s, g) => s + g.minutes, 0);
+  const recent = games.some(g => g.recent !== undefined) ? games.reduce((s, g) => s + (g.recent || 0), 0) : null;
   const tiles = add(view, "div", "", "tiles");
-  const stats = [
-    [number(games.length), "Всего игр в библиотеке"],
-    [number(never), `Ни разу не запускал, это ${Math.round(100 * never / games.length)}%`],
-    [number(games.reduce((s, g) => s + g.minutes, 0) / 60), "Часов наиграно всего"],
-    [number(liked.length), "👍 Оценил положительно"],
-    [number(disliked.length), "👎 Оценил отрицательно"],
-    [number(ever.size), "Разных игр выпадало"]
-  ];
-  if (recent) stats.push([number(recent / 60), "Часов за две недели"]);
-  stats.forEach(([value, label]) => {
-    const tileBox = add(tiles, "div", "", "panel stat");
-    add(tileBox, "b", value);
-    add(tileBox, "span", label);
+  [
+    [number(games.length), "Игр в библиотеке", "Без демо, бета и тестовых версий"],
+    [number(never), "Ни разу не запускал", `${share(never, games.length)}% библиотеки, в Steam 0 минут`],
+    [hoursText(total), "Наиграно всего", "Сумма по всем играм за всё время"],
+    [recent === null ? "нет данных" : hoursText(recent), "За две недели", "Последние 14 дней по Steam"],
+    [number(liked.length), "Игр с 👍", "Последняя оценка каждой игры"],
+    [number(disliked.length), "Игр с 👎", "Шанс снижен, но не до нуля"],
+    [votesLog.total ? `${share(votesLog.good, votesLog.total)}%` : "нет", "Советов подошло",
+      votesLog.total ? `${votesLog.good} из ${votesLog.total} оценённых за всё время` : "Ещё ничего не оценено"],
+    [number(ever.size), "Разных игр выпадало", "С последнего сброса истории"]
+  ].forEach(([value, label, hint]) => {
+    const box = add(tiles, "div", "", "panel stat");
+    add(box, "b", value);
+    add(box, "span", label);
+    add(box, "small", hint);
   });
 
   const charts = add(view, "div", "", "charts");
   const ranges = [["Не запускал", 0, 1], ["Меньше 2 часов", 1, 120], ["2–20 часов", 120, 1200],
                   ["20–100 часов", 1200, 6000], ["Больше 100 часов", 6000, Infinity]];
-  chart(charts, "Как играется библиотека", ranges.map(([label, from, to]) => {
+  chart(charts, "Сколько часов в играх", ranges.map(([label, from, to]) => {
     const value = games.filter(g => g.minutes >= from && g.minutes < to).length;
-    return { label, value, text: number(value), tip: `игр: ${value}` };
-  }), "");
-  chart(charts, "Самые наигранные", games.filter(g => g.minutes >= 60)
-    .sort((a, b) => b.minutes - a.minutes).slice(0, 6)
-    .map(g => ({ label: g.name, value: g.minutes, text: number(g.minutes / 60) + " ч" })),
-    "Пока нет игр, где наиграно больше часа.");
-  const studying = games.some(g => !g.tags) && !isDemo ? "Жанры ещё изучаются." : "";
-  chart(charts, "Жанры среди понравившихся", genreRows(liked, () => 1, v => String(v)),
+    return { label, value, text: number(value), tip: `игр: ${value}, это ${share(value, games.length)}% библиотеки` };
+  }), "", "Число игр в каждой группе по общему времени.");
+
+  const top = games.filter(g => g.minutes > 0).sort((a, b) => b.minutes - a.minutes).slice(0, 6);
+  chart(charts, "Самые наигранные", top.map(g => ({ label: g.name, value: g.minutes, text: hoursText(g.minutes),
+    tip: `${hoursText(g.minutes)}, ${share(g.minutes, total)}% всего времени` })),
+    "Пока ни одну игру не запускали.",
+    top.length ? `Вместе это ${share(top.reduce((s, g) => s + g.minutes, 0), total)}% всего времени.` : "");
+
+  const known = games.filter(g => genreNames(g).length).length;
+  const studying = !isDemo && games.some(g => !g.tags) ? "Жанры ещё изучаются." : "";
+  chart(charts, "Часы по жанрам", genreRows(games.filter(g => g.minutes > 0), g => g.minutes, hoursText),
+    studying || "Здесь пока нечего показать.",
+    `Игра с несколькими жанрами идёт целиком в каждый, поэтому сумма больше общего времени. Жанры известны у ${known} из ${games.length} игр.`);
+  chart(charts, "Жанры среди игр с 👍", genreRows(liked, () => 1, v => String(v)),
     studying || (liked.length ? "У понравившихся игр жанры неизвестны."
-                              : "Отметь несколько игр «Подошло», и здесь появятся жанры."));
-  chart(charts, "Жанры по наигранным часам",
-    genreRows(games.filter(g => g.minutes >= 60), g => g.minutes / 60, v => number(v) + " ч"),
-    studying || "Здесь пока нечего показать.");
+                              : "Отметь несколько игр «Подошло», и здесь появятся жанры."),
+    "Сколько понравившихся игр относится к жанру.");
+
+  adviceRatings(charts);
+  twoWeeks(charts, recent);
   picksByDay(charts);
 
-  const last = add(charts, "section", "", "panel");
-  add(last, "h2", "Последние выборы");
+  const last = card(charts, "Последние выборы");
   if (past.length) {
-    add(last, "ol", "", "rows").append(...past.slice(0, 5).map(r => historyRow(r, false)));
-    add(last, "p").appendChild(Object.assign(document.createElement("a"),
+    add(last, "ol", "", "rows").append(...past.slice(0, 4).map(r => historyRow(r, false)));
+    add(last, "p", "", "note").appendChild(Object.assign(document.createElement("a"),
       { className: "button", href: "#history", textContent: "Вся история" }));
   } else add(last, "p", "Пока пусто.", "soft");
-
-  if (studying) add(view, "p",
-    `Жанры изучены у ${games.filter(g => g.tags).length} из ${games.length} игр.`, "soft");
 }
 
 // Перерисовывает статистику, только когда она на экране
@@ -1619,7 +1662,7 @@ $("calm").onchange = () => {
 };
 
 // ---------- Запуск ----------
-$("refresh").onclick = () => { $("refresh").disabled = true; loadFromSteam().finally(() => $("refresh").disabled = false); };
+$("refresh").onclick = () => { $("refresh").disabled = true; loadFromSteam(true).finally(() => $("refresh").disabled = false); };
 $("change").onclick = () => { collapse(false); $("status").textContent = ""; };
 $("demo").onclick = () => {
   loading++;
@@ -1640,8 +1683,6 @@ $("more").onclick = () => openDetails(current);
 $("close").onclick = closeDetails;
 $("shade").onclick = closeDetails;
 addEventListener("keydown", event => { if (event.key === "Escape") closeDetails(); });
-$("neither").onclick = () => answer(null, offered.slice(-2).map(id => games.find(g => (g.appid || g.name) === id)));
-$("restart").onclick = () => { restartDuel(); settingsChanged(); };
 $("smart").onchange = () => { smart = $("smart").checked; settingsChanged(); };
 fillReel([null, null, null]);
 setUpChoices();
@@ -1667,9 +1708,11 @@ else {
     profile = library.profile;
     steamId = library.steamId || "";
     player = library.player;
+    fetched = library.fetched || 0;
     useLibrary(library.games);
     // запомнено старой версией сайта: в фоне берём из Steam свежие данные и профиль
-    if (!steamId || player === undefined) loadFromSteam();
+    // часы в Steam меняются, поэтому данные старше трёх часов берём заново
+    if (!steamId || player === undefined || Date.now() - fetched > 3 * 36e5) loadFromSteam(true);
   } else if ($("profile").value && location.pathname === "/") loadFromSteam();
 }
 if (location.search) history.replaceState(null, "", location.pathname + location.hash);
