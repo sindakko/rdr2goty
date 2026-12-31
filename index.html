@@ -45,8 +45,8 @@
   svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
   /* каркас: боковая панель и содержимое */
-  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:calc(100vh / var(--z,1));zoom:var(--z,1)}
-  .side{position:sticky;top:0;height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1));overflow:auto;display:flex;flex-direction:column;gap:18px;padding:20px 14px;background:var(--surface);border-radius:0 26px 26px 0;box-shadow:var(--shadow)}
+  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
+  .side{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;display:flex;flex-direction:column;gap:18px;padding:20px 14px;background:var(--surface);border-radius:0 26px 26px 0;box-shadow:var(--shadow)}
   .brand{display:flex;align-items:center;gap:10px}
   .brand img{width:40px;height:40px;border-radius:11px}
   .brand h1{font-size:1.05rem;line-height:1.15;font-weight:800;letter-spacing:-.02em}
@@ -236,41 +236,18 @@
   @keyframes fade{from{opacity:0}}
 
   #waiting{display:none}
-  /* большие мониторы: настройки, автомат и карточка стоят рядом */
+  /* широкие мониторы: две колонки по центру и крупный автомат */
   @media (min-width:1680px){
-    main{max-width:1564px}
-    .board{grid-template-columns:300px minmax(0,1fr) 430px;gap:20px}
-    .col.play{display:contents}
-    .board{grid-template-rows:auto 1fr}
-    .settings{grid-column:1;grid-row:1 / span 2}
-    #stage{grid-column:2;grid-row:1}
-    #history{grid-column:2;grid-row:2;align-self:start}
-    #result,#waiting{grid-column:3;grid-row:1 / span 2;align-self:start}
-    #result,#result.wide,#result.plain{grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
-    #cover,#result.wide #cover{aspect-ratio:460/215;max-width:none}
-    #result[hidden]+#waiting{display:grid;place-content:center;text-align:center;min-height:287px;box-shadow:none;background:transparent;border:2px dashed var(--line)}
-    #viewPlay,#viewStats{gap:20px}
-    .tiles{grid-template-columns:repeat(8,minmax(0,1fr))}
-    .charts{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+    .stage{--tile:104px;--arm:108px;--pivot:calc(var(--tile) * 1.5 - 10px);padding:13px 16px 10px;border-radius:28px}
+    #lever{position:relative;flex:none;width:66px;height:calc(var(--tile) * 3);min-height:0;padding:0;background:none;border:0;border-radius:14px}
+    .slot{left:25px;top:18px;bottom:40px;width:16px;border-radius:9px;background:#0b0724;box-shadow:inset 0 0 0 2px #ffffff1f}
+    .stick{left:29px;top:calc(var(--pivot) - var(--arm));width:8px;height:var(--arm);border-radius:4px;background:linear-gradient(90deg,#8a8aa0,#fff,#8a8aa0);transform-origin:bottom}
+    .hub{left:19px;top:calc(var(--pivot) - 14px);width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a5a5bd 50%,#4b4b68)}
+    .ball{left:11px;top:calc(var(--pivot) - var(--arm) - 22px);width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffd6d6,#ff5468 26%,#d21f3c 62%,#82081f);box-shadow:0 6px 14px #0008;transition:scale .2s,box-shadow .2s}
+    .board{grid-template-columns:326px minmax(0,1fr)}
+    #result{grid-template-columns:200px minmax(0,1fr)}
+    #result.wide,#result.plain{grid-template-columns:minmax(0,1fr)}
   }
-  @media (min-width:1680px) and (max-width:1899px){
-    .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-    .charts{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .board{grid-template-columns:280px minmax(0,1fr) 390px}
-  }
-  /* очень широкие: всё вместе с панелью по центру */
-  @media (min-width:2200px){
-    .app{grid-template-columns:240px minmax(0,1fr);max-width:1980px;margin:0 auto;padding:0 16px}
-    .side{top:20px;height:calc(100vh / var(--z,1) - 40px);margin-top:20px;border-radius:20px}
-    main{max-width:none;padding:20px 24px 56px}
-    .board{grid-template-columns:320px minmax(0,1fr) 500px;gap:24px}
-    #viewPlay,#viewStats{gap:24px}
-  }
-  /* крупные мониторы: весь интерфейс увеличивается, а не теряется в пустоте */
-  @media (min-width:2000px) and (min-height:1050px){:root{--z:1.15}}
-  @media (min-width:2300px) and (min-height:1180px){:root{--z:1.35}}
-  @media (min-width:3200px) and (min-height:1650px){:root{--z:1.7}}
-  @media (min-width:3700px) and (min-height:1900px){:root{--z:2}}
 
   /* узкие экраны */
   @media (max-width:1180px){
@@ -418,6 +395,9 @@
           </div>
         </section>
         <div id="waiting" class="panel"><p><b>Здесь появится игра</b></p><p class="soft">Выбери настройки и дёрни рычаг.</p></div>
+      </div>
+    </div>
+
     <section id="history" class="panel" hidden>
       <div class="head">
         <h2>Уже выпадали</h2>
@@ -427,9 +407,6 @@
       <ol id="past" class="rows"></ol>
       <button id="showAll" class="second" hidden></button>
     </section>
-      </div>
-    </div>
-
   </div>
 
   <div id="viewStats" hidden></div>
@@ -950,7 +927,7 @@ function drawGenres(game) {
   }));
 }
 
-const wideArt = matchMedia("(max-width:640px), (min-width:1680px)");
+const wideArt = matchMedia("(max-width:640px)");
 wideArt.addEventListener("change", () => {
   if (!current || $("result").hidden) return;
   $("result").classList.remove("wide");
