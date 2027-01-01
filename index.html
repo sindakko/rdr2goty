@@ -178,7 +178,6 @@
   .burst{position:fixed;z-index:50;pointer-events:none;font-size:18px;color:var(--soft)}
 
   /* история */
-  #history{scroll-margin:12px}
   .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
   .rows{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px}
   .rows:empty{display:none}
@@ -235,66 +234,83 @@
   @keyframes slide{from{opacity:0;transform:translateX(40px)}}
   @keyframes fade{from{opacity:0}}
 
-  /* ---------- Discover ---------- */
+  /* ---------- Рекомендации: та же сетка и те же панели, что на главной ---------- */
   #viewDiscover{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
   .dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .dbar h2{font-size:1.6rem;font-weight:800;margin-right:auto}
+  .dbar h2{font-size:1.4rem;font-weight:800;margin-right:auto}
   .field{min-height:40px;max-width:100%;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font:inherit}
   #dSearch{flex:1;min-width:180px;max-width:360px}
-  #dFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
-  #dFilters label{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--soft)}
-  #dHero{position:relative;overflow:hidden;min-height:340px;padding:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);color:#fff;background:#140d38}
-  #dHero .shot{position:relative;min-height:240px;background:#0b0724}
-  #dHero .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  #dHero .about{display:grid;align-content:center;gap:10px;padding:22px;min-width:0}
-  #dHero h3{font-size:1.7rem;line-height:1.15;overflow-wrap:anywhere}
-  #dHero .soft{color:#c9c1f5}
-  #dHero button.second,#dHero a.button{color:#fff;border-color:#ffffff55}
-  .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+  .split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+  .settings h3,#dQuiz h3{margin:14px 0 8px}
+  .settings h3 span,#dQuiz h3 span{font-weight:400;color:var(--soft)}
+  .pick{display:grid;gap:4px;margin-top:14px;font-size:.85rem;font-weight:600}
+  .settings .panel>button{width:100%;margin-top:14px}
+  .hintText{margin-top:6px;font-size:.76rem}
+  #perkNote:empty{display:none}
+  #perkNote{margin-top:8px}
+  #dQuiz{max-width:860px;width:100%;justify-self:center}
+  #dQuiz .chips{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  #dQuiz .actions{margin-top:18px}
   .pills{display:flex;flex-wrap:wrap;gap:6px}
-  .pills span{padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--ink);font-size:.78rem;font-weight:600}
+  .pills span,#genres span.perk{padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--ink);font-size:.78rem;font-weight:600}
+  .pills span.perk,#genres span.perk{background:transparent;border:1px solid var(--accent);color:var(--ink)}
+  .score{font-weight:700}
   .cost{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-weight:800}
   .cost s{font-weight:400;opacity:.65;font-size:.85em}
   .cost em{font-style:normal;font-size:.75rem;padding:1px 6px;border-radius:6px;background:var(--gold);color:#1e1752}
-  .drand{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
-  .drand>*{min-width:0}
-  .drand h2,.shelf>.actions{margin-bottom:10px}
-  #dModes,#dMoods{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-  #dPick{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-content:start;min-height:100%}
-  #dPick>img{width:100%;border-radius:12px;aspect-ratio:2/3;object-fit:cover;align-self:start}
-  #dPick.wide{grid-template-columns:minmax(0,1fr)}
-  #dPick.wide>img{aspect-ratio:460/215;max-width:460px}
-  #dPick .text{display:grid;gap:10px;align-content:start;min-width:0}
-  #dPick ul{margin:0;padding-left:18px}
-  #dPick.empty{display:grid;grid-template-columns:1fr;place-content:center;text-align:center;box-shadow:none;background:transparent;border:2px dashed var(--line)}
-  .shelf{min-width:0}
-  .shelf .head h2{min-width:0}
-  .arrows{display:flex;gap:4px}
-  .strip{display:grid;grid-auto-flow:column;grid-auto-columns:230px;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:10px 2px 6px;margin:0}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}
-  .card{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border-radius:12px;background:var(--raise);scroll-snap-align:start;transition:transform .2s,box-shadow .2s}
-  .card:hover{transform:translateY(-4px);box-shadow:0 14px 24px -16px #000a}
-  .card button.open{display:grid;gap:6px;width:100%;min-height:0;padding:0;background:none;border:0;color:inherit;text-align:left;font-weight:400}
+  .atlow{padding:7px 10px;border-radius:10px;background:var(--gold);color:#1e1752;font-weight:800;font-size:.8rem;line-height:1.3}
+  .lowline{font-size:.78rem;color:var(--soft)}
+  .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;margin-top:10px}
+  #dMore{margin-top:12px}
+  #dCredit{margin-top:12px;font-size:.76rem}
+  .card{position:relative;display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;border-radius:14px;background:var(--raise);border:1px solid var(--line)}
+  .card.record{border:2px solid var(--gold)}
+  .card button.open{display:grid;gap:8px;width:100%;min-height:0;padding:0;background:none;border:0;color:inherit;text-align:left;font-weight:400}
   .card button.open:hover:not(:disabled){filter:none}
   .card button.open .art{width:100%;aspect-ratio:460/215;font-size:.75rem}
-  .card b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .card small{display:block;color:var(--soft);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .card .cost{justify-content:space-between;align-items:center;margin-top:auto;font-size:.87rem}
-  button.heart{position:absolute;top:12px;right:12px;width:34px;min-height:34px;padding:0;border-radius:10px;background:#0b0724cc;border-color:transparent;color:#fff;font-size:1rem}
+  .card button.open b{display:block;overflow-wrap:anywhere;line-height:1.25}
+  .card .body{display:grid;gap:8px;align-content:start;font-size:.84rem;min-width:0}
+  .card .cost{font-size:.95rem}
+  .card>.actions{margin-top:auto;display:flex;gap:6px}
+  .card>.actions>*{flex:1;min-width:0}
+  .card>.actions>button,.card>.actions>a.button{flex:1 1 0;padding:7px 6px}
+  .ftoggle{display:none}
+  button.heart{position:absolute;top:16px;right:16px;width:34px;min-height:34px;padding:0;border-radius:10px;background:#0b0724cc;border-color:transparent;color:#fff;font-size:1rem}
   button.heart[aria-pressed=true]{color:#ff7a90}
-  .skeleton{height:190px;border-radius:12px;background:linear-gradient(90deg,var(--raise) 30%,var(--tint) 50%,var(--raise) 70%) 0 0/300% 100%;animation:shine 1.3s linear infinite}
+  .skeleton{height:320px;border-radius:14px;background:linear-gradient(90deg,var(--raise) 30%,var(--tint) 50%,var(--raise) 70%) 0 0/300% 100%;animation:shine 1.3s linear infinite}
   @keyframes shine{to{background-position:-150% 0}}
+  #dPick{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-content:start}
+  #dPick>img{width:100%;border-radius:12px;aspect-ratio:460/215;object-fit:cover;align-self:start}
+  #dPick .text{display:grid;gap:10px;align-content:start;min-width:0}
+  #dPick ul{margin:0;padding-left:18px}
+  #dPick.record{border:2px solid var(--gold)}
+  #dPick.empty{display:grid;grid-template-columns:1fr;place-content:center;min-height:160px;text-align:center;box-shadow:none;background:transparent;border:2px dashed var(--line)}
+  /* в тёмной теме границы не дают панелям и кнопкам слиться с фоном */
+  :root[data-theme=dark] .panel{border:1px solid var(--line)}
+  :root[data-theme=dark] .chips span{border-color:var(--line)}
+  :root[data-theme=dark] .chips input:checked+span{border-color:var(--accent)}
+  @media (min-width:1680px) and (max-aspect-ratio:229/100){
+    .wide-play{grid-template-columns:300px minmax(0,1fr)}
+    .wide-play .col.play{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);align-items:start;gap:20px}
+    #dPick{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:1180px){
+    .split{grid-template-columns:272px minmax(0,1fr)}
+    #dPick{grid-template-columns:minmax(0,1fr)}
+    #dPick>img{max-width:460px}
+  }
   @media (max-width:980px){
-    #dHero,.drand{grid-template-columns:minmax(0,1fr)}
-    #dHero .shot{aspect-ratio:460/215;min-height:0}
+    .split{grid-template-columns:minmax(0,1fr)}
+    .ftoggle{display:block}
+    #dFilters>.ftoggle{margin-top:10px}
+    #dFilters:not(.open)>:not(h2):not(.ftoggle){display:none}
   }
   @media (max-width:640px){
     .dbar h2{width:100%}
     #dSearch{max-width:none;flex-basis:100%}
-    .strip{grid-auto-columns:78%}
-    #dPick{grid-template-columns:minmax(0,1fr)}
-    #dPick>img{aspect-ratio:460/215}
-    .arrows{display:none}
+    .dbar>button{flex:1 1 130px}
+    #dRegion{width:100%}
   }
 
   #waiting{display:none}
@@ -421,8 +437,7 @@
   <nav aria-label="Разделы">
     <a href="#play"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Главная</a>
     <a href="#stats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Статистика</a>
-    <a href="#discover"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</a>
-    <a href="#history"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</a>
+    <a href="#discover"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Рекомендации</a>
   </nav>
   <div class="prefs">
     <button id="theme" class="second"></button>
@@ -455,12 +470,20 @@
       <div class="col settings">
         <section id="wish" class="panel">
           <h2>Что ищем?</h2>
-          <h3>Откуда выбирать</h3>
-          <div id="modes" class="chips" role="radiogroup" aria-label="Режим выбора"></div>
+          <h3>Откуда выбирать <span>можно несколько</span></h3>
+          <div id="modes" class="chips" role="group" aria-label="Откуда выбирать"></div>
           <p id="modeNote" class="soft"></p>
           <h3>Настроение <span>можно несколько</span></h3>
           <div id="moods" class="chips"></div>
           <p id="moodNote" class="soft"></p>
+          <h3>Сколько есть времени</h3>
+          <div id="lengths" class="chips"></div>
+          <p class="soft hintText">Примерно, по меткам игр: точной длительности Steam не сообщает.</p>
+          <h3>Жанры <span>можно несколько</span></h3>
+          <div id="kinds" class="chips"></div>
+          <h3>С друзьями</h3>
+          <div id="perks" class="chips"></div>
+          <p id="perkNote" class="soft"></p>
           <div id="smartRow">
             <label class="switch"><input type="checkbox" id="smart" checked><span>Персонализация<small>Учитывать оценки, часы и прошлые выпадения</small></span></label>
           </div>
@@ -669,10 +692,9 @@ const MOODS = [
   { id: "world", label: "🗺️ Открытый мир", short: "открытый мир",
     tags: ["Open World", "Open World Survival Craft", "Exploration"], genres: [] },
   { id: "hard", label: "🔥 Испытания", short: "испытания",
-    tags: ["Difficult", "Souls-like", "Precision Platformer", "Roguelike", "Competitive", "Bullet Hell", "Survival"], genres: [] },
-  { id: "short", label: "⏱️ Мало времени", short: "мало времени",
-    tags: ["Short", "Arcade", "Casual", "Racing", "Roguelite", "Rogue-lite", "Card Game", "Puzzle", "Fighting", "Arena Shooter"],
-    genres: ["Casual"] }
+    tags: ["Difficult", "Souls-like", "Precision Platformer", "Roguelike", "Competitive", "Bullet Hell"], genres: [] },
+  { id: "survival", label: "🏕️ Выживание", short: "выживание",
+    tags: ["Survival", "Open World Survival Craft", "Survival Horror", "Crafting"], genres: [] }
 ];
 
 // Какие метки игры отвечают настроению (пусто — не подходит)
@@ -684,6 +706,37 @@ function moodTags(game, mood) {
   if (Object.keys(tags).length) return mood.tags.filter(strong);
   return (game.genres || []).filter(g => mood.genres.includes(g));
 }
+
+// Длительность сессии: точных данных нет, поэтому судим по меткам игры
+const LENGTHS = [
+  { id: "hours", label: "⚡ На пару часов", short: "на пару часов",
+    tags: ["Short", "Arcade", "Casual", "Puzzle", "Fighting", "Card Game", "Racing", "Roguelite", "Rogue-lite", "Arena Shooter", "Platformer"],
+    genres: ["Casual", "Racing"] },
+  { id: "evening", label: "🌙 На весь вечер", short: "на весь вечер",
+    tags: ["Story Rich", "Open World", "RPG", "Strategy", "Simulation", "Grand Strategy", "4X", "City Builder", "Survival",
+      "Open World Survival Craft", "Management"], genres: ["RPG", "Strategy", "Simulation"] }
+];
+// Жанры: одни и те же на главной и в рекомендациях. store — метка, по которой ищем в магазине
+const kind = (id, label, store, tags, genres = []) => ({ id, label, store, tags, genres });
+const KINDS = [
+  kind("rpg", "RPG", "RPG", ["RPG", "Action RPG", "JRPG", "CRPG", "Party-Based RPG"], ["RPG"]),
+  kind("action", "Экшен", "Action", ["Action", "Hack and Slash"], ["Action"]),
+  kind("shooter", "Шутеры", "Shooter", ["Shooter", "FPS", "Third-Person Shooter"]),
+  kind("racing", "Гонки", "Racing", ["Racing", "Driving"], ["Racing"]),
+  kind("strategy", "Стратегии", "Strategy", ["Strategy", "RTS", "Turn-Based Strategy", "Grand Strategy", "4X", "Tower Defense"], ["Strategy"]),
+  kind("horror", "Хорроры", "Horror", ["Horror", "Survival Horror", "Psychological Horror"]),
+  kind("sim", "Симуляторы", "Simulation", ["Simulation", "Farming Sim", "Life Sim", "Automobile Sim"], ["Simulation"]),
+  kind("adventure", "Приключения", "Adventure", ["Adventure", "Action-Adventure"], ["Adventure"]),
+  kind("puzzle", "Головоломки", "Puzzle", ["Puzzle"]),
+  kind("platform", "Платформеры", "Platformer", ["Platformer", "2D Platformer", "3D Platformer", "Precision Platformer"]),
+  kind("fighting", "Файтинги", "Fighting", ["Fighting", "2D Fighter", "3D Fighter"]),
+  kind("sport", "Спорт", "Sports", ["Sports"], ["Sports"]),
+  kind("indie", "Инди", "Indie", ["Indie"], ["Indie"])
+];
+const PERKS = [{ id: "coop", label: "🤝 Кооператив" }, { id: "crossplay", label: "🌐 Кроссплей" }];
+// что известно о коопе и кроссплее: из магазина, а у примера — только по меткам
+const perksOf = game => game.perks || (game.appid ? null : { coop: !!(game.tags || {})["Co-op"], crossplay: false });
+const kindHit = (game, ids) => KINDS.some(k => ids.includes(k.id) && moodTags(game, k).length);
 
 // ---------- Режимы ----------
 const DAY = 24 * 60 * 60;
@@ -701,8 +754,10 @@ const MODES = [
   { id: "surprise", label: "🎁 Неожиданный выбор", note: "Меньше всего похоже на то, во что ты обычно играешь.",
     has: () => games.some(g => g.minutes > 0), fits: null }
 ];
-let mode = "any";
+let modes = [];    // выбранные режимы; пусто — любая игра
 let wished = [];   // выбранные настроения
+let lengths = [], kinds = [], perks = [];
+const only = id => modes.length === 1 && modes[0] === id;
 
 // Треть игр, самых непохожих на то, где больше всего часов
 function unusual(list) {
@@ -719,32 +774,45 @@ function unusual(list) {
   return described.sort((a, b) => close(a) - close(b)).slice(0, Math.ceil(described.length / 3));
 }
 
+// Несколько режимов складываются: подходит игра из любого выбранного
 function byMode() {
-  const current = MODES.find(m => m.id === mode);
-  if (mode === "surprise") return unusual(games);
-  return current.fits ? games.filter(current.fits) : games;
+  if (!modes.length) return games;
+  const found = new Set();
+  modes.forEach(id => {
+    const current = MODES.find(m => m.id === id);
+    (id === "surprise" ? unusual(games) : games.filter(current.fits)).forEach(g => found.add(g));
+  });
+  return games.filter(g => found.has(g));
 }
 
-// Сначала режим, потом настроение: берём игры с наибольшим числом совпадений
+// Жанры, кооп и длительность отсекают лишнее, а по настроению берём игры с наибольшим числом совпадений
 function candidates() {
   let list = byMode();
+  if (kinds.length) list = list.filter(g => kindHit(g, kinds));
+  if (perks.length) list = list.filter(g => perksOf(g) && perks.every(p => perksOf(g)[p]));
+  if (lengths.length) list = list.filter(g => LENGTHS.some(l => lengths.includes(l.id) && moodTags(g, l).length));
   if (!wished.length) return list;
   const hits = g => wished.filter(m => moodTags(g, m).length).length;
   const best = Math.max(0, ...list.map(hits));
   return best ? list.filter(g => hits(g) === best) : [];
 }
 
+const narrowed = () => wished.length || lengths.length || kinds.length;
 function drawChoices() {
   MODES.forEach(m => {
     const input = $("mode-" + m.id);
     input.parentElement.hidden = m.has ? !m.has() : false;
-    if (m.id === mode && input.parentElement.hidden && games.length) mode = "any";
+    if (input.parentElement.hidden && games.length) modes = modes.filter(id => id !== m.id);
+    input.checked = m.id === "any" ? !modes.length : modes.includes(m.id);
   });
-  $("mode-" + mode).checked = true;
-  $("modeNote").textContent = MODES.find(m => m.id === mode).note;
+  $("modeNote").textContent = MODES.filter(m => modes.includes(m.id)).map(m => m.note).join(" ");
   const studied = games.filter(g => g.tags).length;
-  $("moodNote").textContent = (wished.length || mode === "surprise") && studied < games.length
+  $("moodNote").textContent = (narrowed() || modes.includes("surprise")) && studied < games.length
     ? `Пока изучено игр: ${studied} из ${games.length}.` : "";
+  const known = games.filter(perksOf).length;
+  $("perkNote").textContent = !perks.length || !games.length ? ""
+    : known < games.length ? `Кооп и кроссплей известны у ${known} из ${games.length} игр.`
+    : perks.includes("crossplay") ? "Кроссплей по отметке Steam: с какими именно платформами, он не уточняет." : "";
   updateHint();
 }
 
@@ -760,7 +828,7 @@ function makeChoice(box, type, id, value, label, change) {
 }
 
 function saveSettings() {
-  write("settings", { mode, moods: wished.map(m => m.id), smart });
+  write("settings", { modes, moods: wished.map(m => m.id), lengths, kinds, perks, smart });
 }
 
 // Настройки изменились — прежние выпадения снова разрешены
@@ -773,18 +841,33 @@ function settingsChanged() {
   drawChoices();
 }
 
+const checkedIn = (list, prefix) => list.filter(x => $(prefix + x.id).checked).map(x => x.id);
 function setUpChoices() {
-  MODES.forEach(m => makeChoice($("modes"), "radio", "mode-" + m.id, m.id, m.label,
-    () => { mode = m.id; settingsChanged(); }));
+  MODES.forEach(m => makeChoice($("modes"), "checkbox", "mode-" + m.id, m.id, m.label, () => {
+    // «Любая игра» снимает остальное, а выбор другого режима снимает «Любую»
+    modes = m.id === "any" ? [] : checkedIn(MODES.slice(1), "mode-");
+    settingsChanged();
+  }));
   MOODS.forEach(m => makeChoice($("moods"), "checkbox", "mood-" + m.id, m.id, m.label, () => {
     wished = MOODS.filter(x => $("mood-" + x.id).checked);
     settingsChanged();
   }));
-  // то, что было выбрано в прошлый раз
+  LENGTHS.forEach(l => makeChoice($("lengths"), "checkbox", "len-" + l.id, l.id, l.label,
+    () => { lengths = checkedIn(LENGTHS, "len-"); settingsChanged(); }));
+  KINDS.forEach(k => makeChoice($("kinds"), "checkbox", "kind-" + k.id, k.id, k.label,
+    () => { kinds = checkedIn(KINDS, "kind-"); settingsChanged(); }));
+  PERKS.forEach(p => makeChoice($("perks"), "checkbox", "perk-" + p.id, p.id, p.label,
+    () => { perks = checkedIn(PERKS, "perk-"); settingsChanged(); loadPerks(); }));
+  // то, что было выбрано в прошлый раз (в том числе настройки старой версии)
   const last = read("settings", {});
-  if (MODES.some(m => m.id === last.mode)) mode = last.mode;
+  modes = (last.modes || [last.mode]).filter(id => id !== "any" && MODES.some(m => m.id === id));
   wished = MOODS.filter(m => (last.moods || []).includes(m.id));
   wished.forEach(m => $("mood-" + m.id).checked = true);
+  lengths = last.lengths || ((last.moods || []).includes("short") ? ["hours"] : []);
+  kinds = last.kinds || [];
+  perks = last.perks || [];
+  [["len-", lengths], ["kind-", kinds], ["perk-", perks]].forEach(([prefix, ids]) =>
+    ids.forEach(id => { if ($(prefix + id)) $(prefix + id).checked = true; }));
   smart = last.smart !== false;
   $("smart").checked = smart;
 }
@@ -959,7 +1042,7 @@ function affinity(game, like) {
 // Шанс игры. Он никогда не равен нулю: одна плохая оценка не убирает игру навсегда
 function weight(game, like) {
   if (!smart) return 1;
-  let points = 0.35 + 1.5 * (mode === "surprise" ? 0.3 : affinity(game, like));
+  let points = 0.35 + 1.5 * (only("surprise") ? 0.3 : affinity(game, like));
   if (game.minutes === 0) points *= 1.3;                  // ещё не пробовал
   if (ratings[game.name] === 1) points *= 1.5;
   if (ratings[game.name] === -1) points *= 0.15 + 0.85 * forgiven(game.name);
@@ -1022,6 +1105,7 @@ const playtime = minutes => !minutes ? "0 мин"
 
 // Жанры, а если их нет, самые частые метки
 function drawGenres(game) {
+  const known = game && perksOf(game);
   let names = game ? genreNames(game) : [];
   if (game && !names.length) names = Object.keys(game.tags || {}).slice(0, 3);
   $("genres").replaceChildren(...names.map(name => {
@@ -1029,6 +1113,7 @@ function drawGenres(game) {
     chip.textContent = name;
     return chip;
   }));
+  if (known) perkPills($("genres"), known);
 }
 
 const wideArt = matchMedia("(max-width:640px), (min-width:1680px) and (max-aspect-ratio:229/100)");
@@ -1083,6 +1168,42 @@ function getRating(appid) {
   return ratingAsked.get(appid);
 }
 
+// Кооп и кроссплей: из магазина, сразу по пятьдесят игр
+const itemAsks = new Map();   // регион и номер игры -> сведения
+async function getItems(ids) {
+  const missing = ids.filter(id => !itemAsks.has(region + id));
+  if (missing.length) {
+    const where = region;
+    const request = fetch(`/api/items?cc=${where}&ids=${missing.join(",")}`, { signal: AbortSignal.timeout(30000) })
+      .then(answer => answer.json()).then(data => data.items || {}).catch(() => ({}));
+    missing.forEach(id => itemAsks.set(where + id, request.then(items => {
+      if (!items[id]) itemAsks.delete(where + id);
+      return items[id] || null;
+    })));
+  }
+  const found = await Promise.all(ids.map(id => itemAsks.get(region + id)));
+  return Object.fromEntries(ids.map((id, i) => [id, found[i]]));
+}
+const shortPerks = item => ({ coop: !!item.coop, crossplay: !!item.crossplay });
+let perksBusy = false;
+async function loadPerks() {
+  if (perksBusy || isDemo) return;
+  perksBusy = true;
+  const saved = read("perks", {});
+  games.forEach(g => { if (saved[g.appid]) g.perks = saved[g.appid]; });
+  const list = games.filter(g => g.appid && !g.perks), number = loading;
+  for (let i = 0; i < list.length && number === loading; i += 50) {
+    const part = list.slice(i, i + 50), items = await getItems(part.map(g => g.appid));
+    let got = 0;
+    part.forEach(g => { if (items[g.appid]) { g.perks = saved[g.appid] = shortPerks(items[g.appid]); got++; } });
+    if (!got) break;   // сервер не отвечает: попробуем в другой раз
+    write("perks", saved);
+    drawChoices();
+  }
+  perksBusy = false;
+  drawChoices();
+}
+
 // То, что догружается после показа карточки: жанры и рейтинг
 async function completeCard(game) {
   if (!game.appid) return;
@@ -1093,6 +1214,11 @@ async function completeCard(game) {
     } catch (e) {}
     if (current !== game) return;
     drawGenres(game);
+  }
+  if (!game.perks) {
+    const item = (await getItems([game.appid]))[game.appid];
+    if (current !== game) return;
+    if (item) { game.perks = shortPerks(item); drawGenres(game); }
   }
   const rating = await getRating(game.appid);
   if (current !== game || !rating || !rating.total || $("facts").querySelector("[data-rating]")) return;
@@ -1195,10 +1321,16 @@ function fresh(list) {
 // Называем только то, что действительно повлияло на выбор
 function explain(game) {
   const why = [];
-  if (mode === "old") why.push("Ты не запускал её больше полугода.");
-  if (mode === "new") why.push("Она есть в библиотеке, но ты её ни разу не запускал.");
-  if (mode === "unfinished") why.push("Ты начал её и отложил.");
-  if (mode === "surprise") why.push("Она не похожа на то, во что ты обычно играешь.");
+  if (modes.includes("old") && hasDate(game) && now() - game.last > 180 * DAY) why.push("Ты не запускал её больше полугода.");
+  if (modes.includes("new") && game.minutes === 0) why.push("Она есть в библиотеке, но ты её ни разу не запускал.");
+  if (modes.includes("unfinished") && MODES.find(m => m.id === "unfinished").fits(game)) why.push("Ты начал её и отложил.");
+  if (modes.includes("surprise") && unusual(games).includes(game)) why.push("Она не похожа на то, во что ты обычно играешь.");
+  const picked = KINDS.filter(k => kinds.includes(k.id) && moodTags(game, k).length);
+  if (picked.length) why.push("Жанр из выбранных: " + picked.map(k => k.label).join(", ") + ".");
+  const time = LENGTHS.filter(l => lengths.includes(l.id) && moodTags(game, l).length);
+  if (time.length) why.push("Судя по меткам, подходит " + time.map(l => l.short).join(" и ") + ".");
+  if (perks.includes("coop")) why.push("Есть кооператив.");
+  if (perks.includes("crossplay")) why.push("Есть кроссплатформенный мультиплеер.");
   const hit = wished.filter(m => moodTags(game, m).length);
   if (hit.length) why.push("Под настроение " + hit
     .map(m => `«${m.short}» (${moodTags(game, m).slice(0, 2).join(", ")})`).join(", ") + ".");
@@ -1206,7 +1338,7 @@ function explain(game) {
   if (smart) {
     if (ratings[game.name] === 1) why.push("Раньше ты отметил её «Подошло».");
     if (ratings[game.name] === -1) why.push("Ты отмечал «Не то», но это не навсегда: шанс понемногу возвращается.");
-    if (mode !== "surprise") {
+    if (!only("surprise")) {
       const like = taste();
       const mine = vector(game);
       const close = Object.keys(mine).filter(t => like.tags[t] > 0)
@@ -1217,7 +1349,7 @@ function explain(game) {
     }
     const before = past.find(p => p.at && idOf(p) === idOf(game));
     if (before && Date.now() - before.at < 7 * 864e5) why.push("Уже выпадала на этой неделе, поэтому шанс был ниже.");
-    if (!game.minutes && mode !== "new") why.push("Ещё не запускал: таким играм шанс чуть выше.");
+    if (!game.minutes && !modes.includes("new")) why.push("Ещё не запускал: таким играм шанс чуть выше.");
   } else why.push("Персонализация выключена: у всех подходящих игр равный шанс.");
   if (why.length === 0) why.push("Случайный выбор из всей библиотеки.");
   return why;
@@ -1230,15 +1362,16 @@ async function pick() {
   }
   countRarity();
   if (!candidates().length) {
-    const studying = games.some(g => !g.tags) && (wished.length || mode === "surprise");
+    const studying = games.some(g => !g.tags) && (narrowed() || modes.includes("surprise"))
+      || perks.length && games.some(g => !perksOf(g));
     show("Подходящих не нашлось", [studying
-      ? "Игры ещё изучаются. Подожди немного или сними часть настроений."
-      : "Выбери другой режим или сними часть настроений."]);
+      ? "Игры ещё изучаются. Подожди немного или сними часть фильтров."
+      : "Сними часть фильтров или выбери другой режим."]);
     return;
   }
   let left = candidates().filter(g => !blocked.has(idOf(g)));
   if (!left.length) {
-    show("Все подходящие уже выпадали", ["Сбрось историю или поменяй режим и настроение."]);
+    show("Все подходящие уже выпадали", ["Сбрось историю или поменяй фильтры."]);
     return;
   }
 
@@ -1249,7 +1382,9 @@ async function pick() {
   $("lever").disabled = true;
   const number = turn;
   let game = randomByWeight(fresh(left)), extra = null;
-  if (mode === "unfinished") {
+  const unfinishedOnly = g => modes.includes("unfinished") && (only("unfinished")
+    || !modes.some(id => id !== "unfinished" && id !== "surprise" && MODES.find(m => m.id === id).fits(g)));
+  if (unfinishedOnly(game)) {
     // пройденные на все достижения пропускаем
     for (let tries = 0; tries < 4; tries++) {
       extra = await getAchievements(game);
@@ -1354,10 +1489,16 @@ async function openDetails(game) {
   // цена не из российского магазина подписана, чтобы не перепутать
   const abroad = data.country !== region && { ru: "России", kz: "Казахстана", us: "США" }[data.country];
   if (abroad) add(body, "p", `В Steam вашего региона (${REGION_NAMES[region]}) этой игры нет.`, "soft");
+  if (data.genres.length || data.coop || data.crossplay) {
+    const pills = add(body, "div", "", "pills");
+    data.genres.slice(0, 4).forEach(n => add(pills, "span", n));
+    perkPills(pills, data);
+  }
   if (data.price) {
     const sale = data.price.discount ? ` (скидка ${data.price.discount}%, обычно ${data.price.full})` : "";
     add(body, "p", data.price.now + sale, "price");
     if (abroad) add(body, "p", `Это цена в Steam ${abroad}.`, "soft");
+    else lowNote(body, { discount: data.price.discount, value: data.price.value }, data.low);
   } else if (data.found !== false) {
     add(body, "p", data.free ? "Бесплатная игра" : "Цена не указана", "soft");
   }
@@ -1382,12 +1523,10 @@ async function openDetails(game) {
   link.rel = "noopener";
   data.screenshots.forEach(src => add(body, "img").src = src);
 
-  add(body, "h2", "Отзывы из Steam");
+  add(body, "h2", "Оценки в Steam");
   add(body, "p", data.total
-    ? `Положительных: ${Math.round(100 * data.positive / data.total)}% из ${data.total} отзывов на русском`
-    : "Отзывов на русском пока нет.", "soft");
-  data.reviews.forEach(r =>
-    add(body, "div", `${r.up ? "👍" : "👎"} наиграно ${r.hours} ч.\n${r.text}`, "review"));
+    ? `${Math.round(100 * data.positive / data.total)}% положительных из ${data.total.toLocaleString("ru-RU")} отзывов`
+    : "Оценок пока нет или они не загрузились.", data.total ? "score" : "soft");
 }
 
 // ---------- Профиль Steam ----------
@@ -1429,6 +1568,7 @@ function useGames(list, message, keep) {
   drawHistory();
   drawWho();
   refreshStats();
+  loadPerks();
   if (!$("viewDiscover").hidden) drawDiscover();   // библиотека подгрузилась, пока открыт Discover
 }
 
@@ -1729,26 +1869,52 @@ document.addEventListener("pointerover", showTip);
 document.addEventListener("focusin", showTip);
 addEventListener("scroll", hideTip, { passive: true });
 
-// ---------- Discover: игры из магазина Steam, которых нет в библиотеке ----------
-const REGION_NAMES = { ru: "Россия", kz: "Казахстан", us: "США", de: "Германия" };
-const PRICE_STEPS = { ru: [250, 500, 1000, 2000], kz: [2000, 5000, 10000, 20000], us: [5, 10, 20, 40], de: [5, 10, 20, 40] };
-const MONEY = { ru: "руб.", kz: "₸", us: "$", de: "€" };
-const D_MODES = [
-  ["any", "🎲 Полностью случайная"], ["taste", "🎯 По предпочтениям"], ["top", "🏆 С высокими оценками"],
-  ["hidden", "💎 Малоизвестная"], ["free", "🆓 Бесплатная"], ["mood", "😌 По настроению"]
+// ---------- Рекомендации: игры из магазина Steam, которых нет в библиотеке ----------
+const REGION_NAMES = { ru: "Россия", kz: "Казахстан", ua: "Украина", cn: "Китай", ar: "Аргентина", tr: "Турция" };
+const MONEY = { ru: "руб.", kz: "₸", ua: "₴", cn: "¥", ar: "$", tr: "$" };
+// границы ценовых диапазонов в валюте Steam каждого региона
+const PRICE_STEPS = { ru: [500, 1500, 3000], kz: [2000, 7000, 15000], ua: [200, 600, 1200], cn: [30, 80, 200], ar: [5, 15, 35], tr: [5, 15, 35] };
+const amount = n => `${n.toLocaleString("ru-RU")} ${MONEY[region]}`;
+function priceRanges() {
+  const [a, b, c] = PRICE_STEPS[region];
+  return [{ id: "free", label: "Бесплатно" }, { id: "p1", label: `До ${amount(a)}`, min: 0, max: a },
+    { id: "p2", label: `${a.toLocaleString("ru-RU")}–${amount(b)}`, min: a, max: b },
+    { id: "p3", label: `${b.toLocaleString("ru-RU")}–${amount(c)}`, min: b, max: c },
+    { id: "p4", label: `Дороже ${amount(c)}`, min: c }];
+}
+const POPULARITY = [{ id: "small", label: "Малоизвестные", min: 50, max: 1000 },
+  { id: "mid", label: "Известные", min: 1000, max: 10000 }, { id: "hit", label: "Хиты", min: 10000 }];
+const RATINGS = [{ id: "", label: "От 70%" }, { id: "80", label: "От 80%" }, { id: "90", label: "От 90%" }, { id: "any", label: "Любые" }];
+const STORE_PERKS = [{ id: "coop", label: "🤝 Кооператив" }, { id: "cross", label: "🌐 Кроссплей" }];
+// предпочтения из опроса: single и multi — отметки магазина, остальное — метки игроков
+const PREFS = [
+  { id: "single", label: "Одиночная игра" }, { id: "multi", label: "Мультиплеер" },
+  { id: "story", label: "Сюжет", tags: ["Story Rich"] }, { id: "world", label: "Открытый мир", tags: ["Open World"] },
+  { id: "calm", label: "Спокойный темп", tags: ["Relaxing", "Casual", "Cozy"] },
+  { id: "dynamic", label: "Динамичный темп", tags: ["Action", "Fast-Paced", "Shooter"] }
 ];
-const SHELF_GENRES = [["Action", "Экшен"], ["RPG", "Ролевые"], ["Strategy", "Стратегии"], ["Adventure", "Приключения"],
-  ["Simulation", "Симуляторы"], ["Racing", "Гонки"], ["Puzzle", "Головоломки"], ["Indie", "Инди"]];
+const CROSS_CHOICES = [{ id: "any", label: "Неважно" }, { id: "prefer", label: "Желательно" }, { id: "only", label: "Только с кроссплеем" }];
+const D_MODES = [{ id: "any", label: "🎲 Полностью случайная" }, { id: "taste", label: "🎯 По предпочтениям" },
+  { id: "top", label: "🏆 С высокими оценками" }, { id: "hidden", label: "💎 Малоизвестная" }, { id: "free", label: "🆓 Бесплатная" }];
+const PAGE = 24;
 
-// регион по умолчанию: по часовому поясу, иначе Россия; его можно поменять вверху Discover
+// регион по умолчанию: по часовому поясу, иначе Россия; его можно поменять вверху вкладки
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-let region = read("region", "") || (/Almaty|Aqto|Aqtau|Atyrau|Qostanay|Qyzylorda|Oral/.test(zone) ? "kz"
-  : /^Europe\/(Berlin|Vienna|Paris|Amsterdam|Madrid|Rome)/.test(zone) ? "de" : /^(America|US)\//.test(zone) ? "us" : "ru");
+let region = read("region", "");
+if (!REGION_NAMES[region]) region = /Almaty|Aqto|Aqtau|Atyrau|Qostanay|Qyzylorda|Oral/.test(zone) ? "kz"
+  : /Kyiv|Kiev|Uzhgorod|Zaporozhye/.test(zone) ? "ua" : /Shanghai|Urumqi|Chongqing/.test(zone) ? "cn"
+  : /Argentina|Buenos_Aires/.test(zone) ? "ar" : /Istanbul/.test(zone) ? "tr" : "ru";
 let tagList = null;                 // метки магазина: номер, английское и русское имя
 const tagById = new Map(), tagByName = new Map();
 let favorites = read("favorites", []);
 let seen = read("discoverSeen", []);
-let dMode = "any", dMood = "relax", showFavorites = false, built = "";
+let quiz = read("recQuiz", null);   // ответы опроса; null — ещё не спрашивали
+const noFilters = () => ({ kinds: [], perks: [], percent: "", pop: [], price: [], since: "", sort: "match" });
+let filt = { ...noFilters(), ...read("recFilters", {}) };
+let rnd = { modes: [], moods: [], kinds: [], perks: [], ...read("randomFilter", {}) };
+let dTab = "shop", built = "";
+let pool = null;                    // текущая подборка
+let shown = new Set();              // что уже показывали: «Обновить» даёт другое
 const asks = new Map();             // один и тот же запрос не повторяется
 
 function askCatalog(params) {
@@ -1780,7 +1946,7 @@ async function loadTags() {
   } catch (e) {}
 }
 
-// Что уже есть у пользователя: это в Discover не показывается
+// Что уже есть у пользователя: это в рекомендациях не показывается
 function library() {
   const own = isDemo || games.length ? games : (recall() || {}).games || [];
   return { ids: new Set(own.map(g => g.appid).filter(Boolean)), names: new Set(own.map(g => plain(g.name))) };
@@ -1791,9 +1957,11 @@ function notOwned(list) {
   return list.filter(g => !own.ids.has(g.appid) && !own.names.has(plain(g.name)));
 }
 
+const enTags = game => (game.tags || []).map(id => (tagById.get(id) || {}).en).filter(Boolean);
 const tagNames = (game, count) => (game.tags || []).map(id => (tagById.get(id) || {}).ru).filter(Boolean).slice(0, count);
 const ratingText = g => g.percent == null ? "Мало отзывов для оценки"
-  : `${g.percent}% положительных из ${g.reviews.toLocaleString("ru-RU")}`;
+  : `${g.percent}% положительных из ${(g.reviews || 0).toLocaleString("ru-RU")}`;
+const storeKind = (game, k) => k.tags.some(name => enTags(game).slice(0, 12).includes(name));
 
 // Вкус из библиотеки, оценок и избранного: метка -> вес
 function dTaste() {
@@ -1808,23 +1976,37 @@ function dTaste() {
 }
 const likedTags = count => Object.entries(dTaste()).filter(([name, v]) => v > 0 && tagByName.has(name))
   .sort((a, b) => b[1] - a[1]).slice(0, count).map(([name]) => name);
+const matches = (game, weights) => enTags(game).filter(name => weights[name] > 0).sort((a, b) => weights[b] - weights[a]);
+const closeness = (game, weights) => enTags(game).reduce((s, name) => s + (weights[name] || 0), 0)
+  / Math.sqrt((game.tags || []).length || 1);
 
-function matches(game, weights) {
-  return (game.tags || []).map(id => (tagById.get(id) || {}).en).filter(name => weights[name] > 0)
-    .sort((a, b) => weights[b] - weights[a]);
+// ----- Цена и рекордная скидка -----
+function cost(parent, game) {
+  const line = add(parent, "span", "", "cost");
+  if (game.free) add(line, "span", "Бесплатно");
+  else if (game.price) {
+    if (game.discount) add(line, "em", `−${game.discount}%`);
+    if (game.full && game.discount) add(line, "s", game.full);
+    add(line, "span", game.price);
+  } else add(line, "span", "Цена не указана", "soft");
+  return line;
 }
-function score(game, weights) {
-  const total = (game.tags || []).reduce((s, id) => s + (weights[(tagById.get(id) || {}).en] || 0), 0);
-  return total / Math.sqrt((game.tags || []).length || 1) + (game.percent || 50) / 1000;
+// low приходит с сервера, только если его знает IsThereAnyDeal; сами ничего не придумываем
+const atLow = (game, low) => !!(low && game.discount && game.value != null && game.value / 100 <= low.amount + 0.005);
+function lowNote(parent, game, low) {
+  if (!low) return false;
+  if (atLow(game, low)) {
+    add(parent, "p", `🔥 Исторический минимум: −${game.discount}%, дешевле в Steam не было`, "atlow");
+    return true;
+  }
+  const when = low.date ? `, ${day(low.date)}` : "";
+  add(parent, "p", `Рекорд в Steam: ${low.cut ? `−${low.cut}%, ` : ""}${amount(low.amount)}${when}`, "lowline");
+  return false;
 }
-async function forYou() {
-  await loadTags();
-  const weights = dTaste(), tags = likedTags(3);
-  if (!tags.length) return null;
-  const pages = await Promise.all(tags.map(name =>
-    askCatalog({ sort: "popular", tags: tagByName.get(name).id, percent: 70 })));
-  const all = new Map(pages.flatMap(p => p.games).map(g => [g.appid, g]));
-  return notOwned([...all.values()]).sort((a, b) => score(b, weights) - score(a, weights)).slice(0, 30);
+const day = iso => new Date(iso + "T12:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+function perkPills(parent, item) {
+  if (item.coop) add(parent, "span", "🤝 Кооператив", "perk");
+  if (item.crossplay) add(parent, "span", "🌐 Кроссплей", "perk");
 }
 
 // ----- Карточки и избранное -----
@@ -1834,8 +2016,8 @@ function toggleFavorite(game) {
   else favorites = [{ ...game, region, added: Date.now() }, ...favorites];
   write("favorites", favorites);
   document.querySelectorAll(`[data-heart="${game.appid}"]`).forEach(drawHeart);
-  $("dFavButton").textContent = `♥ Избранное: ${favorites.length}`;
-  if (showFavorites) drawFavorites();
+  if ($("tab-fav")) $("tab-fav").textContent = `♥ Избранное: ${favorites.length}`;
+  if (dTab === "fav") drawFavorites();
 }
 function drawHeart(button) {
   const yes = isFavorite(+button.dataset.heart);
@@ -1863,217 +2045,322 @@ function picture(parent, game) {
   };
   return box;
 }
-
-function cost(parent, game) {
-  const line = add(parent, "span", "", "cost");
-  if (game.free) add(line, "span", "Бесплатно");
-  else if (game.price) {
-    if (game.discount) add(line, "em", `−${game.discount}%`);
-    if (game.full) add(line, "s", game.full);
-    add(line, "span", game.price);
-  } else add(line, "span", "Цена не указана", "soft");
-  return line;
+function storeLink(parent, game, text) {
+  const link = add(parent, "a", text, "button");
+  link.href = "https://store.steampowered.com/app/" + game.appid;
+  link.target = "_blank";
+  link.rel = "noopener";
+  return link;
 }
 
+// всё, что в карточке под названием; item — сведения из /api/items, они приходят чуть позже
+function fillCard(card, game, item) {
+  const body = card.querySelector(".body");
+  body.replaceChildren();
+  add(body, "p", ratingText(game), "score");
+  const pills = add(body, "div", "", "pills");
+  const names = tagNames(game, 3);
+  (names.length ? names : (item && item.genres || []).slice(0, 3)).forEach(n => add(pills, "span", n));
+  if (item) perkPills(pills, item);
+  add(body, "p", item ? item.description || "Описания нет." : item === null ? "Описание не загрузилось." : "Загружаю описание…", "clamp soft");
+  const now = item && item.price ? { ...game, ...item } : game;
+  cost(body, now);
+  card.classList.toggle("record", !!item && lowNote(body, now, item.low));
+}
 function gameCard(parent, game) {
   const card = add(parent, "article", "", "card");
+  card.dataset.id = game.appid;
   const open = add(card, "button", "", "open");
   picture(open, game);
-  add(open, "b", game.name).title = game.name;
-  add(open, "small", tagNames(game, 2).join(", ") || "Жанр не указан");
-  add(open, "small", ratingText(game));
+  add(open, "b", game.name);
   open.onclick = () => openDetails(game);
-  cost(card, game);
+  add(card, "div", "", "body");
+  const actions = add(card, "div", "", "actions");
+  add(actions, "button", "Подробнее").onclick = () => openDetails(game);
+  storeLink(actions, game, "В Steam");
   heartButton(card, game, "heart");
+  fillCard(card, game, undefined);
   return card;
 }
+async function cards(grid, list) {
+  const made = list.map(game => [gameCard(grid, game), game]);
+  if (!made.length) return;
+  const items = await getItems(list.map(g => g.appid));
+  made.forEach(([card, game]) => { if (card.isConnected) fillCard(card, game, items[game.appid]); });
+}
+const skeletons = (box, count) => box.replaceChildren(...Array.from({ length: count },
+  () => Object.assign(document.createElement("div"), { className: "skeleton" })));
 
-// ----- Подборки -----
-function shelf(parent, title, note) {
-  const section = add(parent, "section", "", "panel shelf");
-  const head = add(section, "div", "", "head");
-  add(head, "h2", title);
-  const arrows = add(head, "div", "", "arrows");
-  const strip = add(section, "div", "", "strip");
-  [["‹", -1, "Назад"], ["›", 1, "Вперёд"]].forEach(([sign, way, label]) => {
-    const button = add(arrows, "button", sign, "second");
-    button.setAttribute("aria-label", label);
-    button.onclick = () => strip.scrollBy({ left: way * strip.clientWidth * 0.85, behavior: calm() ? "auto" : "smooth" });
+// ----- Наборы кнопок -----
+// chosen() отдаёт выбранное, save(список) запоминает; single — можно только одно
+function chipGroup(parent, name, list, chosen, save, single) {
+  const box = add(parent, "div", "", "chips");
+  box.id = name;
+  list.forEach(item => {
+    const wrap = add(box, "label");
+    const input = add(wrap, "input");
+    input.type = single ? "radio" : "checkbox";
+    input.name = name;
+    input.id = name + "-" + item.id;
+    input.value = item.id;
+    input.checked = chosen().includes(item.id);
+    add(wrap, "span", item.label);
+    input.onchange = () => {
+      let now = single ? [item.id] : [...box.querySelectorAll("input:checked")].map(i => i.value);
+      if (item.id === "any" && !single) now = [];
+      else now = now.filter(id => id !== "any" || single);
+      save(now);
+      box.querySelectorAll("input").forEach(i => i.checked = now.includes(i.value) || (!now.length && i.value === "any"));
+    };
   });
-  if (note) add(section, "p", note, "soft");
-  return { section, head, strip };
+  if (!single && !chosen().length && list.some(i => i.id === "any")) box.querySelector('input[value="any"]').checked = true;
+  return box;
+}
+function group(parent, title, name, list, chosen, save, single) {
+  const head = add(parent, "h3", title);
+  if (!single) add(head, "span", " можно несколько");
+  return chipGroup(parent, name, list, chosen, save, single);
 }
 
-async function fill(box, load, empty) {
-  box.replaceChildren(...Array.from({ length: 6 }, () => Object.assign(document.createElement("div"), { className: "skeleton" })));
-  const wanted = box.dataset.turn = String(Math.random());
-  try {
-    await loadTags();
-    const list = await load();
-    if (box.dataset.turn !== wanted) return;
-    box.replaceChildren();
-    if (!list || !list.length) add(box, "p", empty || "Здесь пока пусто.", "soft");
-    else list.forEach(game => gameCard(box, game));
-  } catch (e) {
-    if (box.dataset.turn !== wanted) return;
-    box.replaceChildren();
-    const note = add(box, "div");
-    add(note, "p", e.message, "soft");
-    add(note, "button", "Повторить", "second").onclick = () => fill(box, load, empty);
-  }
-}
-
-// подборка грузится, когда до неё долистали
-const lazy = new IntersectionObserver(entries => entries.forEach(entry => {
-  if (!entry.isIntersecting) return;
-  lazy.unobserve(entry.target);
-  entry.target.start();
-}), { rootMargin: "200px" });
-function later(element, start) { element.start = start; lazy.observe(element); }
-
-const fromStore = params => async () => notOwned((await askCatalog(params)).games).slice(0, 30);
-
-function drawShelves(box) {
-  const simple = (title, load, note, empty) => {
-    const s = shelf(box, title, note);
-    later(s.section, () => fill(s.strip, load, empty));
-    return s;
-  };
-  simple("Рекомендуем для тебя", forYou, "",
-    games.length ? "Игры ещё изучаются, подборка появится сама." : "Подключи Steam на главной, и здесь появится подборка под тебя.").strip.id = "dForYou";
-  simple("Популярные в Steam", fromStore({ sort: "popular" }));
-  simple("Новинки", fromStore({ sort: "popularnew" }));
-  simple("С высокими оценками", fromStore({ sort: "rating", reviews: 500 }));
-  simple("Скрытые жемчужины", fromStore({ sort: "rating", percent: 90, reviews: 50, maxreviews: 3000 }),
-    "От 90% положительных, но отзывов не больше 3000.");
-  simple("Бесплатные", fromStore({ sort: "popular", price: "free" }));
-
-  const genre = shelf(box, "По жанрам");
-  const chips = add(genre.section, "div", "", "actions");
-  genre.section.insertBefore(chips, genre.strip);
-  const choose = (name, button) => {
-    chips.querySelectorAll("button").forEach(b => b.className = b === button ? "" : "second");
-    fill(genre.strip, async () => {
-      const tag = tagByName.get(name);
-      if (!tag) throw new Error("Список жанров не загрузился.");
-      return fromStore({ sort: "popular", tags: tag.id })();
-    });
-  };
-  SHELF_GENRES.forEach(([name, label]) => {
-    const button = add(chips, "button", label, "second");
-    button.onclick = () => choose(name, button);
-  });
-  later(genre.section, async () => { await loadTags(); choose(SHELF_GENRES[0][0], chips.firstChild); });
-
-  // «Похожие на любимые»: две игры с 👍 или самыми большими часами
-  games.filter(g => g.tags && g.appid !== undefined || isDemo)
-    .filter(g => ratings[g.name] !== -1 && (ratings[g.name] === 1 || g.minutes > 0))
-    .sort((a, b) => (ratings[b.name] === 1) - (ratings[a.name] === 1) || b.minutes - a.minutes)
-    .slice(0, 2).forEach(loved => {
-      const top = () => Object.entries(loved.tags || {}).sort((a, b) => b[1] - a[1])
-        .map(([name]) => name).filter(name => tagByName.has(name) && !useless.includes(name));
-      simple(`Похожие на «${loved.name}»`, async () => {
-        const names = top().slice(0, 2);
-        if (!names.length) return [];
-        const ask = async list => notOwned((await askCatalog({ sort: "popular", percent: 70,
-          tags: list.map(n => tagByName.get(n).id).join(",") })).games).filter(g => plain(g.name) !== plain(loved.name));
-        const both = await ask(names);   // сначала по двум меткам, если пусто, по главной
-        return (both.length || names.length < 2 ? both : await ask(names.slice(0, 1))).slice(0, 30);
-      }, "Подобрано по совпадению меток игроков.", "Похожих не нашлось.");
-    });
-}
-
-// ----- Баннер -----
-let heroList = [], heroAt = 0;
-async function drawHero() {
-  const box = $("dHero");
-  box.replaceChildren(Object.assign(document.createElement("div"), { className: "skeleton" }));
-  box.firstChild.style.cssText = "grid-column:1/-1;height:340px";
-  try {
-    await loadTags();
-    let list = await forYou();
-    const personal = !!(list && list.length);
-    if (!personal) list = notOwned((await askCatalog({ sort: "popular", percent: 80 })).games);
-    if (!list.length) throw new Error("Рекомендовать пока нечего.");
-    heroList = list.slice(0, 8);
-    heroAt = Math.floor(Math.random() * heroList.length);
-    showHero(personal);
-  } catch (e) {
-    box.replaceChildren();
-    const note = add(box, "div", "", "about");
-    add(note, "p", e.message);
-    add(note, "button", "Повторить", "second").onclick = drawHero;
-  }
-}
-
-async function showHero(personal) {
-  const game = heroList[heroAt], box = $("dHero");
-  box.dataset.game = game.appid;
+// ----- Опрос -----
+function drawQuiz() {
+  const box = $("dQuiz");
   box.replaceChildren();
-  const shot = add(box, "div", "", "shot");
-  const image = add(shot, "img");
-  image.alt = "";
-  image.src = header(game.appid);
-  image.onerror = () => { image.onerror = () => image.remove(); image.src = game.image; };
-  const about = add(box, "div", "", "about");
-  add(about, "p", personal ? "Подобрано по твоей библиотеке" : "Популярное сейчас", "soft");
-  add(about, "h3", game.name);
-  const pills = add(about, "div", "", "pills");
-  tagNames(game, 3).forEach(n => add(pills, "span", n));
-  const text = add(about, "p", "Загружаю описание…", "clamp");
-  add(about, "p", ratingText(game), "soft");
-  const date = add(about, "p", game.released ? "Дата выхода: " + day(game.released) : "", "soft");
-  cost(about, game);
-  const actions = add(about, "div", "", "actions");
-  add(actions, "button", "Подробнее").onclick = () => openDetails(game);
-  const store = add(actions, "a", "Открыть в Steam", "button");
-  store.href = "https://store.steampowered.com/app/" + game.appid;
-  store.target = "_blank";
-  store.rel = "noopener";
-  heartButton(actions, game, "second");
-  if (heroList.length > 1) add(actions, "button", "Другая", "second").onclick = () => {
-    heroAt = (heroAt + 1) % heroList.length;
-    showHero(personal);
+  const answer = { kinds: [], prefs: [], cross: "any", ...(quiz || {}) };
+  add(box, "h2", "Во что тебе нравится играть?");
+  add(box, "p", "Три вопроса, чтобы подборка была про тебя. Можно выбрать несколько вариантов или пропустить.", "soft");
+  group(box, "Жанры", "qKinds", KINDS, () => answer.kinds, v => answer.kinds = v);
+  group(box, "Предпочтения", "qPrefs", PREFS, () => answer.prefs, v => answer.prefs = v);
+  group(box, "Кроссплей", "qCross", CROSS_CHOICES, () => [answer.cross], v => answer.cross = v[0], true);
+  const actions = add(box, "div", "", "actions");
+  const done = value => {
+    quiz = value;
+    write("recQuiz", quiz);
+    filt = { ...noFilters(), kinds: [...quiz.kinds], perks: quiz.cross === "only" ? ["cross"] : [] };
+    write("recFilters", filt);
+    buildRecommendations();
   };
-  try {
-    const data = await (await fetch(`/api/game?id=${game.appid}&cc=${region}`)).json();
-    if (box.dataset.game !== String(game.appid)) return;
-    text.textContent = data.description || "Описания нет.";
-    if (data.released) date.textContent = "Дата выхода: " + data.released;
-    if (data.genres && data.genres.length) {
-      pills.replaceChildren();
-      data.genres.slice(0, 4).forEach(n => add(pills, "span", n));
-    }
-  } catch (e) { text.textContent = "Описание не загрузилось."; }
+  add(actions, "button", "Показать подборку").onclick = () => done(answer);
+  add(actions, "button", "Пропустить", "second").onclick = () => done({ kinds: [], prefs: [], cross: "any" });
 }
-const day = iso => new Date(iso + "T12:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+
+// ----- Подбор -----
+function baseParams() {
+  const p = {};
+  const percent = filt.percent === "any" ? 0 : Number(filt.percent || 70);
+  if (percent) { p.percent = percent; p.reviews = 50; }
+  if (filt.since) p.since = filt.since;
+  if (filt.perks.includes("coop")) p.coop = 1;
+  if (filt.perks.includes("cross")) p.cross = 1;
+  const prefs = (quiz || {}).prefs || [];
+  if (prefs.includes("single") !== prefs.includes("multi")) p[prefs.includes("single") ? "single" : "multi"] = 1;
+  // несколько диапазонов: серверу даём общие границы, точный отбор делаем здесь
+  if (filt.price.length === 1 && filt.price[0] === "free") p.price = "free";
+  else if (filt.price.length && !filt.price.includes("free")) {
+    const picked = priceRanges().filter(r => filt.price.includes(r.id));
+    const min = Math.min(...picked.map(r => r.min)), max = picked.some(r => !r.max) ? 0 : Math.max(...picked.map(r => r.max));
+    if (min) p.pricemin = min;
+    if (max) p.price = max;
+  }
+  const pop = POPULARITY.filter(r => filt.pop.includes(r.id));
+  if (pop.length) {
+    p.reviews = Math.min(...pop.map(r => r.min));
+    if (pop.every(r => r.max)) p.maxreviews = Math.max(...pop.map(r => r.max));
+  }
+  return p;
+}
+function passes(game) {
+  if (filt.price.length) {
+    const ranges = priceRanges().filter(r => filt.price.includes(r.id));
+    const value = game.value == null ? null : game.value / 100;
+    if (!ranges.some(r => r.id === "free" ? game.free
+      : !game.free && value != null && value >= r.min && (!r.max || value <= r.max))) return false;
+  }
+  const pop = POPULARITY.filter(r => filt.pop.includes(r.id));
+  if (pop.length && !pop.some(r => game.reviews >= r.min && (!r.max || game.reviews <= r.max))) return false;
+  return true;
+}
+
+function queries(term, fresh) {
+  const base = baseParams();
+  if (term) return [{ ...base, term, sort: "any" }];
+  const tag = name => (tagByName.get(name) || {}).id;
+  const chosen = KINDS.filter(k => filt.kinds.includes(k.id)).map(k => tag(k.store)).filter(Boolean).slice(0, 5);
+  const main = chosen.length ? chosen : [...likedTags(3).map(tag), ""];
+  const page = (params, random) => fresh || random ? { ...params, random: 1, span: 600 } : params;
+  const list = main.map(id => page({ ...base, sort: "popular", ...(id && { tags: id }) }));
+  main.slice(0, 3).forEach(id => list.push(page({ ...base, sort: "rating", reviews: Math.max(500, base.reviews || 0),
+    ...(id && { tags: id }) }, !id)));
+  // по запросу на каждое предпочтение из опроса, чтобы такие игры точно были среди кандидатов
+  PREFS.filter(p => p.tags && ((quiz || {}).prefs || []).includes(p.id)).slice(0, 2).forEach(p => {
+    const ids = [chosen[0], tag(p.tags[0])].filter(Boolean);
+    if (ids.length) list.push(page({ ...base, sort: "popular", tags: ids.join(",") }));
+  });
+  if ((quiz || {}).cross === "prefer" && !base.cross) list.push(page({ ...base, sort: "popular", cross: 1 }));
+  return list;
+}
+
+async function ask(list) {
+  const answers = await Promise.allSettled(list.map(askCatalog));
+  const good = answers.map((a, i) => a.status === "fulfilled" ? { ...a.value, params: list[i] } : null).filter(Boolean);
+  if (!good.length) throw answers[0].reason;
+  return good;
+}
+
+// насколько игра подходит: вкус из библиотеки, ответы опроса, настоящие оценки и популярность
+function rate_(game, weights, crossIds) {
+  const prefs = (quiz || {}).prefs || [], names = enTags(game).slice(0, 12);
+  let points = (game.percent || 50) / 100 + Math.log10((game.reviews || 0) + 1) / 8 + 2 * closeness(game, weights);
+  PREFS.forEach(p => { if (p.tags && prefs.includes(p.id) && p.tags.some(t => names.includes(t))) points += 0.4; });
+  if (crossIds.has(game.appid)) points += 0.4;
+  return points;
+}
+// разнообразие: не подряд одно и то же и не больше двух игр одной серии
+function diversify(list) {
+  const left = [...list], out = [], main = {}, series = {};
+  const key = g => plain(g.name.replace(/(:| [-–—] ).*$/, "").replace(/\s+(\d+|[ivx]+)$/i, ""));
+  while (left.length) {
+    let best = 0, points = -Infinity;
+    left.slice(0, 60).forEach((g, i) => {
+      const now = g.points - 0.25 * (main[(g.tags || [])[0]] || 0);
+      if (now > points) { points = now; best = i; }
+    });
+    const [game] = left.splice(best, 1);
+    if ((series[key(game)] || 0) >= 2) continue;
+    series[key(game)] = (series[key(game)] || 0) + 1;
+    main[(game.tags || [])[0]] = (main[(game.tags || [])[0]] || 0) + 1;
+    out.push(game);
+  }
+  return out;
+}
+const SORTERS = {
+  rating: (a, b) => (b.percent || 0) - (a.percent || 0) || b.reviews - a.reviews,
+  popular: (a, b) => b.reviews - a.reviews,
+  price: (a, b) => (a.free ? 0 : a.value ?? 1e12) - (b.free ? 0 : b.value ?? 1e12),
+  new: (a, b) => (b.released || "").localeCompare(a.released || "")
+};
+
+function arrange(found, crossIds) {
+  const weights = dTaste();
+  const picked = KINDS.filter(k => filt.kinds.includes(k.id));
+  let list = notOwned(found).filter(passes).filter(g => !picked.length || picked.some(k => storeKind(g, k)));
+  list.forEach(g => g.points = rate_(g, weights, crossIds));
+  list.sort((a, b) => b.points - a.points);
+  return filt.sort === "match" ? diversify(list) : list.sort(SORTERS[filt.sort]);
+}
+
+let gathering = 0;
+async function recommend(fresh) {
+  const number = ++gathering;
+  const grid = $("dGrid"), note = $("dFound"), more = $("dMore");
+  more.hidden = true;
+  skeletons(grid, 8);
+  note.textContent = "Подбираю…";
+  try {
+    await loadTags();
+    const term = $("dSearch").value.trim();
+    const answers = await ask(queries(term, fresh));
+    if (number !== gathering) return;
+    const all = new Map(), crossIds = new Set();
+    answers.forEach(a => a.games.forEach(g => { all.set(g.appid, g); if (a.params.cross) crossIds.add(g.appid); }));
+    let list = arrange([...all.values()], crossIds);
+    if (fresh) {
+      const other = list.filter(g => !shown.has(g.appid));
+      list = other.length >= 6 ? other : [...other, ...list.filter(g => shown.has(g.appid))];
+    }
+    pool = { list, count: 0, all, crossIds, personal: !!likedTags(1).length,
+      next: answers.filter(a => a.next != null && !a.params.random).map(a => ({ ...a.params, start: a.next })) };
+    grid.replaceChildren();
+    showMore();
+  } catch (e) {
+    if (number !== gathering) return;
+    grid.replaceChildren();
+    note.textContent = e.message;
+    more.hidden = false;
+    more.textContent = "Повторить";
+    more.onclick = () => recommend(fresh);
+  }
+}
+async function showMore() {
+  const grid = $("dGrid"), note = $("dFound"), more = $("dMore"), now = pool, number = gathering;
+  if (now.list.length - now.count < PAGE && now.next.length) {   // запас кончается: берём следующие страницы
+    more.disabled = true;
+    try {
+      const answers = await ask(now.next);
+      if (number !== gathering) return;
+      now.next = answers.filter(a => a.next != null).map(a => ({ ...a.params, start: a.next }));
+      const extra = [];
+      answers.forEach(a => a.games.forEach(g => {
+        if (!now.all.has(g.appid)) { now.all.set(g.appid, g); extra.push(g); }
+        if (a.params.cross) now.crossIds.add(g.appid);
+      }));
+      now.list.push(...arrange(extra, now.crossIds));
+    } catch (e) {}
+    more.disabled = false;
+  }
+  const part = now.list.slice(now.count, now.count + PAGE);
+  now.count += part.length;
+  part.forEach(g => shown.add(g.appid));
+  cards(grid, part);
+  note.textContent = now.count ? `Показано игр: ${now.count}. Игры из твоей библиотеки скрыты.`
+    : now.next.length ? "Среди первых результатов подходящих нет. Можно поискать дальше." : "Ничего не нашлось. Сними часть фильтров.";
+  more.hidden = now.list.length <= now.count && !now.next.length;
+  more.textContent = "Показать ещё";
+  more.onclick = showMore;
+}
+
+// ----- Фильтры подборки -----
+function select(parent, title, id, list, value, change) {
+  const wrap = add(parent, "label", title, "pick");
+  const box = add(wrap, "select", "", "field");
+  box.id = id;
+  box.append(...list.map(([v, label]) => new Option(label, v)));
+  box.value = value;
+  box.onchange = () => change(box.value);
+}
+function drawFilters() {
+  const panel = $("dFilters");
+  panel.replaceChildren();
+  add(panel, "h2", "Фильтры");
+  const toggle = add(panel, "button", "", "second ftoggle");   // на узких экранах фильтры свёрнуты
+  const label = () => {
+    const open = panel.classList.contains("open");
+    toggle.textContent = open ? "Скрыть фильтры" : "Показать фильтры";
+    toggle.setAttribute("aria-expanded", open);
+  };
+  toggle.onclick = () => { panel.classList.toggle("open"); label(); };
+  label();
+  const set = key => value => { filt[key] = value; write("recFilters", filt); recommend(); };
+  group(panel, "Жанры", "fKinds", KINDS, () => filt.kinds, set("kinds"));
+  group(panel, "С друзьями", "fPerks", STORE_PERKS, () => filt.perks, set("perks"));
+  group(panel, "Оценки Steam", "fPercent", RATINGS, () => [filt.percent], v => set("percent")(v[0]), true);
+  group(panel, "Цена", "fPrice", priceRanges(), () => filt.price, set("price"));
+  group(panel, "Популярность", "fPop", POPULARITY, () => filt.pop, set("pop"));
+  const year = new Date().getFullYear();
+  select(panel, "Дата выхода", "dSince", [["", "Любая"], [year - 1, `С ${year - 1} года`], [year - 3, `С ${year - 3} года`],
+    [year - 6, `С ${year - 6} года`]], filt.since, set("since"));
+  select(panel, "Порядок", "dSort", [["match", "Подобрано для тебя"], ["rating", "По рейтингу"], ["popular", "По популярности"],
+    ["price", "Сначала дешёвые"], ["new", "Сначала новые"]], filt.sort, set("sort"));
+  add(panel, "button", "Сбросить фильтры", "second").onclick = () => {
+    filt = noFilters();
+    write("recFilters", filt);
+    $("dSearch").value = "";
+    drawFilters();
+    recommend();
+  };
+}
 
 // ----- Случайный выбор из каталога -----
 function buildPicker(box) {
-  const wrap = add(box, "section", "", "drand");
-  const left = add(wrap, "div");
-  const panel = add(left, "div", "", "panel");
-  add(panel, "h2", "Случайная игра не из твоей библиотеки");
-  const modes = add(panel, "div", "", "chips-row");
-  modes.id = "dModes";
-  const moods = add(panel, "div");
-  moods.id = "dMoods";
-  const draw = () => {
-    modes.replaceChildren();
-    D_MODES.forEach(([id, label]) => {
-      const button = add(modes, "button", label, dMode === id ? "" : "second");
-      button.setAttribute("aria-pressed", dMode === id);
-      button.onclick = () => { dMode = id; draw(); };
-    });
-    moods.replaceChildren();
-    moods.hidden = dMode !== "mood";
-    MOODS.forEach(m => {
-      const button = add(moods, "button", m.label, dMood === m.id ? "" : "second");
-      button.setAttribute("aria-pressed", dMood === m.id);
-      button.onclick = () => { dMood = m.id; draw(); };
-    });
-  };
-  draw();
+  const settings = add(add(box, "div", "", "col settings"), "section", "", "panel");
+  add(settings, "h2", "Случайная игра");
+  const save = key => value => { rnd[key] = value; write("randomFilter", rnd); };
+  group(settings, "Какую искать", "dModes", D_MODES, () => rnd.modes, save("modes"));
+  group(settings, "Настроение", "dMoods", MOODS, () => rnd.moods, save("moods"));
+  group(settings, "Жанры", "dKinds", KINDS, () => rnd.kinds, save("kinds"));
+  group(settings, "С друзьями", "dPerks", STORE_PERKS, () => rnd.perks, save("perks"));
+
+  const play = add(box, "div", "", "col play");
   const stage = $("stage").cloneNode(true);
   stage.id = "dStage";
   stage.classList.remove("rolling");
@@ -2085,55 +2372,73 @@ function buildPicker(box) {
   lever.classList.remove("pulled");
   lever.setAttribute("aria-label", "Дёрнуть рычаг и найти новую игру");
   hint.id = "dHint";
-  hint.textContent = "Выбери режим и дёрни рычаг";
+  hint.textContent = "Выбери настройки и дёрни рычаг";
   reel.replaceChildren(tile(null), tile(null), tile(null));
-  left.append(stage);
-  left.style.cssText = "display:grid;gap:16px";
-  const card = add(wrap, "section", "", "panel empty");
+  play.append(stage);
+  const card = add(play, "section", "", "panel empty");
   card.id = "dPick";
   card.setAttribute("aria-live", "polite");
   add(card, "p", "Здесь появится новая игра");
   lever.onclick = () => dPick(stage, reel, lever, hint, card);
 }
 
+const any = list => list[Math.floor(Math.random() * list.length)];
+// все выбранные условия действуют вместе; из нескольких настроений или жанров на каждый раз берётся одно
 async function dCandidates() {
   await loadTags();
-  const weights = dTaste();
-  if (dMode === "taste") {
-    const tags = likedTags(5);
-    if (!tags.length) throw new Error("Сначала подключи Steam или дождись, пока изучатся игры: подбирать пока не по чему.");
-    const name = tags[Math.floor(Math.random() * tags.length)];
-    return { params: { tags: tagByName.get(name).id, sort: "popular", percent: 70, random: 1, span: 1500 } };
+  const p = { sort: "any", random: 1 }, plan = { params: p };
+  const has = id => rnd.modes.includes(id);
+  if (has("top")) Object.assign(p, { sort: "rating", percent: 90, reviews: 1000, span: 600 });
+  if (has("hidden")) {
+    Object.assign(p, { sort: "any", percent: Math.max(80, p.percent || 0), reviews: 10, maxreviews: 500 });
+    delete p.span;
   }
-  if (dMode === "mood") {
-    const mood = MOODS.find(m => m.id === dMood);
-    const names = mood.tags.filter(n => tagByName.has(n));
-    if (!names.length) throw new Error("Метки для настроения не загрузились.");
-    const name = names[Math.floor(Math.random() * names.length)];
-    return { mood, tag: tagByName.get(name), params: { tags: tagByName.get(name).id, sort: "popular", percent: 70, random: 1, span: 1500 } };
+  if (has("free")) Object.assign(p, { price: "free", reviews: p.reviews || 10 });
+  if (rnd.perks.includes("coop")) p.coop = 1;
+  if (rnd.perks.includes("cross")) p.cross = 1;
+  const tags = [];
+  const moods = MOODS.filter(m => rnd.moods.includes(m.id));
+  if (moods.length) {
+    plan.mood = any(moods);
+    plan.tag = tagByName.get(any(plan.mood.tags.filter(n => tagByName.has(n))));
+    if (!plan.tag) throw new Error("Метки для настроения не загрузились.");
+    tags.push(plan.tag.id);
   }
-  return { params: {
-    any: { sort: "any", random: 1 },
-    top: { sort: "rating", percent: 90, reviews: 1000, random: 1, span: 600 },
-    hidden: { sort: "any", percent: 80, reviews: 10, maxreviews: 500, random: 1 },
-    free: { sort: "popular", price: "free", reviews: 10, random: 1, span: 1000 }
-  }[dMode] };
+  const chosen = KINDS.filter(k => rnd.kinds.includes(k.id));
+  if (chosen.length) {
+    plan.kind = any(chosen);
+    const tag = tagByName.get(plan.kind.store);
+    if (tag) tags.push(tag.id);
+  }
+  if (has("taste")) {
+    const liked = likedTags(5);
+    if (!liked.length) throw new Error("Сначала подключи Steam или дождись, пока изучатся игры: подбирать пока не по чему.");
+    if (!tags.length) tags.push(tagByName.get(any(liked)).id);
+  }
+  if (tags.length) {
+    p.tags = [...new Set(tags)].join(",");
+    if (!p.percent) p.percent = 70;
+    if (!has("hidden")) Object.assign(p, { sort: p.sort === "any" ? "popular" : p.sort, span: p.span || 1500 });
+  }
+  return plan;
 }
 
 function why(game, plan) {
   const weights = dTaste(), same = matches(game, weights).slice(0, 3), lines = [];
   if (plan.mood) lines.push(`Настроение «${plan.mood.short}»: у игры метка «${plan.tag.ru}».`);
-  if (dMode === "any") lines.push("Чистый случай: взята из всего каталога игр.");
-  if (dMode === "top") lines.push(`Высокие оценки: ${game.percent}% положительных.`);
-  if (dMode === "hidden") lines.push(`Мало кто знает: отзывов всего ${game.reviews.toLocaleString("ru-RU")}, из них ${game.percent}% положительных.`);
-  if (dMode === "free") lines.push("Бесплатная в выбранном регионе.");
+  if (plan.kind) lines.push(`Жанр: ${plan.kind.label}.`);
+  if (!rnd.modes.length && !plan.mood && !plan.kind) lines.push("Чистый случай: взята из всего каталога игр.");
+  if (rnd.modes.includes("top")) lines.push(`Высокие оценки: ${game.percent}% положительных.`);
+  if (rnd.modes.includes("hidden")) lines.push(`Мало кто знает: отзывов всего ${game.reviews.toLocaleString("ru-RU")}.`);
+  if (rnd.modes.includes("free")) lines.push("Бесплатная в выбранном регионе.");
+  if (rnd.perks.includes("coop")) lines.push("Есть кооператив.");
+  if (rnd.perks.includes("cross")) lines.push("Есть кроссплатформенный мультиплеер.");
   if (same.length) {
     lines.push("Совпадает с тем, что тебе нравится: " + same.map(n => tagByName.get(n).ru).join(", ") + ".");
     const friend = games.find(g => g.minutes > 0 && ratings[g.name] !== -1 && (g.tags || {})[same[0]]);
     if (friend) lines.push(`Метка «${tagByName.get(same[0]).ru}» есть и у «${friend.name}» из твоей библиотеки.`);
   } else if (!games.length) lines.push("Библиотека не подключена, поэтому без персонализации.");
-  lines.push("Этой игры нет в твоей библиотеке Steam.");
-  if (!games.length) lines.pop();
+  if (games.length) lines.push("Этой игры нет в твоей библиотеке Steam.");
   return lines;
 }
 
@@ -2141,22 +2446,22 @@ async function dPick(stage, reel, lever, hint, card) {
   lever.disabled = true;
   hint.textContent = "Ищу в каталоге…";
   try {
-    const plan = await dCandidates();
-    let list = [], data;
-    for (let tries = 0; tries < 3 && !list.length; tries++) {
-      // если на случайных страницах пусто, берём первую
-      data = await askCatalog(tries < 2 ? plan.params : { ...plan.params, random: "" });
+    let list = [], plan;
+    for (let tries = 0; tries < 4 && !list.length; tries++) {
+      // если на случайных страницах пусто, берём первую; метки каждый раз выбираются заново
+      plan = await dCandidates();
+      const data = await askCatalog(tries < 2 ? plan.params : { ...plan.params, random: "" });
       list = notOwned(data.games).filter(g => !seen.includes(g.appid));
     }
-    if (!list.length) throw new Error("В этот раз ничего не нашлось. Дёрни ещё раз.");
+    if (!list.length) throw new Error("Ничего не нашлось. Дёрни ещё раз или сними часть фильтров.");
     const weights = dTaste();
-    let game = list[Math.floor(Math.random() * list.length)];
-    if (dMode === "taste" || dMode === "mood") {   // чем ближе ко вкусу, тем выше шанс
-      const points = list.map(g => 0.05 + Math.max(0, score(g, weights)) ** 2);
+    let game = any(list);
+    if (rnd.modes.includes("taste") || plan.mood) {   // чем ближе ко вкусу, тем выше шанс
+      const points = list.map(g => 0.05 + Math.max(0, closeness(g, weights)) ** 2);
       let n = Math.random() * points.reduce((a, b) => a + b, 0);
       game = list[points.findIndex(p => (n -= p) < 0)] || game;
     }
-    const strip = Array.from({ length: 26 }, () => list[Math.floor(Math.random() * list.length)]);
+    const strip = Array.from({ length: 26 }, () => any(list));
     strip[24] = game;
     const asTile = g => tile({ name: g.name, image: header(g.appid) });
     reel.replaceChildren(...strip.map(asTile));
@@ -2175,122 +2480,72 @@ async function dPick(stage, reel, lever, hint, card) {
   }
 }
 
-function showPick(card, game, reasons) {
+async function showPick(card, game, reasons) {
   card.className = "panel";
   card.replaceChildren();
   const cover = add(card, "img");
   cover.alt = "Обложка игры " + game.name;
-  const wide = () => {
-    card.classList.add("wide");
-    cover.onerror = () => { cover.onerror = () => cover.remove(); cover.src = game.image; };
-    cover.src = header(game.appid);
-  };
-  cover.onerror = wide;
-  if (matchMedia("(max-width:640px)").matches) wide();
-  else cover.src = `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appid}/library_600x900.jpg`;
+  cover.onerror = () => { cover.onerror = () => cover.remove(); cover.src = game.image; };
+  cover.src = header(game.appid);
   const text = add(card, "div", "", "text");
   add(text, "h2", game.name);
   const pills = add(text, "div", "", "pills");
   tagNames(game, 4).forEach(n => add(pills, "span", n));
-  add(text, "p", ratingText(game), "soft");
+  add(text, "p", ratingText(game), "score");
+  const about = add(text, "p", "Загружаю описание…", "soft clamp");
   if (game.released) add(text, "p", "Дата выхода: " + day(game.released), "soft");
-  cost(text, game);
+  const price = add(text, "div", "", "priceBox");
+  cost(price, game);
   add(text, "h3", "Почему эта игра");
   const ul = add(text, "ul");
   reasons.forEach(r => add(ul, "li", r));
   const actions = add(text, "div", "", "actions");
   add(actions, "button", "Подробнее").onclick = () => openDetails(game);
-  const store = add(actions, "a", "Открыть в Steam", "button");
-  store.href = "https://store.steampowered.com/app/" + game.appid;
-  store.target = "_blank";
-  store.rel = "noopener";
+  storeLink(actions, game, "Открыть в Steam");
   heartButton(actions, game, "second");
   card.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" });
+  const item = (await getItems([game.appid]))[game.appid];
+  if (!about.isConnected) return;
+  about.textContent = item ? item.description || "Описания нет." : "Описание не загрузилось.";
+  if (!item) return;
+  perkPills(pills, item);
+  card.classList.toggle("record", lowNote(price, game, item.low));
 }
 
-// ----- Поиск и фильтры -----
-const FILTERS = ["dGenre", "dPrice", "dPercent", "dReviews", "dSince", "dSort"];
-function options(select, list) {
-  const was = select.value;
-  select.replaceChildren(...list.map(([value, label]) => new Option(label, value)));
-  if (list.some(([value]) => String(value) === was)) select.value = was;
-}
-function drawFilterOptions() {
-  const year = new Date().getFullYear();
-  options($("dPrice"), [["", "Любая"], ["free", "Только бесплатные"],
-    ...PRICE_STEPS[region].map(n => [n, `До ${n.toLocaleString("ru-RU")} ${MONEY[region]}`])]);
-  options($("dPercent"), [["", "Любой"], ["70", "Положительные, от 70%"], ["80", "От 80%"], ["90", "От 90%"]]);
-  options($("dReviews"), [["", "Любая"], ["100", "От 100 отзывов"], ["1000", "От 1 000 отзывов"], ["10000", "От 10 000 отзывов"]]);
-  options($("dSince"), [["", "Любая"], [year - 1, `С ${year - 1} года`], [year - 3, `С ${year - 3} года`], [year - 6, `С ${year - 6} года`]]);
-  options($("dSort"), [["popular", "Сначала популярные"], ["new", "Сначала новые"], ["rating", "Сначала с лучшими оценками"], ["price", "Сначала дешёвые"]]);
-  options($("dGenre"), [["", "Все жанры"], ...(tagList || []).filter(t => !/sexual|nudity|hentai|nsfw/i.test(t.en))
-    .map(t => [t.id, t.ru]).sort((a, b) => a[1].localeCompare(b[1], "ru"))]);
-}
-function filterParams() {
-  const p = { sort: $("dSort").value };
-  const term = $("dSearch").value.trim();
-  if (term) { p.term = term; if (p.sort === "popular") p.sort = "any"; }
-  [["dGenre", "tags"], ["dPrice", "price"], ["dPercent", "percent"], ["dReviews", "reviews"], ["dSince", "since"]]
-    .forEach(([id, name]) => { if ($(id).value) p[name] = $(id).value; });
-  return p;
-}
-const filtering = () => $("dSearch").value.trim() !== "" || $("dSort").value !== "popular"
-  || FILTERS.slice(0, 5).some(id => $(id).value);
-
-let searchTurn = 0;
-async function runSearch(start) {
-  const number = ++searchTurn;
-  const grid = $("dGrid"), note = $("dFound"), more = $("dMore");
-  more.hidden = true;
-  if (!start) grid.replaceChildren(...Array.from({ length: 8 }, () => Object.assign(document.createElement("div"), { className: "skeleton" })));
-  note.textContent = "Ищу…";
-  try {
-    await loadTags();
-    const data = await askCatalog({ ...filterParams(), start: start || 0 });
-    if (number !== searchTurn) return;
-    if (!start) grid.replaceChildren();
-    notOwned(data.games).forEach(g => { if (!grid.querySelector(`[data-heart="${g.appid}"]`)) gameCard(grid, g); });
-    note.textContent = grid.children.length
-      ? `Показано игр: ${grid.children.length}. Игры из твоей библиотеки скрыты.`
-      : data.next != null ? "Среди первых результатов подходящих нет. Можно поискать дальше." : "Ничего не нашлось. Смягчи фильтры.";
-    more.hidden = data.next == null;
-    more.textContent = "Показать ещё";
-    more.onclick = () => runSearch(data.next);
-  } catch (e) {
-    if (number !== searchTurn) return;
-    if (!start) grid.replaceChildren();
-    note.textContent = e.message;
-    more.hidden = false;
-    more.textContent = "Повторить";
-    more.onclick = () => runSearch(start);
-  }
-}
-
+// ----- Вкладка целиком -----
 function drawFavorites() {
   const grid = $("dFavGrid");
   grid.replaceChildren();
-  favorites.forEach(g => gameCard(grid, g));
+  cards(grid, favorites);
   $("dFavNote").textContent = favorites.length
-    ? "Список хранится в этом браузере. Цены показаны такими, какими были при добавлении."
-    : "Пока пусто. Нажми ♡ на карточке игры.";
+    ? "Список хранится в этом браузере." : "Пока пусто. Нажми ♡ на карточке игры.";
+}
+function showTab(tab) {
+  dTab = tab;
+  ["shop", "random", "fav"].forEach(t => {
+    $("tab-" + t).className = t === tab ? "" : "second";
+    $("tab-" + t).setAttribute("aria-pressed", t === tab);
+  });
+  const asking = tab === "shop" && !quiz;
+  $("dQuiz").hidden = !asking;
+  $("dShop").hidden = tab !== "shop" || asking;
+  $("dRandom").hidden = tab !== "random";
+  $("dFav").hidden = tab !== "fav";
+  $("dSearch").hidden = tab !== "shop" || asking;
+  if (tab === "fav") drawFavorites();
 }
 
-// Что видно: избранное, результаты поиска или витрина
-function dView() {
-  const search = !showFavorites && filtering();
-  $("dFav").hidden = !showFavorites;
-  $("dResults").hidden = !search;
-  $("dHome").hidden = showFavorites || search;
-  $("dFavButton").textContent = showFavorites ? "← В каталог" : `♥ Избранное: ${favorites.length}`;
-  if (showFavorites) drawFavorites();
-  else if (search) runSearch(0);
-}
-
-function buildDiscover() {
+function buildRecommendations() {
   const view = $("viewDiscover");
   view.replaceChildren();
-  const bar = add(view, "section", "", "dbar");
-  add(bar, "h2", "Discover");
+  gathering++;
+  pool = null;
+  const bar = add(view, "section", "", "panel dbar");
+  add(bar, "h2", "Рекомендации");
+  [["shop", "Подборка"], ["random", "🎰 Случайная игра"], ["fav", `♥ Избранное: ${favorites.length}`]].forEach(([id, label]) => {
+    add(bar, "button", label, "second").id = "tab-" + id;
+    bar.lastChild.onclick = () => showTab(id);
+  });
   const search = add(bar, "input", "", "field");
   search.id = "dSearch";
   search.type = "search";
@@ -2299,86 +2554,80 @@ function buildDiscover() {
   const where = add(bar, "select", "", "field");
   where.id = "dRegion";
   where.setAttribute("aria-label", "Регион цен");
-  options(where, Object.entries(REGION_NAMES).map(([k, v]) => [k, "Цены: " + v]));
+  where.append(...Object.entries(REGION_NAMES).map(([k, v]) => new Option("Цены: " + v, k)));
   where.value = region;
-  const toggle = add(bar, "button", "Фильтры", "second");
-  toggle.id = "dToggle";
-  const fav = add(bar, "button", "", "second");
-  fav.id = "dFavButton";
-
-  const panel = add(view, "section", "", "panel");
-  panel.id = "dFilters";
-  panel.hidden = true;
-  [["dGenre", "Жанр или метка"], ["dPrice", "Цена"], ["dPercent", "Оценки Steam"], ["dReviews", "Популярность"],
-   ["dSince", "Дата выхода"], ["dSort", "Порядок"]].forEach(([id, label]) => {
-    const wrap = add(panel, "label", label);
-    const select = add(wrap, "select", "", "field");
-    select.id = id;
-    select.onchange = dView;
-  });
-  add(panel, "button", "Сбросить фильтры", "second").onclick = () => {
-    FILTERS.forEach(id => $(id).selectedIndex = 0);
-    $("dSearch").value = "";
-    dView();
+  where.onchange = () => {
+    region = where.value;
+    write("region", region);
+    asks.clear();
+    filt.price = [];
+    write("recFilters", filt);
+    const tab = dTab;
+    buildRecommendations();
+    showTab(tab);
   };
 
-  const note = add(view, "p", "", "soft");
-  note.textContent = games.length ? "" : "Библиотека не загружена: это общий каталог без персонализации. Подключить Steam можно на главной.";
-  note.hidden = !!games.length;
+  if (!games.length) add(view, "p", "Библиотека не загружена: это общий каталог без персонализации. Подключить Steam можно на главной.", "soft");
+  if (region === "ar" || region === "tr") add(view, "p", "В этом регионе Steam показывает цены в долларах.", "soft");
 
-  const home = add(view, "div");
-  home.id = "dHome";
-  home.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:16px";
-  add(home, "section", "", "panel").id = "dHero";
-  buildPicker(home);
-  drawShelves(home);
+  add(view, "section", "", "panel").id = "dQuiz";
 
-  const results = add(view, "section", "", "panel");
-  results.id = "dResults";
-  results.hidden = true;
-  add(results, "p", "", "soft").id = "dFound";
-  add(results, "div", "", "grid").id = "dGrid";
-  add(results, "button", "Показать ещё", "second").id = "dMore";
+  const shop = add(view, "div", "", "split");
+  shop.id = "dShop";
+  const filters = add(add(shop, "div", "", "col settings"), "section", "", "panel");
+  filters.id = "dFilters";
+  const main = add(add(shop, "div", "", "col"), "section", "", "panel");
+  const head = add(main, "div", "", "head");
+  add(head, "h2", "Для тебя");
+  const again = add(head, "div", "", "actions");
+  add(again, "button", "↻ Обновить").id = "dRefresh";
+  again.lastChild.onclick = () => recommend(true);
+  add(again, "button", "Изменить ответы", "second").onclick = () => {
+    $("dShop").hidden = true;
+    $("dSearch").hidden = true;
+    $("dQuiz").hidden = false;
+    drawQuiz();
+  };
+  add(main, "p", "", "soft").id = "dFound";
+  add(main, "div", "", "grid").id = "dGrid";
+  add(main, "button", "Показать ещё", "second").id = "dMore";
+  const credit = add(main, "p", "", "soft");
+  credit.id = "dCredit";
+  add(credit, "span", "Цены и оценки: магазин Steam. Рекордные скидки: ");
+  const itad = add(credit, "a", "IsThereAnyDeal");
+  itad.href = "https://isthereanydeal.com/";
+  itad.target = "_blank";
+  itad.rel = "noopener";
+
+  const random = add(view, "div", "", "split wide-play");
+  random.id = "dRandom";
+  buildPicker(random);
 
   const favBox = add(view, "section", "", "panel");
   favBox.id = "dFav";
-  favBox.hidden = true;
   add(favBox, "h2", "Избранное");
   add(favBox, "p", "", "soft").id = "dFavNote";
   add(favBox, "div", "", "grid").id = "dFavGrid";
 
   let typing;
-  search.oninput = () => { clearTimeout(typing); typing = setTimeout(() => { showFavorites = false; dView(); }, 500); };
-  where.onchange = () => {
-    region = where.value;
-    write("region", region);
-    asks.clear();
-    $("dPrice").value = "";
-    drawDiscover(true);
-  };
-  toggle.setAttribute("aria-expanded", "false");
-  toggle.onclick = () => { panel.hidden = !panel.hidden; toggle.setAttribute("aria-expanded", !panel.hidden); };
-  fav.onclick = () => { showFavorites = !showFavorites; dView(); };
-  drawFilterOptions();
-  loadTags().then(drawFilterOptions);
-  dView();
-  drawHero();
+  search.oninput = () => { clearTimeout(typing); typing = setTimeout(() => recommend(), 500); };
+  drawFilters();
+  drawQuiz();
+  showTab(dTab);
+  if (quiz) recommend();
 }
 
+// игры изучились уже после того, как подборка собрана: повторяем её с учётом вкуса
 function tagsReady() {
-  if ($("viewDiscover").hidden || !$("dForYou")) return;
-  fill($("dForYou"), forYou, "Личную подборку пока составить не из чего.");
-  drawHero();
+  if (!$("viewDiscover").hidden && quiz && pool && !pool.personal && likedTags(1).length) recommend();
 }
 
-// Витрина строится заново, только если изменилась библиотека или регион
-function drawDiscover(again) {
-  const signature = [region, isDemo, steamId, games.length, games.some(g => g.tags)].join();
-  if (!again && built === signature) return;
+// Вкладка строится заново, только если изменилась библиотека или регион
+function drawDiscover() {
+  const signature = [region, isDemo, steamId, games.length].join();
+  if (built === signature) return;
   built = signature;
-  showFavorites = false;
-  lazy.disconnect();
-  buildDiscover();
+  buildRecommendations();
 }
 
 // ---------- Вкладки ----------
@@ -2396,7 +2645,6 @@ function route() {
   closeDetails();
   if (discover) { drawDiscover(); scrollTo(0, 0); }
   else if (stats) { drawStats(); scrollTo(0, 0); }
-  else if (location.hash === "#history") requestAnimationFrame(() => $("history").scrollIntoView());
 }
 addEventListener("hashchange", route);
 

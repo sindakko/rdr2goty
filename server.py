@@ -171,11 +171,10 @@ def reason(error):
 
 
 def game_details(appid, region="ru"):
-    """Описание, цена, трейлеры и отзывы из магазина Steam."""
+    """Описание, цена, трейлеры и оценки из магазина Steam."""
     saved = details_cache.get((appid, region))
     if saved and time.time() - saved[0] < 3600:   # цена не старше часа
         return saved[1]
-    # описание и отзывы запрашиваем отдельно: если одно не пришло, покажем другое
     problems = []
     # если игры нет в российском магазине, берём страницу из другой страны
     data, country = None, ""
@@ -189,16 +188,10 @@ def game_details(appid, region="ru"):
             problems.append("У этой игры больше нет страницы в магазине Steam.")
     except Exception as error:
         problems.append(f"Описание не загрузилось: {reason(error)}.")
-    try:
-        reviews = get_json(f"https://store.steampowered.com/appreviews/{appid}",
-                           {"json": 1, "language": "russian", "filter": "all",
-                            "purchase_type": "all", "num_per_page": 6})
-    except Exception as error:
-        reviews = {}
-        problems.append(f"Отзывы не загрузились: {reason(error)}.")
     data = data or {}
     price = data.get("price_overview")
-    summary = reviews.get("query_summary", {})
+    rating = game_rating(appid) or {}   # только числа: сами отзывы сайт не показывает
+    cats = {c.get("id") for c in data.get("categories", [])}
     result = {
         "problems": problems,
         "found": bool(data),
@@ -209,28 +202,160 @@ def game_details(appid, region="ru"):
         "country": country,
         "description": html.unescape(data.get("short_description", "")),
         "free": data.get("is_free", False),
-        "price": price and {"now": price.get("final_formatted", ""),
+        "price": price and {"now": price.get("final_formatted", ""), "value": price.get("final"),
                             "full": price.get("initial_formatted", ""),
                             "discount": price.get("discount_percent", 0)},
         "videos": [{"name": m.get("name", ""), "image": m.get("thumbnail", ""),
                     "url": m.get("hls_h264", "")}
                    for m in data.get("movies", [])[:4] if m.get("hls_h264")],
         "screenshots": [p["path_thumbnail"] for p in data.get("screenshots", [])[:4]],
-        "positive": summary.get("total_positive", 0),
-        "total": summary.get("total_reviews", 0),
-        "reviews": [{"text": r.get("review", "")[:600], "up": r.get("voted_up", False),
-                     "hours": round(r.get("author", {}).get("playtime_forever", 0) / 60)}
-                    for r in reviews.get("reviews", [])],
+        "positive": rating.get("positive", 0),
+        "total": rating.get("total", 0),
+        **features_of(cats),
+        "low": price_lows([int(appid)], region).get(int(appid)),
     }
     if not problems:   # неполный ответ не запоминаем
         details_cache[(appid, region)] = (time.time(), result)
     return result
 
 
-# ---------- Discover: каталог магазина Steam ----------
+# ---------- Кооп, кроссплей, описания: сразу по многим играм ----------
+def features_of(cats):
+    return {"coop": bool(cats & COOP), "online": ONLINE_COOP in cats, "crossplay": CROSSPLAY in cats,
+            "single": SINGLE in cats, "multi": MULTI in cats}
+
+
+low_cache = {}   # (игра, регион) -> (когда узнали, минимум или None)
+
+
+def post_json(url, params, body):
+    request = urllib.request.Request(url + "?" + urllib.parse.urlencode(params),
+                                     json.dumps(body).encode(), {"Content-Type": "application/json",
+                                                                 "User-Agent": "NextPlay school project"})
+    with urllib.request.urlopen(request, timeout=15) as answer:
+        return json.load(answer)
+
+
+def price_lows(appids, region):
+    """Самая низкая цена в Steam за всё время по данным IsThereAnyDeal.
+    Steam этого сам не сообщает. Без ключа ITAD_KEY ничего не возвращает: выдумывать нельзя."""
+    key = os.environ.get("ITAD_KEY", "").strip()
+    if not key:
+        return {}
+    now = time.time()
+    ask = [i for i in appids if now - low_cache.get((i, region), (0, None))[0] > 6 * 3600]
+    if ask:
+        try:
+            ids = post_json("https://api.isthereanydeal.com/lookup/id/shop/61/v1", {"key": key},
+                            [f"app/{i}" for i in ask])
+            back = {ids.get(f"app/{i}"): i for i in ask if ids.get(f"app/{i}")}
+            rows = post_json("https://api.isthereanydeal.com/games/storelow/v2",
+                             {"key": key, "country": region.upper(), "shops": 61}, list(back)) if back else []
+            found = {}
+            for row in rows:
+                for low in row.get("lows", []):
+                    price = low.get("price") or {}
+                    # другая валюта несравнима с ценой в магазине этого региона
+                    if low.get("shop", {}).get("id") == 61 and price.get("currency") == REGIONS.get(region):
+                        found[back.get(row.get("id"))] = {"amount": price["amount"], "cut": low.get("cut", 0),
+                                                          "date": str(low.get("timestamp", ""))[:10]}
+            for i in ask:
+                low_cache[(i, region)] = (now, found.get(i))
+        except Exception as error:
+            print("IsThereAnyDeal не ответил:", type(error).__name__)
+    return {i: low_cache[(i, region)][1] for i in appids if low_cache.get((i, region), (0, None))[1]}
+
+
+item_cache = {}   # (игра, регион) -> (когда узнали, сведения)
+
+
+def money(option):
+    cents = option.get("final_price_in_cents")
+    return {"value": int(cents) if cents is not None else None,
+            "price": option.get("formatted_final_price", ""),
+            "full": option.get("formatted_original_price", ""),
+            "discount": option.get("discount_pct", 0)}
+
+
+def browse_items(appids, region):
+    """Один запрос к магазину сразу на все игры (тот же, что использует сам Steam)."""
+    data = get_json("https://api.steampowered.com/IStoreBrowseService/GetItems/v1/", {"input_json": json.dumps({
+        "ids": [{"appid": i} for i in appids],
+        "context": {"language": "russian", "country_code": region.upper()},
+        "data_request": {"include_basic_info": True, "include_reviews": True,
+                         "include_release": True, "include_tag_count": 20}})})
+    result = {}
+    for item in data.get("response", {}).get("store_items", []):
+        appid = item.get("appid") or item.get("id")
+        if item.get("success") != 1 or not appid:
+            continue
+        cats = item.get("categories") or {}
+        reviews = (item.get("reviews") or {}).get("summary_filtered") or {}
+        released = (item.get("release") or {}).get("steam_release_date")
+        result[appid] = {
+            "name": item.get("name", ""),
+            "description": html.unescape((item.get("basic_info") or {}).get("short_description", "")),
+            "tags": item.get("tagids", []),
+            "free": bool(item.get("is_free")),
+            "percent": reviews.get("percent_positive"),
+            "reviews": reviews.get("review_count", 0),
+            "released": time.strftime("%Y-%m-%d", time.gmtime(released)) if released else "",
+            **features_of(set(cats.get("supported_player_categoryids", [])) |
+                          set(cats.get("feature_categoryids", []))),
+            **money(item.get("best_purchase_option") or {}),
+        }
+    return result
+
+
+def page_item(appid, region):
+    """Запасной путь, если пакетный запрос не работает: страница одной игры."""
+    data = get_json("https://store.steampowered.com/api/appdetails",
+                    {"appids": appid, "l": "russian", "cc": region})[str(appid)].get("data")
+    if not data:
+        return None
+    price = data.get("price_overview") or {}
+    return {"name": data.get("name", ""), "description": html.unescape(data.get("short_description", "")),
+            "tags": [], "genres": [g["description"] for g in data.get("genres", [])],
+            "free": data.get("is_free", False),
+            **features_of({c.get("id") for c in data.get("categories", [])}),
+            "value": price.get("final"), "price": price.get("final_formatted", ""),
+            "full": price.get("initial_formatted", ""), "discount": price.get("discount_percent", 0)}
+
+
+def store_items(appids, region):
+    now = time.time()
+    ask = [i for i in appids if now - item_cache.get((i, region), (0, None))[0] > 3600]
+    if ask:
+        try:
+            found = browse_items(ask, region)
+        except Exception as error:
+            print("Пакетные сведения не загрузились:", type(error).__name__)
+            found = {}
+        if not found:
+            for appid in ask[:5]:   # по одной и понемногу, чтобы Steam не заблокировал
+                try:
+                    one = page_item(appid, region)
+                except Exception as error:
+                    print("Страница игры не загрузилась:", type(error).__name__)
+                    break
+                if one:
+                    found[appid] = one
+        for appid, item in found.items():
+            item_cache[(appid, region)] = (now, item)
+        while len(item_cache) > 20000:
+            item_cache.pop(next(iter(item_cache)))
+    lows = price_lows(appids, region)
+    return {str(i): {**item_cache[(i, region)][1], "low": lows.get(i)}
+            for i in appids if (i, region) in item_cache}
+
+
+# ---------- Рекомендации: каталог магазина Steam ----------
 # Берётся обычный поиск магазина (тот же, что на store.steampowered.com/search).
 # Это не документированный интерфейс: если Steam поменяет разметку, разбор придётся поправить.
-REGIONS = ("ru", "kz", "us", "de")
+# регионы и валюта, в которой там продаёт Steam (в Аргентине и Турции это доллары)
+REGIONS = {"ru": "RUB", "kz": "KZT", "ua": "UAH", "cn": "CNY", "ar": "USD", "tr": "USD"}
+# номера категорий Steam
+COOP, ONLINE_COOP, CROSSPLAY, SINGLE, MULTI = {9, 38, 39, 48}, 38, 27, 2, 1
 SORTS = {"popular": {"filter": "topsellers"}, "popularnew": {"filter": "popularnew"},
          "rating": {"sort_by": "Reviews_DESC"}, "new": {"sort_by": "Released_DESC"},
          "price": {"sort_by": "Price_ASC"}, "any": {}}
@@ -344,6 +469,12 @@ def catalog(query):
     tags = [t for t in text("tags").split(",") if re.fullmatch(r"\d{1,7}", t)][:4]
     if tags:
         params["tags"] = ",".join(tags)
+    # число игроков, кооп и кроссплей — отметки самих разработчиков; условия складываются
+    cats = [str(n) for name, n in (("single", SINGLE), ("multi", MULTI), ("coop", 9), ("cross", CROSSPLAY))
+            if text(name) == "1"]
+    if cats:
+        params["category3"] = ",".join(cats)
+    low_price = number("pricemin")
     price = text("price")
     if price == "free":
         params["maxprice"] = "free"
@@ -368,8 +499,10 @@ def catalog(query):
             return False
         if price == "free":
             return game["free"]
-        if number("price"):   # цена должна быть известна и не выше выбранной
-            return game["value"] is not None and game["value"] <= number("price") * 100
+        if number("price") or low_price:   # цена должна быть известна и входить в диапазон
+            value = game["value"]
+            return (value is not None and value >= low_price * 100
+                    and (not number("price") or value <= number("price") * 100))
         return True
 
     start, found, seen, total = number("start"), [], set(), 0
@@ -447,6 +580,13 @@ class Handler(BaseHTTPRequestHandler):
                 print("Каталог:", type(error).__name__, error)
                 code, body = 502, {"error": f"Каталог не загрузился: {reason(error)}."}
             return self.send(code, json.dumps(body).encode(), "application/json")
+        if url.path == "/api/items":
+            query = urllib.parse.parse_qs(url.query)
+            ids = [int(i) for i in query.get("ids", [""])[0].split(",") if re.fullmatch(r"\d{1,9}", i)][:50]
+            region = query.get("cc", ["ru"])[0]
+            body = {"items": store_items(ids, region if region in REGIONS else "ru") if ids else {},
+                    "lows": bool(os.environ.get("ITAD_KEY", "").strip())}
+            return self.send(200, json.dumps(body).encode(), "application/json")
         if url.path == "/api/achievements":
             query = urllib.parse.parse_qs(url.query)
             steam_id, appid = query.get("steamid", [""])[0], query.get("id", [""])[0]
