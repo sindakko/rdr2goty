@@ -1,12 +1,13 @@
 # Маленький сервер: отдаёт сайт и берёт библиотеку игр из Steam.
 # На хостинге ключ задаётся переменной окружения STEAM_KEY.
 # Для проверки у себя: python3 server.py и открыть http://localhost:8000
-import gzip, html, json, os, re, threading, time, urllib.parse, urllib.request
+import gzip, html, json, os, random, re, threading, time, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", 8000))
-SITE = os.environ.get("RENDER_EXTERNAL_URL", f"http://localhost:{PORT}")
+# свой домен задаётся переменной SITE_URL на Render, например https://example.ru
+SITE = (os.environ.get("SITE_URL") or os.environ.get("RENDER_EXTERNAL_URL", f"http://localhost:{PORT}")).rstrip("/")
 OPENID = "https://steamcommunity.com/openid/login"   # вход через Steam
 # тестовые и пробные версии, которые Steam тоже кладёт в библиотеку
 NOT_GAMES = re.compile(r"test server|public test|sneak peek|playtest|dedicated server|soundtrack|\bdemo\b|\bbeta\b", re.I)
@@ -169,9 +170,9 @@ def reason(error):
     return f"ошибка {code}" if code else "Steam не ответил"
 
 
-def game_details(appid):
+def game_details(appid, region="ru"):
     """Описание, цена, трейлеры и отзывы из магазина Steam."""
-    saved = details_cache.get(appid)
+    saved = details_cache.get((appid, region))
     if saved and time.time() - saved[0] < 3600:   # цена не старше часа
         return saved[1]
     # описание и отзывы запрашиваем отдельно: если одно не пришло, покажем другое
@@ -179,7 +180,7 @@ def game_details(appid):
     # если игры нет в российском магазине, берём страницу из другой страны
     data, country = None, ""
     try:
-        for country in ("ru", "kz", "us"):
+        for country in dict.fromkeys((region, "ru", "kz", "us")):
             data = get_json("https://store.steampowered.com/api/appdetails",
                             {"appids": appid, "l": "russian", "cc": country})[appid].get("data")
             if data:
@@ -201,6 +202,10 @@ def game_details(appid):
     result = {
         "problems": problems,
         "found": bool(data),
+        "name": data.get("name", ""),
+        "image": data.get("header_image", ""),
+        "released": (data.get("release_date") or {}).get("date", ""),
+        "genres": [g["description"] for g in data.get("genres", [])],
         "country": country,
         "description": html.unescape(data.get("short_description", "")),
         "free": data.get("is_free", False),
@@ -218,8 +223,170 @@ def game_details(appid):
                     for r in reviews.get("reviews", [])],
     }
     if not problems:   # неполный ответ не запоминаем
-        details_cache[appid] = (time.time(), result)
+        details_cache[(appid, region)] = (time.time(), result)
     return result
+
+
+# ---------- Discover: каталог магазина Steam ----------
+# Берётся обычный поиск магазина (тот же, что на store.steampowered.com/search).
+# Это не документированный интерфейс: если Steam поменяет разметку, разбор придётся поправить.
+REGIONS = ("ru", "kz", "us", "de")
+SORTS = {"popular": {"filter": "topsellers"}, "popularnew": {"filter": "popularnew"},
+         "rating": {"sort_by": "Reviews_DESC"}, "new": {"sort_by": "Released_DESC"},
+         "price": {"sort_by": "Price_ASC"}, "any": {}}
+ADULT = {"sexual content", "hentai", "nudity", "nsfw"}   # сайтом пользуются и дети
+store_lock = threading.Lock()   # по одному запросу, чтобы магазин не заблокировал
+store_last = 0.0
+page_cache = {}                 # параметры -> (когда взяли, всего, игры)
+tag_cache = [0, []]             # когда взяли, список меток
+
+
+def all_tags():
+    """Метки магазина с номерами: английское и русское названия."""
+    if tag_cache[1] and time.time() - tag_cache[0] < 86400:
+        return tag_cache[1]
+    english = get_json("https://store.steampowered.com/tagdata/populartags/english", {})
+    try:
+        russian = {t["tagid"]: t["name"] for t in
+                   get_json("https://store.steampowered.com/tagdata/populartags/russian", {})}
+    except Exception:
+        russian = {}
+    tag_cache[:] = [time.time(), [{"id": t["tagid"], "en": t["name"],
+                                   "ru": russian.get(t["tagid"], t["name"])} for t in english]]
+    return tag_cache[1]
+
+
+def text_of(row, name):
+    found = re.search(r'class="[^"]*(?<![\w-])' + name + r'(?![\w-])[^"]*"[^>]*>(.*?)<', row, re.S)
+    return html.unescape(found.group(1)).strip() if found else ""
+
+
+def release_date(text):
+    for pattern in ("%d %b, %Y", "%b %d, %Y", "%b %Y"):
+        try:
+            return time.strftime("%Y-%m-%d", time.strptime(text, pattern))
+        except ValueError:
+            pass
+    return ""
+
+
+def parse_rows(markup):
+    """Разбирает строки поиска. Чего в строке нет, то остаётся пустым, а не придумывается."""
+    games = []
+    for row in re.findall(r'<a\b[^>]*search_result_row[^>]*>.*?</a>', markup, re.S):
+        appid = re.search(r'data-ds-appid="(\d+)"', row)
+        name = text_of(row, "title")
+        if not appid or not name:
+            continue
+        tags = re.search(r'data-ds-tagids="\[([\d,]*)\]"', row)
+        image = re.search(r'<img[^>]*\bsrc="(https://[^"]+)"', row)
+        tip = re.search(r'data-tooltip-html="([^"]*)"', row)
+        review = re.search(r"(\d+)% of the ([\d,]+) user reviews", html.unescape(tip.group(1))) if tip else None
+        value = re.search(r'data-price-final="(\d+)"', row)
+        discount = re.search(r'data-discount="(\d+)"', row)
+        price = text_of(row, "discount_final_price")
+        free = price.lower().startswith("free")
+        released = text_of(row, "search_released")
+        games.append({
+            "appid": int(appid.group(1)), "name": name,
+            "image": html.unescape(image.group(1)) if image else "",
+            "tags": [int(t) for t in tags.group(1).split(",") if t] if tags else [],
+            "released": release_date(released),
+            "percent": int(review.group(1)) if review else None,
+            "reviews": int(review.group(2).replace(",", "")) if review else 0,
+            "free": free,
+            "price": "" if free else price,
+            "full": text_of(row, "discount_original_price"),
+            "discount": int(discount.group(1)) if discount else 0,
+            "value": 0 if free else int(value.group(1)) if value and price else None,
+        })
+    return games
+
+
+def store_page(params):
+    """Одна страница поиска (50 игр). Помнится полчаса."""
+    global store_last
+    key = urllib.parse.urlencode(sorted(params.items()))
+    saved = page_cache.get(key)
+    if saved and time.time() - saved[0] < 1800:
+        return saved[1], saved[2]
+    with store_lock:
+        wait = store_last + 0.4 - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        store_last = time.time()
+        data = get_json("https://store.steampowered.com/search/results/", params)
+    if data.get("success") != 1:
+        raise ValueError("Steam не отдал каталог.")
+    markup = data.get("results_html", "")
+    games, total = parse_rows(markup), int(data.get("total_count") or 0)
+    if "search_result_row" in markup and not games:
+        raise ValueError("Steam изменил страницу поиска, каталог не разобрать.")
+    if len(page_cache) >= 300:
+        page_cache.pop(next(iter(page_cache)), None)
+    page_cache[key] = (time.time(), total, games)
+    return total, games
+
+
+def catalog(query):
+    """Игры каталога по фильтрам. Все фильтры действуют одновременно."""
+    def text(name):
+        return query.get(name, [""])[0]
+
+    def number(name):
+        return int(text(name)) if re.fullmatch(r"\d{1,9}", text(name)) else 0
+
+    region = text("cc") if text("cc") in REGIONS else "ru"
+    params = {"query": "", "infinite": 1, "count": 50, "category1": 998,   # только игры
+              "cc": region, "l": "english", **SORTS.get(text("sort"), {})}
+    if text("term").strip():
+        params["term"] = text("term").strip()[:80]
+    tags = [t for t in text("tags").split(",") if re.fullmatch(r"\d{1,7}", t)][:4]
+    if tags:
+        params["tags"] = ",".join(tags)
+    price = text("price")
+    if price == "free":
+        params["maxprice"] = "free"
+    elif number("price"):
+        params["maxprice"] = number("price")
+    try:
+        adult = {t["id"] for t in all_tags() if t["en"].lower() in ADULT}
+    except Exception:
+        adult = set()
+    adult |= {12095, 9130, 6650, 24904}   # те же метки, если список не загрузился
+    min_percent, min_reviews = number("percent"), number("reviews")
+    max_reviews, since = number("maxreviews"), number("since")
+
+    def fits(game):
+        if adult & set(game["tags"]):
+            return False
+        if min_percent and (game["percent"] is None or game["percent"] < min_percent):
+            return False
+        if game["reviews"] < min_reviews or (max_reviews and game["reviews"] > max_reviews):
+            return False
+        if since and game["released"][:4] < str(since):
+            return False
+        if price == "free":
+            return game["free"]
+        if number("price"):   # цена должна быть известна и не выше выбранной
+            return game["value"] is not None and game["value"] <= number("price") * 100
+        return True
+
+    start, found, seen, total = number("start"), [], set(), 0
+    if text("random"):        # случайная страница: сначала узнаём, сколько всего игр
+        total, _ = store_page({**params, "start": 0})
+        span = min(total, number("span") or total)
+        start = random.randrange(0, max(1, span - 49))
+    for _ in range(4):        # не больше четырёх страниц за один запрос
+        total, games = store_page({**params, "start": start})
+        for game in games:
+            if game["appid"] not in seen and fits(game):
+                seen.add(game["appid"])
+                found.append(game)
+        start += 50
+        if len(found) >= 24 or start >= total or not games:
+            break
+    return {"games": found, "next": start if start < total else None, "total": total, "cc": region}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -263,12 +430,22 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if not re.fullmatch(r"\d{1,9}", appid):
                     raise ValueError("Неверный номер игры.")
-                code, body = 200, game_details(appid)
+                region = urllib.parse.parse_qs(url.query).get("cc", ["ru"])[0]
+                code, body = 200, game_details(appid, region if region in REGIONS else "ru")
             except ValueError as error:
                 code, body = 400, {"error": str(error)}
             except Exception as error:
                 print("Ошибка:", type(error).__name__)
                 code, body = 502, {"error": "Steam не отвечает. Попробуй чуть позже."}
+            return self.send(code, json.dumps(body).encode(), "application/json")
+        if url.path in ("/api/catalog", "/api/tags"):
+            try:
+                body = (catalog(urllib.parse.parse_qs(url.query)) if url.path == "/api/catalog"
+                        else {"tags": all_tags()})
+                code = 200
+            except Exception as error:
+                print("Каталог:", type(error).__name__, error)
+                code, body = 502, {"error": f"Каталог не загрузился: {reason(error)}."}
             return self.send(code, json.dumps(body).encode(), "application/json")
         if url.path == "/api/achievements":
             query = urllib.parse.parse_qs(url.query)

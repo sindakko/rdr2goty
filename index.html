@@ -45,8 +45,8 @@
   svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
   /* каркас: боковая панель и содержимое */
-  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:100vh}
-  .side{position:sticky;top:0;height:100vh;height:100dvh;overflow:auto;display:flex;flex-direction:column;gap:18px;padding:20px 14px;background:var(--surface);border-radius:0 26px 26px 0;box-shadow:var(--shadow)}
+  .app{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:calc(100vh / var(--z,1));zoom:var(--z,1)}
+  .side{position:sticky;top:0;height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1));overflow:auto;display:flex;flex-direction:column;gap:18px;padding:20px 14px;background:var(--surface);border-radius:0 26px 26px 0;box-shadow:var(--shadow)}
   .brand{display:flex;align-items:center;gap:10px}
   .brand img{width:40px;height:40px;border-radius:11px}
   .brand h1{font-size:1.05rem;line-height:1.15;font-weight:800;letter-spacing:-.02em}
@@ -125,23 +125,23 @@
   .tile .art{height:100%;font-size:.65rem}
   .tile .name{flex:1;min-width:0;font-size:.95rem;font-weight:700;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   @container (max-width:430px){.tile .name{display:none}}
-  #lever{position:relative;flex:none;width:52px;height:calc(var(--tile) * 3);min-height:0;padding:0;background:none;border:0;border-radius:14px}
-  #lever:hover:not(:disabled){filter:none}
-  #lever:active:not(:disabled){transform:none}
-  #lever:disabled{opacity:1}
-  #lever span{position:absolute;display:block}
+  .lever{position:relative;flex:none;width:52px;height:calc(var(--tile) * 3);min-height:0;padding:0;background:none;border:0;border-radius:14px}
+  .lever:hover:not(:disabled){filter:none}
+  .lever:active:not(:disabled){transform:none}
+  .lever:disabled{opacity:1}
+  .lever span{position:absolute;display:block}
   .slot{left:19px;top:14px;bottom:28px;width:14px;border-radius:9px;background:#0b0724;box-shadow:inset 0 0 0 2px #ffffff1f}
   .stick{left:23px;width:6px;top:calc(var(--pivot) - var(--arm));height:var(--arm);border-radius:4px;background:linear-gradient(90deg,#8a8aa0,#fff,#8a8aa0);transform-origin:bottom}
   .hub{left:15px;top:calc(var(--pivot) - 11px);width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a5a5bd 50%,#4b4b68)}
   .ball{left:9px;top:calc(var(--pivot) - var(--arm) - 17px);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffd6d6,#ff5468 26%,#d21f3c 62%,#82081f);box-shadow:0 6px 14px #0008;transition:scale .2s,box-shadow .2s}
-  #lever:hover:not(:disabled) .ball{scale:1.1;box-shadow:0 0 0 6px #ffc94a40,0 6px 14px #0008}
+  .lever:hover:not(:disabled) .ball{scale:1.1;box-shadow:0 0 0 6px #ffc94a40,0 6px 14px #0008}
   .pull-label{left:0;right:0;bottom:3px;text-align:center;font-size:.78rem;font-weight:700;color:var(--gold)}
-  #lever.pulled .stick{animation:pull 1.1s linear}
-  #lever.pulled .ball{animation:ball 1.1s linear,near 1.1s ease-in-out}
+  .lever.pulled .stick{animation:pull 1.1s linear}
+  .lever.pulled .ball{animation:ball 1.1s linear,near 1.1s ease-in-out}
   @keyframes pull{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.7,1)}35%{transform:scaleY(-.75);animation-timing-function:ease-in-out}48%{transform:scaleY(-.75);animation-timing-function:cubic-bezier(.3,0,.3,1)}82%{transform:scaleY(1.08)}100%{transform:none}}
   @keyframes ball{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.7,1)}35%{transform:translateY(calc(var(--arm) * 1.75));animation-timing-function:ease-in-out}48%{transform:translateY(calc(var(--arm) * 1.75));animation-timing-function:cubic-bezier(.3,0,.3,1)}82%{transform:translateY(calc(var(--arm) * -.08))}100%{transform:none}}
   @keyframes near{17%{scale:1.22}35%{scale:1}}
-  #hint{margin-top:6px;text-align:center;font-size:.82rem;color:#ddd6ff}
+  #hint,#dHint{margin-top:6px;text-align:center;font-size:.82rem;color:#ddd6ff}
 
   /* карточка победителя */
   #result{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px;scroll-margin:12px;transition:opacity .25s,filter .25s}
@@ -235,11 +235,109 @@
   @keyframes slide{from{opacity:0;transform:translateX(40px)}}
   @keyframes fade{from{opacity:0}}
 
+  /* ---------- Discover ---------- */
+  #viewDiscover{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  .dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .dbar h2{font-size:1.6rem;font-weight:800;margin-right:auto}
+  .field{min-height:40px;max-width:100%;background:var(--raise);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px 12px;font:inherit}
+  #dSearch{flex:1;min-width:180px;max-width:360px}
+  #dFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+  #dFilters label{display:grid;gap:4px;font-size:.8rem;font-weight:600;color:var(--soft)}
+  #dHero{position:relative;overflow:hidden;min-height:340px;padding:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);color:#fff;background:#140d38}
+  #dHero .shot{position:relative;min-height:240px;background:#0b0724}
+  #dHero .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #dHero .about{display:grid;align-content:center;gap:10px;padding:22px;min-width:0}
+  #dHero h3{font-size:1.7rem;line-height:1.15;overflow-wrap:anywhere}
+  #dHero .soft{color:#c9c1f5}
+  #dHero button.second,#dHero a.button{color:#fff;border-color:#ffffff55}
+  .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pills span{padding:3px 10px;border-radius:999px;background:var(--tint);color:var(--ink);font-size:.78rem;font-weight:600}
+  .cost{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font-weight:800}
+  .cost s{font-weight:400;opacity:.65;font-size:.85em}
+  .cost em{font-style:normal;font-size:.75rem;padding:1px 6px;border-radius:6px;background:var(--gold);color:#1e1752}
+  .drand{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  .drand>*{min-width:0}
+  .drand h2,.shelf>.actions{margin-bottom:10px}
+  #dModes,#dMoods{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  #dPick{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-content:start;min-height:100%}
+  #dPick>img{width:100%;border-radius:12px;aspect-ratio:2/3;object-fit:cover;align-self:start}
+  #dPick.wide{grid-template-columns:minmax(0,1fr)}
+  #dPick.wide>img{aspect-ratio:460/215;max-width:460px}
+  #dPick .text{display:grid;gap:10px;align-content:start;min-width:0}
+  #dPick ul{margin:0;padding-left:18px}
+  #dPick.empty{display:grid;grid-template-columns:1fr;place-content:center;text-align:center;box-shadow:none;background:transparent;border:2px dashed var(--line)}
+  .shelf{min-width:0}
+  .shelf .head h2{min-width:0}
+  .arrows{display:flex;gap:4px}
+  .strip{display:grid;grid-auto-flow:column;grid-auto-columns:230px;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:10px 2px 6px;margin:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;margin-top:10px}
+  .card{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:8px;border-radius:12px;background:var(--raise);scroll-snap-align:start;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-4px);box-shadow:0 14px 24px -16px #000a}
+  .card button.open{display:grid;gap:6px;width:100%;min-height:0;padding:0;background:none;border:0;color:inherit;text-align:left;font-weight:400}
+  .card button.open:hover:not(:disabled){filter:none}
+  .card button.open .art{width:100%;aspect-ratio:460/215;font-size:.75rem}
+  .card b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card small{display:block;color:var(--soft);font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .cost{justify-content:space-between;align-items:center;margin-top:auto;font-size:.87rem}
+  button.heart{position:absolute;top:12px;right:12px;width:34px;min-height:34px;padding:0;border-radius:10px;background:#0b0724cc;border-color:transparent;color:#fff;font-size:1rem}
+  button.heart[aria-pressed=true]{color:#ff7a90}
+  .skeleton{height:190px;border-radius:12px;background:linear-gradient(90deg,var(--raise) 30%,var(--tint) 50%,var(--raise) 70%) 0 0/300% 100%;animation:shine 1.3s linear infinite}
+  @keyframes shine{to{background-position:-150% 0}}
+  @media (max-width:980px){
+    #dHero,.drand{grid-template-columns:minmax(0,1fr)}
+    #dHero .shot{aspect-ratio:460/215;min-height:0}
+  }
+  @media (max-width:640px){
+    .dbar h2{width:100%}
+    #dSearch{max-width:none;flex-basis:100%}
+    .strip{grid-auto-columns:78%}
+    #dPick{grid-template-columns:minmax(0,1fr)}
+    #dPick>img{aspect-ratio:460/215}
+    .arrows{display:none}
+  }
+
   #waiting{display:none}
-  /* широкие мониторы: две колонки по центру и крупный автомат */
-  @media (min-width:1680px){
+  /* большие мониторы: настройки, автомат и карточка стоят рядом */
+  @media (min-width:1680px) and (max-aspect-ratio:229/100){
+    main{max-width:1564px}
+    .board{grid-template-columns:300px minmax(0,1fr) 430px;gap:20px}
+    .col.play{display:contents}
+    .board{grid-template-rows:auto 1fr}
+    .settings{grid-column:1;grid-row:1 / span 2}
+    #stage{grid-column:2;grid-row:1}
+    #history{grid-column:2;grid-row:2;align-self:start}
+    #result,#waiting{grid-column:3;grid-row:1 / span 2;align-self:start}
+    #result,#result.wide,#result.plain{grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+    #cover,#result.wide #cover{aspect-ratio:460/215;max-width:none}
+    #result[hidden]+#waiting{display:grid;place-content:center;text-align:center;min-height:287px;box-shadow:none;background:transparent;border:2px dashed var(--line)}
+    #viewPlay,#viewStats{gap:20px}
+    .tiles{grid-template-columns:repeat(8,minmax(0,1fr))}
+    .charts{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+  }
+  @media (min-width:1680px) and (max-width:1899px) and (max-aspect-ratio:229/100){
+    .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .charts{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .board{grid-template-columns:280px minmax(0,1fr) 390px}
+  }
+  /* очень широкие: всё вместе с панелью по центру */
+  @media (min-width:2200px) and (max-aspect-ratio:229/100){
+    .app{grid-template-columns:240px minmax(0,1fr);max-width:1980px;margin:0 auto;padding:0 16px}
+    .side{top:20px;height:calc(100vh / var(--z,1) - 40px);margin-top:20px;border-radius:20px}
+    main{max-width:none;padding:20px 24px 56px}
+    .board{grid-template-columns:320px minmax(0,1fr) 500px;gap:24px}
+    #viewPlay,#viewStats{gap:24px}
+  }
+  /* крупные мониторы: весь интерфейс увеличивается, а не теряется в пустоте */
+  @media (min-width:2000px) and (min-height:1050px) and (max-aspect-ratio:229/100){:root{--z:1.15}}
+  @media (min-width:2300px) and (min-height:1180px) and (max-aspect-ratio:229/100){:root{--z:1.35}}
+  @media (min-width:3200px) and (min-height:1650px) and (max-aspect-ratio:229/100){:root{--z:1.7}}
+  @media (min-width:3700px) and (min-height:1900px) and (max-aspect-ratio:229/100){:root{--z:2}}
+
+  /* сверхширокие (21:9): две колонки по центру, крупный автомат, история во всю ширину */
+  @media (min-width:1680px) and (min-aspect-ratio:23/10){
     .stage{--tile:104px;--arm:108px;--pivot:calc(var(--tile) * 1.5 - 10px);padding:13px 16px 10px;border-radius:28px}
-    #lever{position:relative;flex:none;width:66px;height:calc(var(--tile) * 3);min-height:0;padding:0;background:none;border:0;border-radius:14px}
+    .lever{position:relative;flex:none;width:66px;height:calc(var(--tile) * 3);min-height:0;padding:0;background:none;border:0;border-radius:14px}
     .slot{left:25px;top:18px;bottom:40px;width:16px;border-radius:9px;background:#0b0724;box-shadow:inset 0 0 0 2px #ffffff1f}
     .stick{left:29px;top:calc(var(--pivot) - var(--arm));width:8px;height:var(--arm);border-radius:4px;background:linear-gradient(90deg,#8a8aa0,#fff,#8a8aa0);transform-origin:bottom}
     .hub{left:19px;top:calc(var(--pivot) - 14px);width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#a5a5bd 50%,#4b4b68)}
@@ -247,7 +345,7 @@
     .board{grid-template-columns:326px minmax(0,1fr)}
     #result{grid-template-columns:200px minmax(0,1fr)}
     #result.wide,#result.plain{grid-template-columns:minmax(0,1fr)}
-  }
+    }
 
   /* узкие экраны */
   @media (max-width:1180px){
@@ -303,6 +401,10 @@
     .thumbs{grid-template-columns:1fr}
     #details{width:100%}
   }
+  @media (max-width:640px){
+    nav{gap:2px}
+    nav a{flex-direction:column;gap:2px;padding:6px 2px;font-size:.76rem;min-width:0}
+  }
   @media (max-width:360px){
     nav svg.i{display:none}
     nav a{padding:9px 4px;font-size:.85rem}
@@ -319,6 +421,7 @@
   <nav aria-label="Разделы">
     <a href="#play"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Главная</a>
     <a href="#stats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Статистика</a>
+    <a href="#discover"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</a>
     <a href="#history"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>История</a>
   </nav>
   <div class="prefs">
@@ -369,7 +472,7 @@
           <div class="lamps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="machine">
             <div class="window" aria-hidden="true"><div id="reel"></div></div>
-            <button id="lever" aria-label="Дёрнуть рычаг и подобрать игру"><span class="slot"></span><span class="stick"></span><span class="hub"></span><span class="ball"></span><span class="pull-label">Крути</span></button>
+            <button id="lever" class="lever" aria-label="Дёрнуть рычаг и подобрать игру"><span class="slot"></span><span class="stick"></span><span class="hub"></span><span class="ball"></span><span class="pull-label">Крути</span></button>
           </div>
           <p id="hint">Нажми на рычаг</p>
         </section>
@@ -395,9 +498,6 @@
           </div>
         </section>
         <div id="waiting" class="panel"><p><b>Здесь появится игра</b></p><p class="soft">Выбери настройки и дёрни рычаг.</p></div>
-      </div>
-    </div>
-
     <section id="history" class="panel" hidden>
       <div class="head">
         <h2>Уже выпадали</h2>
@@ -407,9 +507,13 @@
       <ol id="past" class="rows"></ol>
       <button id="showAll" class="second" hidden></button>
     </section>
+      </div>
+    </div>
+
   </div>
 
   <div id="viewStats" hidden></div>
+  <div id="viewDiscover" hidden></div>
 </main>
 </div>
 
@@ -927,7 +1031,7 @@ function drawGenres(game) {
   }));
 }
 
-const wideArt = matchMedia("(max-width:640px)");
+const wideArt = matchMedia("(max-width:640px), (min-width:1680px) and (max-aspect-ratio:229/100)");
 wideArt.addEventListener("change", () => {
   if (!current || $("result").hidden) return;
   $("result").classList.remove("wide");
@@ -1036,25 +1140,33 @@ function spin(list, winner, finish) {
   const strip = Array.from({ length: 26 }, any);
   strip[24] = winner;
   fillReel(strip);
-  $("lever").classList.remove("pulled");
-  void $("lever").offsetWidth;
-  $("lever").classList.add("pulled");
-  $("lever").disabled = true;
-  $("stage").classList.add("rolling");
+  roll($("stage"), $("reel"), $("lever"), () => {
+    fillReel(strip.slice(23, 26));
+    finish();
+  });
+}
+
+// Дёргает рычаг и крутит барабан до 25-й игры; после остановки вызывает done
+function roll(stage, reel, lever, done) {
+  lever.classList.remove("pulled");
+  void lever.offsetWidth;
+  lever.classList.add("pulled");
+  lever.disabled = true;
+  stage.classList.add("rolling");
   const still = calm();
   // выигрыш оказывается в средней строке
-  const end = `translateY(-${23 * $("reel").firstElementChild.offsetHeight}px)`;
-  spinning = $("reel").animate(
+  const end = `translateY(-${23 * reel.firstElementChild.offsetHeight}px)`;
+  const animation = reel.animate(
     [{ transform: "translateY(0)" }, { transform: end }],
     { duration: still ? 1 : 3200, delay: still ? 0 : 350,
       easing: "cubic-bezier(.12,.6,.12,1)", fill: "forwards" });
-  spinning.onfinish = () => {
-    fillReel(strip.slice(23, 26));
-    spinning.cancel();
-    spinning = null;
-    $("stage").classList.remove("rolling");
-    $("lever").disabled = false;
-    finish();
+  if (reel.id === "reel") spinning = animation;
+  animation.onfinish = () => {
+    stage.classList.remove("rolling");
+    lever.disabled = false;
+    done();
+    animation.cancel();
+    if (reel.id === "reel") spinning = null;
   };
 }
 
@@ -1218,9 +1330,14 @@ async function openDetails(game) {
   store.target = "_blank";
   store.rel = "noopener";
 
+  if (!library().ids.has(game.appid)) {   // игру из каталога можно отложить
+    const saved = favorites.find(f => f.appid === game.appid) || game;
+    heartButton(add(body, "p"), saved.percent === undefined ? { ...saved, percent: null, reviews: 0, tags: [] } : saved, "second");
+  }
+
   let data, code = 0;
   try {
-    const answer = await fetch("/api/game?id=" + game.appid);
+    const answer = await fetch(`/api/game?id=${game.appid}&cc=${region}`);
     code = answer.status;
     data = await answer.json();
     if (!answer.ok) throw new Error(data.error);
@@ -1235,8 +1352,8 @@ async function openDetails(game) {
   status.textContent = (data.problems || []).join(" ");
 
   // цена не из российского магазина подписана, чтобы не перепутать
-  const abroad = { kz: "Казахстана", us: "США" }[data.country];
-  if (abroad) add(body, "p", "В российском Steam этой игры нет.", "soft");
+  const abroad = data.country !== region && { ru: "России", kz: "Казахстана", us: "США" }[data.country];
+  if (abroad) add(body, "p", `В Steam вашего региона (${REGION_NAMES[region]}) этой игры нет.`, "soft");
   if (data.price) {
     const sale = data.price.discount ? ` (скидка ${data.price.discount}%, обычно ${data.price.full})` : "";
     add(body, "p", data.price.now + sale, "price");
@@ -1312,6 +1429,7 @@ function useGames(list, message, keep) {
   drawHistory();
   drawWho();
   refreshStats();
+  if (!$("viewDiscover").hidden) drawDiscover();   // библиотека подгрузилась, пока открыт Discover
 }
 
 function useLibrary(list, keep) {
@@ -1356,6 +1474,7 @@ async function loadInfo() {
     ? "Часть игр изучить не удалось. Нажми «Обновить» позже."
     : `Метки игроков есть у ${tagged} из ${games.length} игр.`;
   refreshStats();
+  if (number === loading) tagsReady();
 }
 
 // Раз в день запоминаем, сколько Steam насчитал за две недели: так будет с чем сравнить
@@ -1610,18 +1729,673 @@ document.addEventListener("pointerover", showTip);
 document.addEventListener("focusin", showTip);
 addEventListener("scroll", hideTip, { passive: true });
 
+// ---------- Discover: игры из магазина Steam, которых нет в библиотеке ----------
+const REGION_NAMES = { ru: "Россия", kz: "Казахстан", us: "США", de: "Германия" };
+const PRICE_STEPS = { ru: [250, 500, 1000, 2000], kz: [2000, 5000, 10000, 20000], us: [5, 10, 20, 40], de: [5, 10, 20, 40] };
+const MONEY = { ru: "руб.", kz: "₸", us: "$", de: "€" };
+const D_MODES = [
+  ["any", "🎲 Полностью случайная"], ["taste", "🎯 По предпочтениям"], ["top", "🏆 С высокими оценками"],
+  ["hidden", "💎 Малоизвестная"], ["free", "🆓 Бесплатная"], ["mood", "😌 По настроению"]
+];
+const SHELF_GENRES = [["Action", "Экшен"], ["RPG", "Ролевые"], ["Strategy", "Стратегии"], ["Adventure", "Приключения"],
+  ["Simulation", "Симуляторы"], ["Racing", "Гонки"], ["Puzzle", "Головоломки"], ["Indie", "Инди"]];
+
+// регион по умолчанию: по часовому поясу, иначе Россия; его можно поменять вверху Discover
+const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+let region = read("region", "") || (/Almaty|Aqto|Aqtau|Atyrau|Qostanay|Qyzylorda|Oral/.test(zone) ? "kz"
+  : /^Europe\/(Berlin|Vienna|Paris|Amsterdam|Madrid|Rome)/.test(zone) ? "de" : /^(America|US)\//.test(zone) ? "us" : "ru");
+let tagList = null;                 // метки магазина: номер, английское и русское имя
+const tagById = new Map(), tagByName = new Map();
+let favorites = read("favorites", []);
+let seen = read("discoverSeen", []);
+let dMode = "any", dMood = "relax", showFavorites = false, built = "";
+const asks = new Map();             // один и тот же запрос не повторяется
+
+function askCatalog(params) {
+  const address = "/api/catalog?" + new URLSearchParams({ cc: region, ...params });
+  const keep = !params.random;
+  if (keep && asks.has(address)) return asks.get(address);
+  const request = fetch(address, { signal: AbortSignal.timeout(45000) }).then(async answer => {
+    const data = await answer.json().catch(() => null);
+    if (!answer.ok || !data || !data.games) throw new Error(data && data.error
+      || (answer.status === 404 ? "На сайте старый server.py. Замените его на GitHub."
+        : "Каталог доступен только на сайте с сервером."));
+    return data;
+  });
+  if (keep) {
+    asks.set(address, request);
+    request.catch(() => asks.delete(address));
+    setTimeout(() => asks.delete(address), 20 * 60000);
+  }
+  return request;
+}
+
+async function loadTags() {
+  if (tagList) return;
+  try {
+    const data = await (await fetch("/api/tags")).json();
+    if (!data.tags) return;
+    tagList = data.tags;
+    tagList.forEach(t => { tagById.set(t.id, t); tagByName.set(t.en, t); });
+  } catch (e) {}
+}
+
+// Что уже есть у пользователя: это в Discover не показывается
+function library() {
+  const own = isDemo || games.length ? games : (recall() || {}).games || [];
+  return { ids: new Set(own.map(g => g.appid).filter(Boolean)), names: new Set(own.map(g => plain(g.name))) };
+}
+const plain = name => String(name).toLowerCase().replace(/[^a-zа-яё0-9]/gi, "");
+function notOwned(list) {
+  const own = library();
+  return list.filter(g => !own.ids.has(g.appid) && !own.names.has(plain(g.name)));
+}
+
+const tagNames = (game, count) => (game.tags || []).map(id => (tagById.get(id) || {}).ru).filter(Boolean).slice(0, count);
+const ratingText = g => g.percent == null ? "Мало отзывов для оценки"
+  : `${g.percent}% положительных из ${g.reviews.toLocaleString("ru-RU")}`;
+
+// Вкус из библиотеки, оценок и избранного: метка -> вес
+function dTaste() {
+  if (!games.length) return {};
+  countRarity();
+  const weights = { ...taste().tags };
+  favorites.forEach(f => (f.tags || []).forEach(id => {
+    const tag = tagById.get(id);
+    if (tag && !useless.includes(tag.en)) weights[tag.en] = (weights[tag.en] || 0) + 0.05;
+  }));
+  return weights;
+}
+const likedTags = count => Object.entries(dTaste()).filter(([name, v]) => v > 0 && tagByName.has(name))
+  .sort((a, b) => b[1] - a[1]).slice(0, count).map(([name]) => name);
+
+function matches(game, weights) {
+  return (game.tags || []).map(id => (tagById.get(id) || {}).en).filter(name => weights[name] > 0)
+    .sort((a, b) => weights[b] - weights[a]);
+}
+function score(game, weights) {
+  const total = (game.tags || []).reduce((s, id) => s + (weights[(tagById.get(id) || {}).en] || 0), 0);
+  return total / Math.sqrt((game.tags || []).length || 1) + (game.percent || 50) / 1000;
+}
+async function forYou() {
+  await loadTags();
+  const weights = dTaste(), tags = likedTags(3);
+  if (!tags.length) return null;
+  const pages = await Promise.all(tags.map(name =>
+    askCatalog({ sort: "popular", tags: tagByName.get(name).id, percent: 70 })));
+  const all = new Map(pages.flatMap(p => p.games).map(g => [g.appid, g]));
+  return notOwned([...all.values()]).sort((a, b) => score(b, weights) - score(a, weights)).slice(0, 30);
+}
+
+// ----- Карточки и избранное -----
+const isFavorite = id => favorites.some(f => f.appid === id);
+function toggleFavorite(game) {
+  if (isFavorite(game.appid)) favorites = favorites.filter(f => f.appid !== game.appid);
+  else favorites = [{ ...game, region, added: Date.now() }, ...favorites];
+  write("favorites", favorites);
+  document.querySelectorAll(`[data-heart="${game.appid}"]`).forEach(drawHeart);
+  $("dFavButton").textContent = `♥ Избранное: ${favorites.length}`;
+  if (showFavorites) drawFavorites();
+}
+function drawHeart(button) {
+  const yes = isFavorite(+button.dataset.heart);
+  button.setAttribute("aria-pressed", yes);
+  const label = yes ? "Убрать из избранного" : "В избранное";
+  button.setAttribute("aria-label", label);
+  if (button.classList.contains("heart")) button.textContent = yes ? "♥" : "♡";
+  else button.textContent = yes ? "♥ В избранном" : "♡ В избранное";
+}
+function heartButton(parent, game, className) {
+  const button = add(parent, "button", "", className);
+  button.dataset.heart = game.appid;
+  button.onclick = () => toggleFavorite(game);
+  drawHeart(button);
+  return button;
+}
+
+const header = id => `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/header.jpg`;
+function picture(parent, game) {
+  const box = art(parent, { name: game.name, image: header(game.appid) }, true);
+  const image = box.querySelector("img");
+  image.onerror = () => {   // у новых игр другой адрес обложки: берём картинку из поиска
+    if (game.image && image.src !== game.image) image.src = game.image;
+    else image.remove();
+  };
+  return box;
+}
+
+function cost(parent, game) {
+  const line = add(parent, "span", "", "cost");
+  if (game.free) add(line, "span", "Бесплатно");
+  else if (game.price) {
+    if (game.discount) add(line, "em", `−${game.discount}%`);
+    if (game.full) add(line, "s", game.full);
+    add(line, "span", game.price);
+  } else add(line, "span", "Цена не указана", "soft");
+  return line;
+}
+
+function gameCard(parent, game) {
+  const card = add(parent, "article", "", "card");
+  const open = add(card, "button", "", "open");
+  picture(open, game);
+  add(open, "b", game.name).title = game.name;
+  add(open, "small", tagNames(game, 2).join(", ") || "Жанр не указан");
+  add(open, "small", ratingText(game));
+  open.onclick = () => openDetails(game);
+  cost(card, game);
+  heartButton(card, game, "heart");
+  return card;
+}
+
+// ----- Подборки -----
+function shelf(parent, title, note) {
+  const section = add(parent, "section", "", "panel shelf");
+  const head = add(section, "div", "", "head");
+  add(head, "h2", title);
+  const arrows = add(head, "div", "", "arrows");
+  const strip = add(section, "div", "", "strip");
+  [["‹", -1, "Назад"], ["›", 1, "Вперёд"]].forEach(([sign, way, label]) => {
+    const button = add(arrows, "button", sign, "second");
+    button.setAttribute("aria-label", label);
+    button.onclick = () => strip.scrollBy({ left: way * strip.clientWidth * 0.85, behavior: calm() ? "auto" : "smooth" });
+  });
+  if (note) add(section, "p", note, "soft");
+  return { section, head, strip };
+}
+
+async function fill(box, load, empty) {
+  box.replaceChildren(...Array.from({ length: 6 }, () => Object.assign(document.createElement("div"), { className: "skeleton" })));
+  const wanted = box.dataset.turn = String(Math.random());
+  try {
+    await loadTags();
+    const list = await load();
+    if (box.dataset.turn !== wanted) return;
+    box.replaceChildren();
+    if (!list || !list.length) add(box, "p", empty || "Здесь пока пусто.", "soft");
+    else list.forEach(game => gameCard(box, game));
+  } catch (e) {
+    if (box.dataset.turn !== wanted) return;
+    box.replaceChildren();
+    const note = add(box, "div");
+    add(note, "p", e.message, "soft");
+    add(note, "button", "Повторить", "second").onclick = () => fill(box, load, empty);
+  }
+}
+
+// подборка грузится, когда до неё долистали
+const lazy = new IntersectionObserver(entries => entries.forEach(entry => {
+  if (!entry.isIntersecting) return;
+  lazy.unobserve(entry.target);
+  entry.target.start();
+}), { rootMargin: "200px" });
+function later(element, start) { element.start = start; lazy.observe(element); }
+
+const fromStore = params => async () => notOwned((await askCatalog(params)).games).slice(0, 30);
+
+function drawShelves(box) {
+  const simple = (title, load, note, empty) => {
+    const s = shelf(box, title, note);
+    later(s.section, () => fill(s.strip, load, empty));
+    return s;
+  };
+  simple("Рекомендуем для тебя", forYou, "",
+    games.length ? "Игры ещё изучаются, подборка появится сама." : "Подключи Steam на главной, и здесь появится подборка под тебя.").strip.id = "dForYou";
+  simple("Популярные в Steam", fromStore({ sort: "popular" }));
+  simple("Новинки", fromStore({ sort: "popularnew" }));
+  simple("С высокими оценками", fromStore({ sort: "rating", reviews: 500 }));
+  simple("Скрытые жемчужины", fromStore({ sort: "rating", percent: 90, reviews: 50, maxreviews: 3000 }),
+    "От 90% положительных, но отзывов не больше 3000.");
+  simple("Бесплатные", fromStore({ sort: "popular", price: "free" }));
+
+  const genre = shelf(box, "По жанрам");
+  const chips = add(genre.section, "div", "", "actions");
+  genre.section.insertBefore(chips, genre.strip);
+  const choose = (name, button) => {
+    chips.querySelectorAll("button").forEach(b => b.className = b === button ? "" : "second");
+    fill(genre.strip, async () => {
+      const tag = tagByName.get(name);
+      if (!tag) throw new Error("Список жанров не загрузился.");
+      return fromStore({ sort: "popular", tags: tag.id })();
+    });
+  };
+  SHELF_GENRES.forEach(([name, label]) => {
+    const button = add(chips, "button", label, "second");
+    button.onclick = () => choose(name, button);
+  });
+  later(genre.section, async () => { await loadTags(); choose(SHELF_GENRES[0][0], chips.firstChild); });
+
+  // «Похожие на любимые»: две игры с 👍 или самыми большими часами
+  games.filter(g => g.tags && g.appid !== undefined || isDemo)
+    .filter(g => ratings[g.name] !== -1 && (ratings[g.name] === 1 || g.minutes > 0))
+    .sort((a, b) => (ratings[b.name] === 1) - (ratings[a.name] === 1) || b.minutes - a.minutes)
+    .slice(0, 2).forEach(loved => {
+      const top = () => Object.entries(loved.tags || {}).sort((a, b) => b[1] - a[1])
+        .map(([name]) => name).filter(name => tagByName.has(name) && !useless.includes(name));
+      simple(`Похожие на «${loved.name}»`, async () => {
+        const names = top().slice(0, 2);
+        if (!names.length) return [];
+        const ask = async list => notOwned((await askCatalog({ sort: "popular", percent: 70,
+          tags: list.map(n => tagByName.get(n).id).join(",") })).games).filter(g => plain(g.name) !== plain(loved.name));
+        const both = await ask(names);   // сначала по двум меткам, если пусто, по главной
+        return (both.length || names.length < 2 ? both : await ask(names.slice(0, 1))).slice(0, 30);
+      }, "Подобрано по совпадению меток игроков.", "Похожих не нашлось.");
+    });
+}
+
+// ----- Баннер -----
+let heroList = [], heroAt = 0;
+async function drawHero() {
+  const box = $("dHero");
+  box.replaceChildren(Object.assign(document.createElement("div"), { className: "skeleton" }));
+  box.firstChild.style.cssText = "grid-column:1/-1;height:340px";
+  try {
+    await loadTags();
+    let list = await forYou();
+    const personal = !!(list && list.length);
+    if (!personal) list = notOwned((await askCatalog({ sort: "popular", percent: 80 })).games);
+    if (!list.length) throw new Error("Рекомендовать пока нечего.");
+    heroList = list.slice(0, 8);
+    heroAt = Math.floor(Math.random() * heroList.length);
+    showHero(personal);
+  } catch (e) {
+    box.replaceChildren();
+    const note = add(box, "div", "", "about");
+    add(note, "p", e.message);
+    add(note, "button", "Повторить", "second").onclick = drawHero;
+  }
+}
+
+async function showHero(personal) {
+  const game = heroList[heroAt], box = $("dHero");
+  box.dataset.game = game.appid;
+  box.replaceChildren();
+  const shot = add(box, "div", "", "shot");
+  const image = add(shot, "img");
+  image.alt = "";
+  image.src = header(game.appid);
+  image.onerror = () => { image.onerror = () => image.remove(); image.src = game.image; };
+  const about = add(box, "div", "", "about");
+  add(about, "p", personal ? "Подобрано по твоей библиотеке" : "Популярное сейчас", "soft");
+  add(about, "h3", game.name);
+  const pills = add(about, "div", "", "pills");
+  tagNames(game, 3).forEach(n => add(pills, "span", n));
+  const text = add(about, "p", "Загружаю описание…", "clamp");
+  add(about, "p", ratingText(game), "soft");
+  const date = add(about, "p", game.released ? "Дата выхода: " + day(game.released) : "", "soft");
+  cost(about, game);
+  const actions = add(about, "div", "", "actions");
+  add(actions, "button", "Подробнее").onclick = () => openDetails(game);
+  const store = add(actions, "a", "Открыть в Steam", "button");
+  store.href = "https://store.steampowered.com/app/" + game.appid;
+  store.target = "_blank";
+  store.rel = "noopener";
+  heartButton(actions, game, "second");
+  if (heroList.length > 1) add(actions, "button", "Другая", "second").onclick = () => {
+    heroAt = (heroAt + 1) % heroList.length;
+    showHero(personal);
+  };
+  try {
+    const data = await (await fetch(`/api/game?id=${game.appid}&cc=${region}`)).json();
+    if (box.dataset.game !== String(game.appid)) return;
+    text.textContent = data.description || "Описания нет.";
+    if (data.released) date.textContent = "Дата выхода: " + data.released;
+    if (data.genres && data.genres.length) {
+      pills.replaceChildren();
+      data.genres.slice(0, 4).forEach(n => add(pills, "span", n));
+    }
+  } catch (e) { text.textContent = "Описание не загрузилось."; }
+}
+const day = iso => new Date(iso + "T12:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+
+// ----- Случайный выбор из каталога -----
+function buildPicker(box) {
+  const wrap = add(box, "section", "", "drand");
+  const left = add(wrap, "div");
+  const panel = add(left, "div", "", "panel");
+  add(panel, "h2", "Случайная игра не из твоей библиотеки");
+  const modes = add(panel, "div", "", "chips-row");
+  modes.id = "dModes";
+  const moods = add(panel, "div");
+  moods.id = "dMoods";
+  const draw = () => {
+    modes.replaceChildren();
+    D_MODES.forEach(([id, label]) => {
+      const button = add(modes, "button", label, dMode === id ? "" : "second");
+      button.setAttribute("aria-pressed", dMode === id);
+      button.onclick = () => { dMode = id; draw(); };
+    });
+    moods.replaceChildren();
+    moods.hidden = dMode !== "mood";
+    MOODS.forEach(m => {
+      const button = add(moods, "button", m.label, dMood === m.id ? "" : "second");
+      button.setAttribute("aria-pressed", dMood === m.id);
+      button.onclick = () => { dMood = m.id; draw(); };
+    });
+  };
+  draw();
+  const stage = $("stage").cloneNode(true);
+  stage.id = "dStage";
+  stage.classList.remove("rolling");
+  stage.setAttribute("aria-label", "Случайная игра из каталога");
+  const reel = stage.querySelector("#reel"), lever = stage.querySelector("#lever"), hint = stage.querySelector("#hint");
+  reel.id = "dReel";
+  lever.id = "dLever";
+  lever.disabled = false;
+  lever.classList.remove("pulled");
+  lever.setAttribute("aria-label", "Дёрнуть рычаг и найти новую игру");
+  hint.id = "dHint";
+  hint.textContent = "Выбери режим и дёрни рычаг";
+  reel.replaceChildren(tile(null), tile(null), tile(null));
+  left.append(stage);
+  left.style.cssText = "display:grid;gap:16px";
+  const card = add(wrap, "section", "", "panel empty");
+  card.id = "dPick";
+  card.setAttribute("aria-live", "polite");
+  add(card, "p", "Здесь появится новая игра");
+  lever.onclick = () => dPick(stage, reel, lever, hint, card);
+}
+
+async function dCandidates() {
+  await loadTags();
+  const weights = dTaste();
+  if (dMode === "taste") {
+    const tags = likedTags(5);
+    if (!tags.length) throw new Error("Сначала подключи Steam или дождись, пока изучатся игры: подбирать пока не по чему.");
+    const name = tags[Math.floor(Math.random() * tags.length)];
+    return { params: { tags: tagByName.get(name).id, sort: "popular", percent: 70, random: 1, span: 1500 } };
+  }
+  if (dMode === "mood") {
+    const mood = MOODS.find(m => m.id === dMood);
+    const names = mood.tags.filter(n => tagByName.has(n));
+    if (!names.length) throw new Error("Метки для настроения не загрузились.");
+    const name = names[Math.floor(Math.random() * names.length)];
+    return { mood, tag: tagByName.get(name), params: { tags: tagByName.get(name).id, sort: "popular", percent: 70, random: 1, span: 1500 } };
+  }
+  return { params: {
+    any: { sort: "any", random: 1 },
+    top: { sort: "rating", percent: 90, reviews: 1000, random: 1, span: 600 },
+    hidden: { sort: "any", percent: 80, reviews: 10, maxreviews: 500, random: 1 },
+    free: { sort: "popular", price: "free", reviews: 10, random: 1, span: 1000 }
+  }[dMode] };
+}
+
+function why(game, plan) {
+  const weights = dTaste(), same = matches(game, weights).slice(0, 3), lines = [];
+  if (plan.mood) lines.push(`Настроение «${plan.mood.short}»: у игры метка «${plan.tag.ru}».`);
+  if (dMode === "any") lines.push("Чистый случай: взята из всего каталога игр.");
+  if (dMode === "top") lines.push(`Высокие оценки: ${game.percent}% положительных.`);
+  if (dMode === "hidden") lines.push(`Мало кто знает: отзывов всего ${game.reviews.toLocaleString("ru-RU")}, из них ${game.percent}% положительных.`);
+  if (dMode === "free") lines.push("Бесплатная в выбранном регионе.");
+  if (same.length) {
+    lines.push("Совпадает с тем, что тебе нравится: " + same.map(n => tagByName.get(n).ru).join(", ") + ".");
+    const friend = games.find(g => g.minutes > 0 && ratings[g.name] !== -1 && (g.tags || {})[same[0]]);
+    if (friend) lines.push(`Метка «${tagByName.get(same[0]).ru}» есть и у «${friend.name}» из твоей библиотеки.`);
+  } else if (!games.length) lines.push("Библиотека не подключена, поэтому без персонализации.");
+  lines.push("Этой игры нет в твоей библиотеке Steam.");
+  if (!games.length) lines.pop();
+  return lines;
+}
+
+async function dPick(stage, reel, lever, hint, card) {
+  lever.disabled = true;
+  hint.textContent = "Ищу в каталоге…";
+  try {
+    const plan = await dCandidates();
+    let list = [], data;
+    for (let tries = 0; tries < 3 && !list.length; tries++) {
+      // если на случайных страницах пусто, берём первую
+      data = await askCatalog(tries < 2 ? plan.params : { ...plan.params, random: "" });
+      list = notOwned(data.games).filter(g => !seen.includes(g.appid));
+    }
+    if (!list.length) throw new Error("В этот раз ничего не нашлось. Дёрни ещё раз.");
+    const weights = dTaste();
+    let game = list[Math.floor(Math.random() * list.length)];
+    if (dMode === "taste" || dMode === "mood") {   // чем ближе ко вкусу, тем выше шанс
+      const points = list.map(g => 0.05 + Math.max(0, score(g, weights)) ** 2);
+      let n = Math.random() * points.reduce((a, b) => a + b, 0);
+      game = list[points.findIndex(p => (n -= p) < 0)] || game;
+    }
+    const strip = Array.from({ length: 26 }, () => list[Math.floor(Math.random() * list.length)]);
+    strip[24] = game;
+    const asTile = g => tile({ name: g.name, image: header(g.appid) });
+    reel.replaceChildren(...strip.map(asTile));
+    hint.textContent = "Крутится…";
+    roll(stage, reel, lever, () => {
+      reel.replaceChildren(...strip.slice(23).map(asTile));
+      lever.disabled = false;
+      hint.textContent = "Нажми на рычаг ещё раз";
+      seen = [game.appid, ...seen].slice(0, 200);
+      write("discoverSeen", seen);
+      showPick(card, game, why(game, plan));
+    });
+  } catch (e) {
+    lever.disabled = false;
+    hint.textContent = e.message;
+  }
+}
+
+function showPick(card, game, reasons) {
+  card.className = "panel";
+  card.replaceChildren();
+  const cover = add(card, "img");
+  cover.alt = "Обложка игры " + game.name;
+  const wide = () => {
+    card.classList.add("wide");
+    cover.onerror = () => { cover.onerror = () => cover.remove(); cover.src = game.image; };
+    cover.src = header(game.appid);
+  };
+  cover.onerror = wide;
+  if (matchMedia("(max-width:640px)").matches) wide();
+  else cover.src = `https://cdn.cloudflare.steamstatic.com/steam/apps/${game.appid}/library_600x900.jpg`;
+  const text = add(card, "div", "", "text");
+  add(text, "h2", game.name);
+  const pills = add(text, "div", "", "pills");
+  tagNames(game, 4).forEach(n => add(pills, "span", n));
+  add(text, "p", ratingText(game), "soft");
+  if (game.released) add(text, "p", "Дата выхода: " + day(game.released), "soft");
+  cost(text, game);
+  add(text, "h3", "Почему эта игра");
+  const ul = add(text, "ul");
+  reasons.forEach(r => add(ul, "li", r));
+  const actions = add(text, "div", "", "actions");
+  add(actions, "button", "Подробнее").onclick = () => openDetails(game);
+  const store = add(actions, "a", "Открыть в Steam", "button");
+  store.href = "https://store.steampowered.com/app/" + game.appid;
+  store.target = "_blank";
+  store.rel = "noopener";
+  heartButton(actions, game, "second");
+  card.scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" });
+}
+
+// ----- Поиск и фильтры -----
+const FILTERS = ["dGenre", "dPrice", "dPercent", "dReviews", "dSince", "dSort"];
+function options(select, list) {
+  const was = select.value;
+  select.replaceChildren(...list.map(([value, label]) => new Option(label, value)));
+  if (list.some(([value]) => String(value) === was)) select.value = was;
+}
+function drawFilterOptions() {
+  const year = new Date().getFullYear();
+  options($("dPrice"), [["", "Любая"], ["free", "Только бесплатные"],
+    ...PRICE_STEPS[region].map(n => [n, `До ${n.toLocaleString("ru-RU")} ${MONEY[region]}`])]);
+  options($("dPercent"), [["", "Любой"], ["70", "Положительные, от 70%"], ["80", "От 80%"], ["90", "От 90%"]]);
+  options($("dReviews"), [["", "Любая"], ["100", "От 100 отзывов"], ["1000", "От 1 000 отзывов"], ["10000", "От 10 000 отзывов"]]);
+  options($("dSince"), [["", "Любая"], [year - 1, `С ${year - 1} года`], [year - 3, `С ${year - 3} года`], [year - 6, `С ${year - 6} года`]]);
+  options($("dSort"), [["popular", "Сначала популярные"], ["new", "Сначала новые"], ["rating", "Сначала с лучшими оценками"], ["price", "Сначала дешёвые"]]);
+  options($("dGenre"), [["", "Все жанры"], ...(tagList || []).filter(t => !/sexual|nudity|hentai|nsfw/i.test(t.en))
+    .map(t => [t.id, t.ru]).sort((a, b) => a[1].localeCompare(b[1], "ru"))]);
+}
+function filterParams() {
+  const p = { sort: $("dSort").value };
+  const term = $("dSearch").value.trim();
+  if (term) { p.term = term; if (p.sort === "popular") p.sort = "any"; }
+  [["dGenre", "tags"], ["dPrice", "price"], ["dPercent", "percent"], ["dReviews", "reviews"], ["dSince", "since"]]
+    .forEach(([id, name]) => { if ($(id).value) p[name] = $(id).value; });
+  return p;
+}
+const filtering = () => $("dSearch").value.trim() !== "" || $("dSort").value !== "popular"
+  || FILTERS.slice(0, 5).some(id => $(id).value);
+
+let searchTurn = 0;
+async function runSearch(start) {
+  const number = ++searchTurn;
+  const grid = $("dGrid"), note = $("dFound"), more = $("dMore");
+  more.hidden = true;
+  if (!start) grid.replaceChildren(...Array.from({ length: 8 }, () => Object.assign(document.createElement("div"), { className: "skeleton" })));
+  note.textContent = "Ищу…";
+  try {
+    await loadTags();
+    const data = await askCatalog({ ...filterParams(), start: start || 0 });
+    if (number !== searchTurn) return;
+    if (!start) grid.replaceChildren();
+    notOwned(data.games).forEach(g => { if (!grid.querySelector(`[data-heart="${g.appid}"]`)) gameCard(grid, g); });
+    note.textContent = grid.children.length
+      ? `Показано игр: ${grid.children.length}. Игры из твоей библиотеки скрыты.`
+      : data.next != null ? "Среди первых результатов подходящих нет. Можно поискать дальше." : "Ничего не нашлось. Смягчи фильтры.";
+    more.hidden = data.next == null;
+    more.textContent = "Показать ещё";
+    more.onclick = () => runSearch(data.next);
+  } catch (e) {
+    if (number !== searchTurn) return;
+    if (!start) grid.replaceChildren();
+    note.textContent = e.message;
+    more.hidden = false;
+    more.textContent = "Повторить";
+    more.onclick = () => runSearch(start);
+  }
+}
+
+function drawFavorites() {
+  const grid = $("dFavGrid");
+  grid.replaceChildren();
+  favorites.forEach(g => gameCard(grid, g));
+  $("dFavNote").textContent = favorites.length
+    ? "Список хранится в этом браузере. Цены показаны такими, какими были при добавлении."
+    : "Пока пусто. Нажми ♡ на карточке игры.";
+}
+
+// Что видно: избранное, результаты поиска или витрина
+function dView() {
+  const search = !showFavorites && filtering();
+  $("dFav").hidden = !showFavorites;
+  $("dResults").hidden = !search;
+  $("dHome").hidden = showFavorites || search;
+  $("dFavButton").textContent = showFavorites ? "← В каталог" : `♥ Избранное: ${favorites.length}`;
+  if (showFavorites) drawFavorites();
+  else if (search) runSearch(0);
+}
+
+function buildDiscover() {
+  const view = $("viewDiscover");
+  view.replaceChildren();
+  const bar = add(view, "section", "", "dbar");
+  add(bar, "h2", "Discover");
+  const search = add(bar, "input", "", "field");
+  search.id = "dSearch";
+  search.type = "search";
+  search.placeholder = "Найти игру по названию";
+  search.setAttribute("aria-label", "Поиск по названию");
+  const where = add(bar, "select", "", "field");
+  where.id = "dRegion";
+  where.setAttribute("aria-label", "Регион цен");
+  options(where, Object.entries(REGION_NAMES).map(([k, v]) => [k, "Цены: " + v]));
+  where.value = region;
+  const toggle = add(bar, "button", "Фильтры", "second");
+  toggle.id = "dToggle";
+  const fav = add(bar, "button", "", "second");
+  fav.id = "dFavButton";
+
+  const panel = add(view, "section", "", "panel");
+  panel.id = "dFilters";
+  panel.hidden = true;
+  [["dGenre", "Жанр или метка"], ["dPrice", "Цена"], ["dPercent", "Оценки Steam"], ["dReviews", "Популярность"],
+   ["dSince", "Дата выхода"], ["dSort", "Порядок"]].forEach(([id, label]) => {
+    const wrap = add(panel, "label", label);
+    const select = add(wrap, "select", "", "field");
+    select.id = id;
+    select.onchange = dView;
+  });
+  add(panel, "button", "Сбросить фильтры", "second").onclick = () => {
+    FILTERS.forEach(id => $(id).selectedIndex = 0);
+    $("dSearch").value = "";
+    dView();
+  };
+
+  const note = add(view, "p", "", "soft");
+  note.textContent = games.length ? "" : "Библиотека не загружена: это общий каталог без персонализации. Подключить Steam можно на главной.";
+  note.hidden = !!games.length;
+
+  const home = add(view, "div");
+  home.id = "dHome";
+  home.style.cssText = "display:grid;grid-template-columns:minmax(0,1fr);gap:16px";
+  add(home, "section", "", "panel").id = "dHero";
+  buildPicker(home);
+  drawShelves(home);
+
+  const results = add(view, "section", "", "panel");
+  results.id = "dResults";
+  results.hidden = true;
+  add(results, "p", "", "soft").id = "dFound";
+  add(results, "div", "", "grid").id = "dGrid";
+  add(results, "button", "Показать ещё", "second").id = "dMore";
+
+  const favBox = add(view, "section", "", "panel");
+  favBox.id = "dFav";
+  favBox.hidden = true;
+  add(favBox, "h2", "Избранное");
+  add(favBox, "p", "", "soft").id = "dFavNote";
+  add(favBox, "div", "", "grid").id = "dFavGrid";
+
+  let typing;
+  search.oninput = () => { clearTimeout(typing); typing = setTimeout(() => { showFavorites = false; dView(); }, 500); };
+  where.onchange = () => {
+    region = where.value;
+    write("region", region);
+    asks.clear();
+    $("dPrice").value = "";
+    drawDiscover(true);
+  };
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.onclick = () => { panel.hidden = !panel.hidden; toggle.setAttribute("aria-expanded", !panel.hidden); };
+  fav.onclick = () => { showFavorites = !showFavorites; dView(); };
+  drawFilterOptions();
+  loadTags().then(drawFilterOptions);
+  dView();
+  drawHero();
+}
+
+function tagsReady() {
+  if ($("viewDiscover").hidden || !$("dForYou")) return;
+  fill($("dForYou"), forYou, "Личную подборку пока составить не из чего.");
+  drawHero();
+}
+
+// Витрина строится заново, только если изменилась библиотека или регион
+function drawDiscover(again) {
+  const signature = [region, isDemo, steamId, games.length, games.some(g => g.tags)].join();
+  if (!again && built === signature) return;
+  built = signature;
+  showFavorites = false;
+  lazy.disconnect();
+  buildDiscover();
+}
+
 // ---------- Вкладки ----------
 function route() {
   const stats = location.hash === "#stats";
+  const discover = location.hash === "#discover";
   $("viewStats").hidden = !stats;
-  $("viewPlay").hidden = stats;
+  $("viewDiscover").hidden = !discover;
+  $("viewPlay").hidden = stats || discover;
   document.querySelectorAll("nav a").forEach(a => {
     if (a.hash === (location.hash || "#play")) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
   hideTip();
   closeDetails();
-  if (stats) { drawStats(); scrollTo(0, 0); }
+  if (discover) { drawDiscover(); scrollTo(0, 0); }
+  else if (stats) { drawStats(); scrollTo(0, 0); }
   else if (location.hash === "#history") requestAnimationFrame(() => $("history").scrollIntoView());
 }
 addEventListener("hashchange", route);
