@@ -2,6 +2,7 @@
 # На хостинге ключ задаётся переменной окружения STEAM_KEY.
 # Для проверки у себя: python3 server.py и открыть http://localhost:8000
 import gzip, html, json, os, random, re, threading, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
@@ -208,7 +209,12 @@ def game_details(appid, region="ru"):
         "videos": [{"name": m.get("name", ""), "image": m.get("thumbnail", ""),
                     "url": m.get("hls_h264", "")}
                    for m in data.get("movies", [])[:4] if m.get("hls_h264")],
-        "screenshots": [p["path_thumbnail"] for p in data.get("screenshots", [])[:4]],
+        "screenshots": [{"small": p.get("path_thumbnail", ""), "full": p.get("path_full") or p.get("path_thumbnail", "")}
+                        for p in data.get("screenshots", [])[:12]],
+        "developers": data.get("developers", []),
+        "platforms": [name for key, name in (("windows", "Windows"), ("mac", "macOS"), ("linux", "Linux"))
+                      if (data.get("platforms") or {}).get(key)],
+        "background": data.get("background_raw") or data.get("background", ""),
         "positive": rating.get("positive", 0),
         "total": rating.get("total", 0),
         **features_of(cats),
@@ -217,6 +223,136 @@ def game_details(appid, region="ru"):
     if not problems:   # неполный ответ не запоминаем
         details_cache[(appid, region)] = (time.time(), result)
     return result
+
+
+# ---------- Окно «Подробнее»: время прохождения, Steam Deck, GeForce NOW, онлайн, метки ----------
+# Каждая функция возвращает None, если узнать не удалось: сайт пишет «нет данных», а не выдумывает.
+time_cache = {}                   # игра -> (когда узнали, ответ)
+igdb_token = [0, ""]              # до какого времени действует, сам пропуск
+igdb_lock = threading.Lock()      # IGDB разрешает не больше четырёх запросов в секунду
+
+
+def igdb_ask(client, token, endpoint, query):
+    request = urllib.request.Request("https://api.igdb.com/v4/" + endpoint, query.encode(),
+                                     {"Client-ID": client, "Authorization": "Bearer " + token,
+                                      "Accept": "application/json", "User-Agent": "NextPlay school project"})
+    with urllib.request.urlopen(request, timeout=10) as answer:
+        return json.load(answer)
+
+
+def time_to_beat(appid):
+    """Часы прохождения из базы IGDB. Нужны IGDB_CLIENT_ID и IGDB_CLIENT_SECRET.
+    status: ok — есть данные, none — в базе их нет, off — ключи не заданы, error — IGDB не ответил."""
+    client = os.environ.get("IGDB_CLIENT_ID", "").strip()
+    secret = os.environ.get("IGDB_CLIENT_SECRET", "").strip()
+    if not client or not secret:
+        return {"status": "off"}
+    saved = time_cache.get(appid)
+    if saved and time.time() - saved[0] < 86400:
+        return saved[1]
+    try:
+        with igdb_lock:
+            if time.time() > igdb_token[0]:
+                data = post_form("https://id.twitch.tv/oauth2/token",
+                                 {"client_id": client, "client_secret": secret, "grant_type": "client_credentials"})
+                igdb_token[:] = [time.time() + data.get("expires_in", 3600) - 60, data["access_token"]]
+            found = igdb_ask(client, igdb_token[1], "external_games",
+                             f'fields game; where external_game_source = 1 & uid = "{int(appid)}";')
+            rows = []
+            if found and found[0].get("game"):
+                time.sleep(0.25)
+                rows = igdb_ask(client, igdb_token[1], "game_time_to_beats",
+                                f'fields hastily,normally,completely,count; where game_id = {int(found[0]["game"])};')
+            time.sleep(0.25)
+    except Exception as error:
+        print("IGDB не ответил:", type(error).__name__)
+        igdb_token[0] = 0
+        return {"status": "error"}
+    row = rows[0] if rows else {}
+    hours = {name: round(row[key] / 3600, 1) for name, key in
+             (("main", "hastily"), ("extra", "normally"), ("full", "completely")) if row.get(key)}
+    result = {"status": "ok", "count": row.get("count", 0), **hours} if hours else {"status": "none"}
+    time_cache[appid] = (time.time(), result)
+    return result
+
+
+def post_form(url, fields):
+    with urllib.request.urlopen(url, urllib.parse.urlencode(fields).encode(), timeout=10) as answer:
+        return json.load(answer)
+
+
+deck_cache = {}
+
+
+def steam_deck(appid):
+    """3 — проверено, 2 — играбельно, 1 — не поддерживается, 0 — Valve ещё не проверяла."""
+    saved = deck_cache.get(appid)
+    if saved and time.time() - saved[0] < 86400:
+        return saved[1]
+    try:
+        data = get_json("https://store.steampowered.com/saleaction/ajaxgetdeckappcompatibilityreport",
+                        {"nAppID": appid})
+        if data.get("success") != 1:
+            return None
+        found = data.get("results")
+        category = found.get("resolved_category", 0) if isinstance(found, dict) else 0
+    except Exception as error:
+        print("Steam Deck не ответил:", type(error).__name__)
+        return None
+    deck_cache[appid] = (time.time(), category)
+    return category
+
+
+gfn_cache = [0, None]             # когда брали список NVIDIA, номера игр Steam
+gfn_lock = threading.Lock()
+
+
+def geforce_now(appid):
+    """Есть ли Steam-версия игры в списке NVIDIA. None, если список не загрузился."""
+    with gfn_lock:
+        if time.time() - gfn_cache[0] > (86400 if gfn_cache[1] else 600):
+            try:
+                rows = get_json("https://static.nvidiagrid.net/supported-public-game-list/locales/gfnpc-en-US.json", {})
+                ids = {str(row.get("steamUrl", "")).rstrip("/").split("/")[-1]
+                       for row in rows if row.get("store") == "Steam"}
+                gfn_cache[:] = [time.time(), {int(i) for i in ids if i.isdigit()} or None]
+            except Exception as error:
+                print("Список GeForce NOW не загрузился:", type(error).__name__)
+                gfn_cache[0] = time.time()
+        ids = gfn_cache[1]
+    return None if ids is None else int(appid) in ids
+
+
+def players_now(appid):
+    try:
+        data = get_json("https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/",
+                        {"appid": appid})["response"]
+        return data["player_count"] if data.get("result") == 1 else None
+    except Exception as error:
+        print("Онлайн не загрузился:", type(error).__name__)
+        return None
+
+
+def player_tags(appid, region):
+    """Метки игроков: из магазина Steam (по-русски), а если не вышло, из SteamSpy."""
+    try:
+        item = store_items([int(appid)], region).get(int(appid)) or {}
+        names = {t["id"]: t["ru"] for t in all_tags()}
+        found = [names[i] for i in item.get("tags", []) if i in names]
+        if found:
+            return found[:12]
+    except Exception as error:
+        print("Метки не загрузились:", type(error).__name__)
+    info = game_info(int(appid)) or {}
+    return list(info.get("tags", {}))[:12]
+
+
+def game_extra(appid, region):
+    with ThreadPoolExecutor(5) as pool:
+        jobs = {"time": pool.submit(time_to_beat, appid), "deck": pool.submit(steam_deck, appid),
+                "geforce": pool.submit(geforce_now, appid), "players": pool.submit(players_now, appid),
+                "tags": pool.submit(player_tags, appid, region)}
+        return {name: job.result() for name, job in jobs.items()}
 
 
 # ---------- Кооп, кроссплей, описания: сразу по многим играм ----------
@@ -571,6 +707,15 @@ class Handler(BaseHTTPRequestHandler):
                 print("Ошибка:", type(error).__name__)
                 code, body = 502, {"error": "Steam не отвечает. Попробуй чуть позже."}
             return self.send(code, json.dumps(body).encode(), "application/json")
+        if url.path in ("/api/extra", "/api/time"):
+            query = urllib.parse.parse_qs(url.query)
+            appid = query.get("id", [""])[0]
+            region = query.get("cc", ["ru"])[0]
+            if not re.fullmatch(r"\d{1,9}", appid):
+                return self.send(400, json.dumps({"error": "Неверный номер игры."}).encode(), "application/json")
+            body = (time_to_beat(appid) if url.path == "/api/time"
+                    else game_extra(appid, region if region in REGIONS else "ru"))
+            return self.send(200, json.dumps(body).encode(), "application/json")
         if url.path in ("/api/catalog", "/api/tags"):
             try:
                 body = (catalog(urllib.parse.parse_qs(url.query)) if url.path == "/api/catalog"
